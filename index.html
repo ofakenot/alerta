@@ -49,7 +49,8 @@ body{
 #base.sat path{fill:rgba(255,255,255,.06)}
 #svg path{fill:transparent;stroke:rgba(20,38,62,.34);stroke-width:1;vector-effect:non-scaling-stroke;cursor:default}
 #svg path.hot{stroke:#0a7cff;stroke-width:2.2}
-#svg.sat path{stroke:rgba(255,255,255,.5)}
+#svg.sat path{stroke:rgba(255,255,255,.72);stroke-width:1.2}
+#svg.sat path.hot{stroke:#4db2ff;stroke-width:2.4}
 #labels{position:absolute;inset:0;pointer-events:none}
 .lbl{position:absolute;font-size:9px;letter-spacing:.08em;font-weight:650;white-space:nowrap;
   color:#64748b;text-transform:uppercase;transform:translate(-50%,-50%);
@@ -603,6 +604,7 @@ function moveTip(ev,i){
 /* ---------- interaction ---------- */
 const pts=new Map(); let last=null, moved=0;
 wrap.addEventListener("pointerdown",e=>{
+  if(e.target.closest&&e.target.closest(".glass")) return;   // let the UI take its own clicks
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===1){ last={x:e.clientX,y:e.clientY}; moved=0; }
   wrap.setPointerCapture(e.pointerId);
@@ -634,11 +636,13 @@ function endPointer(e){
 wrap.addEventListener("pointerup",endPointer);
 wrap.addEventListener("pointercancel",endPointer);
 wrap.addEventListener("wheel",e=>{
+  if(e.target.closest&&e.target.closest("#panel")) return;
   e.preventDefault();
   const r=wrap.getBoundingClientRect();
   zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*0.0022));
 },{passive:false});
 wrap.addEventListener("dblclick",e=>{
+  if(e.target.closest&&e.target.closest(".glass")) return;
   const r=wrap.getBoundingClientRect();
   zoomAt(e.clientX-r.left,e.clientY-r.top,1.8);
 });
