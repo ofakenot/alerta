@@ -1,10 +1,10 @@
 /* Rescate Paraguay — service worker.
    Documento: network-first con caché de respaldo. Assets propios: cache-first.
    Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
-importScripts('config.js');
-const VERSION='rescatepy-v4';
+importScripts('config.js','api.js');
+const VERSION='rescatepy-v5';
 const SHELL=['./','index.html','app.js','map.js','data.js','geo.js','config.js','manifest.json',
-  'tabbar.js','icons/logo.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
+  'tabbar.js','api.js','icons/logo.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -39,11 +39,11 @@ function all(d){ return new Promise((res,rej)=>{ const q=d.transaction('queue').
 function del(d,id){ return new Promise((res,rej)=>{ const t=d.transaction('queue','readwrite');
   t.objectStore('queue').delete(id); t.oncomplete=res; t.onerror=()=>rej(t.error); }); }
 async function flush(){
-  const C=self.CONFIG||{}; if(!C.endpoint) return;
+  if(!self.API.on()) return;
   const d=await db(), sent=[];
   for(const p of await all(d)){
-    const r=await fetch(C.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
-    if(r.ok){ await del(d,p.id); sent.push(p.id); } else if(r.status>=500) throw new Error('HTTP '+r.status);
+    try{ await self.API.call('submit_record',{p}); await del(d,p.id); sent.push(p.id); }
+    catch(e){ if(!e.status||e.status>=500) throw e; }   // 4xx: se descarta en el próximo intento de la página
   }
   if(sent.length) (await self.clients.matchAll()).forEach(c=>c.postMessage({type:'synced',ids:sent}));
 }

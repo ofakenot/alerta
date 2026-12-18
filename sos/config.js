@@ -1,9 +1,8 @@
 /* Rescate Paraguay — configuración. La comparten la página y el service worker. */
 self.CONFIG = {
-  alertsEndpoint  : 'alerts.json', // avisos de la DMH; lo actualiza .github/workflows/dmh-avisos.yml
-  endpoint        : '',    // POST de pedidos, "estoy bien" y voluntarios (JSON)
-  searchEndpoint  : '',    // GET ?q=<nombre o 595...> -> [{ nombre, estado, ts, dep, organismo?, situacion? }]
-  vapidKey        : '',    // clave pública VAPID para Web Push (opcional)
-  subscribeEndpoint: '',   // opcional: POST { subscription } al activar alertas
-  emergencyTel    : '911'
+  alertsEndpoint : 'alerts.json', // avisos de la DMH; lo actualiza .github/workflows/dmh-avisos.yml
+  apiUrl         : '',  // servidor (Supabase): https://<proyecto>.supabase.co — vacío = sólo este teléfono
+  apiKey         : '',  // clave pública (anon) del servidor; nunca la clave de servicio
+  vapidKey       : '',  // clave pública VAPID para Web Push
+  emergencyTel   : '911'
 };

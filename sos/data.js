@@ -172,29 +172,53 @@ const KIT = ['Agua potable, 4 litros por persona por día','Comida que no necesi
 /* Teléfonos públicos (verificados en dic. 2026). logo: ruta opcional a sos/icons/org/*.png
    sólo con autorización del organismo; sin logo se muestra la sigla. */
 const CONTACTS = [
-  { ab:'911',   n:'Sistema 911 · Policía Nacional',      d:'Emergencias de vida y seguridad',    tel:'911',        c:'#ff3b30' },
-  { ab:'132',   n:'Bomberos Voluntarios',                d:'Rescate, incendios, árboles caídos', tel:'132',        c:'#ff6a00' },
-  { ab:'141',   n:'SEME · Ambulancias',                  d:'Emergencias médicas',                tel:'141',        c:'#34c759' },
-  { ab:'SEN',   n:'SEN · Emergencia Nacional',   d:'Inundaciones, albergues, asistencia',tel:'0986111001', show:'0986 111 001', c:'#0071e3' },
-  { ab:'ANDE',  n:'ANDE',                                d:'Cortes de luz y cables caídos',      tel:'160',        c:'#d9a400' },
-  { ab:'ESSAP', n:'ESSAP',                               d:'Agua potable y desagüe',             tel:'162',        c:'#32ade6' },
-  { ab:'137',   n:'SOS Mujer',                           d:'Violencia contra la mujer',          tel:'137',        c:'#af52de' },
-  { ab:'147',   n:'Fono Ayuda',                          d:'Niños y adolescentes en riesgo',     tel:'147',        c:'#5856d6' }
+  { g:'emerg', ab:'911',   n:'Sistema 911 · Policía Nacional',      d:'Emergencias de vida y seguridad',    tel:'911',        c:'#ff3b30' },
+  { g:'emerg', ab:'132',   n:'Bomberos Voluntarios',                d:'Rescate, incendios, árboles caídos', tel:'132',        c:'#ff6a00' },
+  { g:'salud', ab:'141',   n:'SEME · Ambulancias',                  d:'Emergencias médicas',                tel:'141',        c:'#34c759' },
+  { g:'emerg', ab:'SEN',   n:'SEN · Emergencia Nacional',   d:'Inundaciones, albergues, asistencia',tel:'0986111001', show:'0986 111 001', c:'#0071e3' },
+  { g:'energia', ab:'ANDE',  n:'ANDE',                                d:'Cortes de luz y cables caídos',      tel:'160',        c:'#d9a400' },
+  { g:'agua', ab:'ESSAP', n:'ESSAP',                               d:'Agua potable y desagüe',             tel:'162',        c:'#32ade6' },
+  { g:'proteccion', ab:'137',   n:'SOS Mujer',                           d:'Violencia contra la mujer',          tel:'137',        c:'#af52de' },
+  { g:'proteccion', ab:'147',   n:'Fono Ayuda',                          d:'Niños y adolescentes en riesgo',     tel:'147',        c:'#5856d6' }
 ];
+
+/* Grupos de servicios públicos (pestaña 911). */
+const CGROUPS = [['emerg','Emergencias'],['salud','Salud'],['energia','Energía'],['agua','Agua'],['proteccion','Protección']];
+
+const DISCLAIMER = 'Rescate Paraguay no es un servicio del gobierno. Somos una institución de ayuda en emergencias, interconectada con los servicios públicos.';
+
+/* Nacionalidad, código de WhatsApp y documento por país. */
+const FOREIGN_DOCS = [['ci_py','Cédula paraguaya (residente)'],['pas','Pasaporte'],['otro','Otro documento']];
+const COUNTRIES = [
+  { k:'PY', n:'Paraguay',  cc:'595', docs:[['ci','Cédula de identidad']] },
+  { k:'BR', n:'Brasil',    cc:'55',  docs:[['cpf','CPF'],['rg','RG']] },
+  { k:'AR', n:'Argentina', cc:'54',  docs:[['dni','DNI']] },
+  { k:'BO', n:'Bolivia',   cc:'591', docs:[['ci_bo','Cédula de identidad (Bolivia)']] },
+  { k:'UY', n:'Uruguay',   cc:'598', docs:[['ci_uy','Cédula de identidad (Uruguay)']] },
+  { k:'CL', n:'Chile',     cc:'56',  docs:[['rut','RUN / RUT']] },
+  { k:'PE', n:'Perú',      cc:'51',  docs:[['dni_pe','DNI (Perú)']] },
+  { k:'CO', n:'Colombia',  cc:'57',  docs:[['cc_co','Cédula de ciudadanía']] },
+  { k:'VE', n:'Venezuela', cc:'58',  docs:[['ci_ve','Cédula de identidad (Venezuela)']] },
+  { k:'US', n:'Estados Unidos', cc:'1', docs:[] },
+  { k:'ES', n:'España',    cc:'34',  docs:[['dni_es','DNI / NIE']] },
+  { k:'OT', n:'Otro país', cc:'',    docs:[] }
+];
+const DOC_NAMES = Object.fromEntries(COUNTRIES.flatMap(c=>c.docs).concat(FOREIGN_DOCS));
 
 const TERMS_DATE = '18 de diciembre de 2026';
 const TERMS = [
-  ['Qué es Rescate Paraguay', 'Es una herramienta ciudadana que recibe pedidos de ayuda, los ordena por prioridad y los entrega a los organismos públicos responsables. No responde pedidos, no envía rescates y no reemplaza al 911. Si hay peligro de vida, llamá al 911.'],
-  ['Qué datos pedimos', 'Nombre, cédula, número de WhatsApp, ubicación (GPS o la que elijas), la situación que estás viviendo y lo que necesitás. Nunca pedimos datos bancarios, contraseñas ni pagos.'],
+  ['Qué es Rescate Paraguay', 'Rescate Paraguay no es un servicio del gobierno. Es una institución de ayuda en emergencias, interconectada con los servicios públicos: recibe pedidos de ayuda, los ordena por prioridad y los entrega a los organismos públicos responsables. No responde pedidos, no envía rescates y no reemplaza al 911. Si hay peligro de vida, llamá al 911.'],
+  ['Qué datos pedimos', 'Nombre, nacionalidad, documento de identidad (cédula, CPF, DNI, pasaporte u otro), número de WhatsApp, ubicación (GPS o la que elijas), la situación que estás viviendo y lo que necesitás. Nunca pedimos datos bancarios, contraseñas ni pagos.'],
   ['Para qué se usan', 'Exclusivamente para que los organismos públicos del Estado paraguayo (Secretaría de Emergencia Nacional, Sistema 911, Bomberos, ANDE, ESSAP y Ministerio de Salud) puedan asistirte. No se usan para ningún otro fin: no se venden, no se comparten con empresas, partidos políticos ni terceros, y no se usan para publicidad.'],
   ['Quién ve tu ubicación', 'Tu ubicación exacta sólo la reciben los organismos públicos que atienden tu pedido. Nunca se muestra en el mapa público ni en la búsqueda de personas. El mapa sólo muestra avisos agrupados por departamento.'],
-  ['Búsqueda de personas', 'Quien te busque por tu nombre o tu número puede ver únicamente si te registraste como "estoy bien" o si pediste ayuda, cuándo y en qué departamento. Nunca ve tu dirección, tu ubicación ni tu cédula.'],
+  ['Búsqueda de personas', 'Quien te busque por tu nombre o tu número puede ver únicamente si pediste ayuda, si ya te ayudaron, cuándo y en qué departamento. Nunca ve tu dirección, tu ubicación ni tu documento.'],
+  ['Voluntarios', 'Sólo si lo aceptás, voluntarios registrados con documento y WhatsApp pueden ver tu pedido (nombre de pila, ciudad o barrio, cantidad de personas y lo que necesitás) y contactarte para ayudarte. Nunca ven tu ubicación exacta ni tu documento. Si hay peligro de vida, tu pedido no se muestra a voluntarios: va directo al 911.'],
   ['Tu responsabilidad', 'Al enviar declarás que la información es verdadera. Un pedido falso quita recursos a personas en peligro real y puede tener consecuencias legales.'],
   ['Cuánto tiempo se guardan', 'Los datos se guardan mientras dure la emergencia y el período de asistencia posterior, y luego se eliminan, salvo que la ley obligue a conservarlos.'],
   ['Tus derechos', 'Podés pedir ver, corregir o borrar tus datos al organismo que atendió tu pedido, conforme a la legislación paraguaya de protección de datos personales.'],
   ['En tu teléfono', 'Si no hay señal, tu pedido queda guardado en este teléfono hasta que se pueda enviar. Tu nombre y número quedan guardados para no tener que escribirlos de nuevo.']
 ];
 
-self.SOS = { CONTACTS, TERMS, TERMS_DATE, KIT_IMG:null, slug, DEPS, DECREE, CITIES, SECTORS, SITS, VULN, DONDE, AGUA, DESDE, EDAD,
+self.SOS = { CONTACTS, CGROUPS, DISCLAIMER, COUNTRIES, FOREIGN_DOCS, DOC_NAMES, TERMS, TERMS_DATE, KIT_IMG:null, slug, DEPS, DECREE, CITIES, SECTORS, SITS, VULN, DONDE, AGUA, DESDE, EDAD,
   VISTO, NEEDS, RECURSOS, HAZARDS, LEVELS, GUIDE, KIT };
 })();

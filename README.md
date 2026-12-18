@@ -39,11 +39,25 @@ despacha rescates y no reemplaza al 911.
 
 | Clave | Uso |
 |---|---|
-| `alertsEndpoint` | GET → `[{ id, region, hazard, level, desde, texto, fuente }]`. Por defecto `alerts.json` (avisos de la DMH). |
-| `endpoint` | POST JSON de cada registro (`type`: `pedido` · `estoy_bien` · `voluntario`, con `consentimiento: true`) |
-| `searchEndpoint` | GET `?q=<nombre o WhatsApp>` → `[{ nombre, estado: 'bien'\|'pedido', ts, dep, organismo?, situacion? }]`. **Nunca** devolver ubicación ni datos de contacto: la ubicación sólo la ven los organismos en su panel. |
+| `alertsEndpoint` | avisos `[{ id, region, hazard, level, desde, texto, fuente }]`. Por defecto `alerts.json` (DMH). |
+| `apiUrl` / `apiKey` | servidor (pensado para Supabase: `POST {apiUrl}/rest/v1/rpc/<función>`, clave pública). Vacío = la app guarda todo sólo en el teléfono. |
 | `vapidKey` | clave pública VAPID para Web Push |
-| `subscribeEndpoint` | opcional: POST `{ subscription }` al activar alertas |
+
+### Funciones que la app espera del servidor (`sos/api.js`)
+
+| Función | Recibe | Devuelve |
+|---|---|---|
+| `submit_record` | `{ p }` pedido (`type:'pedido'`) | `{ token }` |
+| `case_login` | `{ id, tel }` | `{ token, estado, situacion, ts, actualizado }` |
+| `case_status` | `{ id, tel, token }` | `{ estado: recibido·derivado·en_atencion·ayudado, actualizado, sector }` |
+| `mark_helped` | `{ id, tel, token, por: persona·voluntario }` | `{ ok }` |
+| `register_volunteer` | `{ p }` voluntario con documento | `{ token }` |
+| `region_cases` | `{ dep }` | pedidos con `visibleVoluntarios` y prioridad > 1: `[{ id, nombre (sólo nombre de pila), ciu, dep, ppl, needs, sits, ts, estado }]` |
+| `volunteer_contact` | `{ id, vol, token }` | `{ tel }` (registrar quién lo pidió) |
+| `search_people` | `{ q }` | `[{ nombre, estado, ts, dep, organismo?, situacion? }]` — nunca ubicación ni documento |
+| `push_subscribe` | `{ sub }` | — |
+
+Documento por país: `nacionalidad`, `pais`, `docTipo` (`ci`, `cpf`, `rg`, `dni`, `pas`…), `doc`.
 
 ## Avisos de la Dirección de Meteorología (DMH)
 
@@ -61,7 +75,7 @@ Web Push: un servidor con claves VAPID que envíe el push cuando cambie `alerts.
 
 ## Localizar a un conocido
 
-La pantalla consulta `searchEndpoint`. Sin backend muestra que la búsqueda se activa
+La pantalla consulta `search_people`. Sin backend muestra que la búsqueda se activa
 cuando la app esté conectada al sistema de los organismos. El público sólo ve estado
 (bien / pidió ayuda), hora y departamento.
 
