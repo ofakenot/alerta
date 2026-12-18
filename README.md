@@ -71,9 +71,12 @@ La ubicación exacta y el documento **nunca** salen de `pedidos/`.
 ### Panel del equipo — `sos/admin.html`
 
 Pedidos con todos los datos y cambio de estado, reportes de seguridad con moderación,
-voluntarios y un resumen. Para dar acceso a alguien: entra una vez con Google en el
-panel, el panel muestra su `uid`, y se crea a mano en Firestore el documento
-`staff/{uid}`.
+voluntarios y un resumen. Entra con usuario y contraseña (Firebase Auth; el usuario
+`opro` es `opro@rescate.py`).
+
+Para habilitar a alguien: crear el usuario en **Authentication > Users > Add user**,
+entrar una vez en el panel —que muestra su `uid`— y crear a mano en Firestore el
+documento `staff/{uid}` con el campo `nombre`.
 
 ## Avisos de la Dirección de Meteorología (DMH)
 

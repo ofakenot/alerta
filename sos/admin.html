@@ -52,8 +52,7 @@ tr.r:hover{background:rgba(11,69,217,.04);cursor:pointer}
 .empty{padding:26px;text-align:center;color:var(--ink3)}
 .login{max-width:420px;margin:12vh auto;text-align:center}
 .login img{height:54px;margin-bottom:14px}
-.gbtn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:980px;background:#fff;box-shadow:inset 0 0 0 1px #dadce0;font-weight:600}
-.gbtn svg{width:20px;height:20px}
+.login input{width:100%;padding:13px 16px;border-radius:14px;background:#fff;box-shadow:var(--gsh);font-size:16px}
 .note{font-size:13.5px;color:var(--ink2);margin-top:14px;line-height:1.5}
 code{background:rgba(0,0,0,.06);padding:2px 6px;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
 @media(min-width:700px){ .det{align-items:center;padding:24px} .det .box{border-radius:22px} }
@@ -83,35 +82,29 @@ const fecha=ts=>{ const d=new Date(ts); return isNaN(d)?'':d.toLocaleString('es-
 const prio=p=>p===1?'<span class="pill p1">Máxima</span>':p===2?'<span class="pill p2">Alta</span>':'<span class="pill p3">Normal</span>';
 const estadoPill=e=>e==='ayudado'?'<span class="pill ok">Ayudado</span>':`<span class="pill ${e==='en_atencion'?'p2':'p3'}">${esc(ESTADOS[e]||e||'—')}</span>`;
 
-/* ---------- acceso ---------- */
-function loginView(msg){
+/* ---------- acceso: usuario y contraseña ---------- */
+function loginView(msg,uid){
   app.innerHTML=`<div class="login"><img src="icons/logo.png" alt=""><h1>Panel del equipo</h1>`+
-    `<p class="sub">Entrá con la cuenta de Google autorizada.</p><p style="margin:20px 0">`+
-    `<button class="gbtn" id="g"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>Entrar con Google</button></p>`+
-    (msg?`<p class="note">${msg}</p>`:'')+`<p class="note" id="uidn"></p></div>`;
-  $('#g').onclick=()=>{ if(window.google&&window.gready) google.accounts.id.prompt(); else alert('Google todavía está cargando. Probá de nuevo en unos segundos.'); };
-}
-function initGoogle(){
-  const sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true;
-  sc.onload=()=>{ try{ google.accounts.id.initialize({client_id:CONFIG.googleClientId,callback:onGoogle,ux_mode:'popup',auto_select:false}); window.gready=true;
-    const g=$('#g'); if(g){ g.insertAdjacentHTML('afterend','<div id="gb" style="display:flex;justify-content:center;margin-top:10px"></div>');
-      google.accounts.id.renderButton($('#gb'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'es'}); g.remove(); } }catch(_){} };
-  document.head.appendChild(sc);
-}
-async function onGoogle(resp){
-  try{ const r=await API.call('google_login',{credential:resp.credential}); start(r); }
-  catch(_){ loginView('No pudimos entrar. Probá de nuevo.'); }
+    `<p class="sub">Entrá con tu usuario.</p>`+
+    `<form id="f" style="margin-top:20px;display:grid;gap:10px;text-align:left">`+
+    `<input id="u" autocomplete="username" autocapitalize="none" placeholder="Usuario" required>`+
+    `<input id="p" type="password" autocomplete="current-password" placeholder="Contraseña" required>`+
+    `<button class="btn" type="submit" style="width:100%">Entrar</button></form>`+
+    (msg?`<p class="note">${msg}</p>`:'')+(uid?`<p class="note">Falta habilitar esta cuenta: creá en Firestore el documento <code>staff/${esc(uid)}</code> con el campo <code>nombre</code>.</p>`:'')+
+    `</div>`;
+  $('#f').onsubmit=async e=>{
+    e.preventDefault();
+    const b=$('#f button'); b.disabled=true; b.textContent='Entrando…';
+    try{ const r=await API.call('staff_login',{usuario:$('#u').value,clave:$('#p').value}); start(r); }
+    catch(err){ loginView(/PASSWORD|EMAIL|INVALID|CREDENTIAL/i.test(err.message||'')?'Usuario o contraseña incorrectos.'
+      :/TOO_MANY/i.test(err.message||'')?'Demasiados intentos. Esperá unos minutos.':'No pudimos entrar. Probá de nuevo.'); }
+  };
 }
 async function start(user){
   let staff=false;
   try{ staff=await API.call('is_staff'); }catch(_){}
   const u=API.user()||user||{};
-  if(!staff){
-    loginView('Esta cuenta todavía no tiene acceso al panel.');
-    $('#uidn').innerHTML=`Para habilitarla, creá en Firestore el documento <code>staff/${esc(u.uid||'')}</code> con el campo <code>nombre</code>.`;
-    $('#who').textContent=u.email||'';
-    return;
-  }
+  if(!staff){ await API.call('sign_out').catch(()=>{}); loginView('Esta cuenta todavía no tiene acceso al panel.',u.uid); return; }
   $('#who').innerHTML=`${esc(u.email||'')} · <button class="mut" id="out">Salir</button>`;
   $('#out').onclick=async()=>{ await API.call('sign_out'); location.reload(); };
   render(); load();
@@ -224,8 +217,7 @@ async function detalle(id){
 /* ---------- arranque ---------- */
 if(!API.on()){ app.innerHTML='<div class="login"><p class="sub">Falta la configuración del servidor.</p></div>'; }
 else{ const u=API.user();
-  if(u&&!u.anon) start(u); else { loginView(''); }
-  initGoogle();
+  if(u&&!u.anon) start(u); else loginView('');
   setInterval(()=>{ if(document.visibilityState==='visible'&&$('#tbl')) load(); },60000);
 }
 })();

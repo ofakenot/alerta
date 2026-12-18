@@ -8,7 +8,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
     function me() { return request.auth.uid; }
-    function staff() { return signed() && exists(/databases/$(database)/documents/staff/$(me())); }
+    // Equipo: por uid (staff/{uid}) o por correo en config/admins (que no vive en el repo)
+    function staff() { return signed() && (exists(/databases/$(database)/documents/staff/$(me()))
+      || (request.auth.token.email != null
+          && get(/databases/$(database)/documents/config/admins).data.correos.hasAny([request.auth.token.email]))); }
     function vol() { return signed() && exists(/databases/$(database)/documents/voluntarios/$(me())); }
     function mine() { return signed() && request.resource.data.uid == me(); }
     function owner() { return signed() && resource.data.uid == me(); }
@@ -16,6 +19,7 @@ service cloud.firestore {
     function small() { return request.resource.size() < 120000; }
 
     match /staff/{uid} { allow get: if signed() && uid == me(); }
+    match /config/{doc} { allow get: if signed(); }
 
     match /perfiles/{uid} {
       allow read: if signed() && (uid == me() || staff());
