@@ -168,6 +168,33 @@ const KIT = ['Agua potable, 4 litros por persona por día','Comida que no necesi
   'Ropa de abrigo y calzado cerrado','Bolsas de basura y cinta','Dinero en efectivo',
   'Repelente y protector solar','Comida y correa para tus animales'];
 
-self.SOS = { slug, DEPS, DECREE, CITIES, SECTORS, SITS, VULN, DONDE, AGUA, DESDE, EDAD,
+
+/* Teléfonos públicos (verificados en dic. 2026). logo: ruta opcional a sos/icons/org/*.png
+   sólo con autorización del organismo; sin logo se muestra la sigla. */
+const CONTACTS = [
+  { ab:'911',   n:'Sistema 911 · Policía Nacional',      d:'Emergencias de vida y seguridad',    tel:'911',        c:'#ff3b30' },
+  { ab:'132',   n:'Bomberos Voluntarios',                d:'Rescate, incendios, árboles caídos', tel:'132',        c:'#ff6a00' },
+  { ab:'141',   n:'SEME · Ambulancias',                  d:'Emergencias médicas',                tel:'141',        c:'#34c759' },
+  { ab:'SEN',   n:'SEN · Emergencia Nacional',   d:'Inundaciones, albergues, asistencia',tel:'0986111001', show:'0986 111 001', c:'#0071e3' },
+  { ab:'ANDE',  n:'ANDE',                                d:'Cortes de luz y cables caídos',      tel:'160',        c:'#d9a400' },
+  { ab:'ESSAP', n:'ESSAP',                               d:'Agua potable y desagüe',             tel:'162',        c:'#32ade6' },
+  { ab:'137',   n:'SOS Mujer',                           d:'Violencia contra la mujer',          tel:'137',        c:'#af52de' },
+  { ab:'147',   n:'Fono Ayuda',                          d:'Niños y adolescentes en riesgo',     tel:'147',        c:'#5856d6' }
+];
+
+const TERMS_DATE = '18 de diciembre de 2026';
+const TERMS = [
+  ['Qué es Rescate Paraguay', 'Es una herramienta ciudadana que recibe pedidos de ayuda, los ordena por prioridad y los entrega a los organismos públicos responsables. No responde pedidos, no envía rescates y no reemplaza al 911. Si hay peligro de vida, llamá al 911.'],
+  ['Qué datos pedimos', 'Nombre, cédula, número de WhatsApp, ubicación (GPS o la que elijas), la situación que estás viviendo y lo que necesitás. Nunca pedimos datos bancarios, contraseñas ni pagos.'],
+  ['Para qué se usan', 'Exclusivamente para que los organismos públicos del Estado paraguayo (Secretaría de Emergencia Nacional, Sistema 911, Bomberos, ANDE, ESSAP y Ministerio de Salud) puedan asistirte. No se usan para ningún otro fin: no se venden, no se comparten con empresas, partidos políticos ni terceros, y no se usan para publicidad.'],
+  ['Quién ve tu ubicación', 'Tu ubicación exacta sólo la reciben los organismos públicos que atienden tu pedido. Nunca se muestra en el mapa público ni en la búsqueda de personas. El mapa sólo muestra avisos agrupados por departamento.'],
+  ['Búsqueda de personas', 'Quien te busque por tu nombre o tu número puede ver únicamente si te registraste como "estoy bien" o si pediste ayuda, cuándo y en qué departamento. Nunca ve tu dirección, tu ubicación ni tu cédula.'],
+  ['Tu responsabilidad', 'Al enviar declarás que la información es verdadera. Un pedido falso quita recursos a personas en peligro real y puede tener consecuencias legales.'],
+  ['Cuánto tiempo se guardan', 'Los datos se guardan mientras dure la emergencia y el período de asistencia posterior, y luego se eliminan, salvo que la ley obligue a conservarlos.'],
+  ['Tus derechos', 'Podés pedir ver, corregir o borrar tus datos al organismo que atendió tu pedido, conforme a la legislación paraguaya de protección de datos personales.'],
+  ['En tu teléfono', 'Si no hay señal, tu pedido queda guardado en este teléfono hasta que se pueda enviar. Tu nombre y número quedan guardados para no tener que escribirlos de nuevo.']
+];
+
+self.SOS = { CONTACTS, TERMS, TERMS_DATE, KIT_IMG:null, slug, DEPS, DECREE, CITIES, SECTORS, SITS, VULN, DONDE, AGUA, DESDE, EDAD,
   VISTO, NEEDS, RECURSOS, HAZARDS, LEVELS, GUIDE, KIT };
 })();

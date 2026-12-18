@@ -39,17 +39,43 @@ despacha rescates y no reemplaza al 911.
 
 | Clave | Uso |
 |---|---|
-| `alertsEndpoint` | GET → `[{ region, hazard, level, desde, texto }]` |
-| `endpoint` | POST JSON de cada registro (`type`: `pedido` · `estoy_bien` · `voluntario`) |
+| `alertsEndpoint` | GET → `[{ id, region, hazard, level, desde, texto, fuente }]`. Por defecto `alerts.json` (avisos de la DMH). |
+| `endpoint` | POST JSON de cada registro (`type`: `pedido` · `estoy_bien` · `voluntario`, con `consentimiento: true`) |
+| `searchEndpoint` | GET `?q=<nombre o WhatsApp>` → `[{ nombre, estado: 'bien'\|'pedido', ts, dep, organismo?, situacion? }]`. **Nunca** devolver ubicación ni datos de contacto: la ubicación sólo la ven los organismos en su panel. |
 | `vapidKey` | clave pública VAPID para Web Push |
-| `subscribeEndpoint` | opcional: POST `{ dep, subscription }` al activar alertas |
-| `demoMode` | `true` sin `alertsEndpoint` = datos de ejemplo con banner amarillo |
+| `subscribeEndpoint` | opcional: POST `{ subscription }` al activar alertas |
 
-> **No divulgar con `demoMode: true`.** Un aviso falso en una emergencia destruye la
-> confianza en la primera hora.
+## Avisos de la Dirección de Meteorología (DMH)
 
-`region` acepta el nombre o la clave del departamento (`asuncion`, `alto-parana`,
-`presidente-hayes`, `neembucu`…). Al cambiar archivos, subí `VERSION` en `sos/sw.js`.
+La DMH no publica un feed (RSS/CAP/JSON) de avisos, por eso
+`scripts/dmh_avisos.py` lee https://www.meteorologia.gov.py/avisos/ y genera
+`sos/alerts.json`. El workflow `.github/workflows/dmh-avisos.yml` lo corre cada 10
+minutos y hace commit si cambia (requiere Actions habilitado; se puede correr a mano
+con *Run workflow*). Si la DMH cambia el HTML, el parser deja de encontrar avisos:
+revisar el log del workflow.
+
+**Notificaciones:** la app avisa al abrirse y, en Android con la app instalada, con
+Periodic Background Sync (Chrome decide la frecuencia). Para avisar con la app
+cerrada en todos los dispositivos (incluido iPhone con la app instalada) hace falta
+Web Push: un servidor con claves VAPID que envíe el push cuando cambie `alerts.json`.
+
+## Localizar a un conocido
+
+La pantalla consulta `searchEndpoint`. Sin backend muestra que la búsqueda se activa
+cuando la app esté conectada al sistema de los organismos. El público sólo ve estado
+(bien / pidió ayuda), hora y departamento.
+
+## Términos, contactos y guía
+
+- Términos y privacidad en `sos/data.js` (`TERMS`). **Deben pasar por revisión
+  legal** antes del lanzamiento.
+- Contactos (`CONTACTS`): se muestran con sigla de color. Para usar el logo de un
+  organismo, agregá `logo: 'icons/org/xxx.png'` **sólo con autorización** del
+  organismo, para no aparentar ser un canal oficial.
+- Guía: tarjetas plegables; cada item admite `img`, `alt` y `credit` (licencia).
+  PDF descargable en `sos/guia-rescate-paraguay.pdf`.
+
+Al cambiar archivos, subí `VERSION` en `sos/sw.js`.
 
 Las frases de apoyo en guaraní (`sos/data.js`, `SITS[].gn`) deben revisarse con un
 hablante nativo antes del lanzamiento.

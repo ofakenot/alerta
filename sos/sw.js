@@ -2,9 +2,9 @@
    Documento: network-first con caché de respaldo. Assets propios: cache-first.
    Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
 importScripts('config.js');
-const VERSION='rescatepy-v2';
+const VERSION='rescatepy-v4';
 const SHELL=['./','index.html','app.js','map.js','data.js','geo.js','config.js','manifest.json',
-  'tabbar.js','icons/logo.png','icons/icon-192.png','icons/icon-512.png'];
+  'tabbar.js','icons/logo.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -16,6 +16,11 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
   const r=e.request, u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==location.origin) return;     // APIs, tiles y POST van directo a la red
+  if(u.pathname.endsWith('/alerts.json')){            // avisos: siempre lo más nuevo, caché si no hay red
+    e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{ const cp=res.clone(); caches.open(VERSION).then(c=>c.put('alerts.json',cp)); return res; })
+      .catch(()=>caches.match('alerts.json')));
+    return;
+  }
   if(r.mode==='navigate'){
     e.respondWith(fetch(r).then(res=>{ const cp=res.clone(); caches.open(VERSION).then(c=>c.put('index.html',cp)); return res; })
       .catch(()=>caches.match('index.html')));
@@ -56,3 +61,21 @@ self.addEventListener('notificationclick',e=>{
     const c=cs.find(x=>'focus' in x); if(c){ c.navigate('./#alertas'); return c.focus(); }
     return self.clients.openWindow('./#alertas'); }));
 });
+
+/* ---------- avisos de la DMH en segundo plano (Periodic Background Sync) ---------- */
+const META='rescatepy-meta';
+async function seenGet(){ const r=await (await caches.open(META)).match('seen'); return r?r.json():[]; }
+async function seenSet(ids){ await (await caches.open(META)).put('seen',new Response(JSON.stringify(ids.slice(-300)))); }
+async function checkAlerts(){
+  const res=await fetch('alerts.json',{cache:'no-store'}); if(!res.ok) return;
+  const list=await res.json(); if(!Array.isArray(list)||!list.length) return;
+  const seen=await seenGet(), fresh=list.filter(a=>a.id&&!seen.includes(a.id));
+  if(!fresh.length) return;
+  await seenSet(seen.concat(fresh.map(a=>a.id)));
+  if(Notification.permission!=='granted') return;
+  const regs=[...new Set(fresh.map(a=>a.region))], t={inundacion:'Inundación',lluvia:'Lluvia intensa',viento:'Viento fuerte',tormenta:'Tormenta'}[fresh[0].hazard]||'Aviso';
+  await self.registration.showNotification(`${t} · ${regs.length>2?regs.length+' departamentos':regs.join(' y ')}`,
+    {body:fresh[0].texto||'', tag:'dmh-'+(fresh[0].desde||''), icon:'icons/icon-192.png', badge:'icons/icon-192.png'});
+}
+self.addEventListener('periodicsync',e=>{ if(e.tag==='rescatepy-alerts') e.waitUntil(checkAlerts()); });
+self.addEventListener('message',e=>{ if(e.data&&e.data.type==='seen') e.waitUntil(seenGet().then(s=>seenSet(s.concat(e.data.ids||[])))); });
