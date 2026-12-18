@@ -304,13 +304,29 @@ async function load(){
   $("#reload").disabled=true;
   try{
     const lat=PTS.map(p=>p[1]), lon=PTS.map(p=>p[0]);
-    const jobs=[];
+    const nap=ms=>new Promise(r=>setTimeout(r,ms));
+    const grab=async(u,delay)=>{
+      await nap(delay);
+      for(let k=0;k<5;k++){
+        let r;
+        try{ r=await fetch(u); }catch(e){ if(k===4) throw e; await nap(1400*(k+1)); continue; }
+        if(r.ok) return r.json();
+        if(r.status===429||r.status>=500){
+          if(k===4) throw new Error("HTTP "+r.status);
+          stxt.textContent="Límite de la API alcanzado, reintentando…";
+          await nap(2500*(k+1)+Math.random()*900);
+          continue;
+        }
+        throw new Error("HTTP "+r.status);
+      }
+    };
+    const jobs=[]; let slot=0;
     for(let a=0;a<lat.length;a+=52){
       const b=Math.min(a+52,lat.length);
       const u=`${API}?latitude=${lat.slice(a,b).join(",")}&longitude=${lon.slice(a,b).join(",")}`
         +`&hourly=${HOURLY}&current=precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m`
         +`&forecast_days=2&timezone=${encodeURIComponent(TZ)}`;
-      jobs.push(fetch(u).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }));
+      jobs.push(grab(u,(slot++)*160));
     }
     const out=(await Promise.all(jobs)).flatMap(j=>Array.isArray(j)?j:[j]);
     if(out.length!==PTS.length) throw new Error("respuesta incompleta");
@@ -345,7 +361,9 @@ async function load(){
     stxt.textContent="No se pudo cargar el pronóstico.";
     const sp=statusEl.querySelector(".spin"); if(sp) sp.style.display="none";
     const hint=$("#shint"); hint.style.display="block";
-    hint.innerHTML=(String(e.message||e)).replace(/[<>&]/g,"")
+    const m=String(e.message||e); hint.innerHTML=(m.indexOf("429")>=0
+      ?"La API gratuita de Open-Meteo está limitando las consultas en este momento. Esperá unos minutos y tocá Actualizar."
+      :m.replace(/[<>&]/g,""))
       +"<br><br>Si estás viendo esta página dentro de un visor que bloquea llamadas externas, "
       +"abrí el archivo HTML directamente en el navegador o servilo desde tu propio dominio: "
       +"ahí consulta Open-Meteo en vivo sin cambios.";
