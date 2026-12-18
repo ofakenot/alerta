@@ -64,7 +64,20 @@ const IC={
   'plus-square':'M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5zM12 8v8M8 12h8',
   phone2:'M5 4h3.5l1.8 4.4-2.3 1.4a11 11 0 0 0 6.2 6.2l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z',
   chat:'M4 19.5l1.2-3.6A8 8 0 1 1 8.4 19zM9 12h.01M12 12h.01M15 12h.01',
-  logout:'M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 16l4-4-4-4M14 12H4'
+  logout:'M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 16l4-4-4-4M14 12H4',
+  /* tiempo */
+  sol:'M12 4.5V2.5M12 21.5v-2M19.5 12h2M2.5 12h2M17.3 6.7l1.4-1.4M5.3 18.7l1.4-1.4M17.3 17.3l1.4 1.4M5.3 5.3l1.4 1.4M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',
+  nublado:'M7.5 19.5h9.2a4.3 4.3 0 0 0 .6-8.55A5.5 5.5 0 0 0 6.6 11.1 4.2 4.2 0 0 0 7.5 19.5z',
+  parcial:'M15.5 7.2a4 4 0 1 0-5.9 3.4M18.5 6.2l1.2-1.2M17 2.6V1.4M21.6 7h1.2M6.5 20.5h8.7a4 4 0 0 0 .5-7.96A5.1 5.1 0 0 0 5.7 12.4 3.9 3.9 0 0 0 6.5 20.5z',
+  niebla:'M7 15.5h9.2a4.3 4.3 0 0 0 .6-8.55A5.5 5.5 0 0 0 6.1 7.1 4.2 4.2 0 0 0 7 15.5zM4 18.5h16M6.5 21.5h11',
+  tormenta:'M7.5 15.5h9.2a4.3 4.3 0 0 0 .6-8.55A5.5 5.5 0 0 0 6.6 7.1 4.2 4.2 0 0 0 7.5 15.5zM13 14.5l-3 4h3.5l-1.5 4',
+  termo:'M14 14.3V5.5a2 2 0 1 0-4 0v8.8a4 4 0 1 0 4 0zM12 10v6',
+  gota:'M12 3.5s5.5 6 5.5 9.5a5.5 5.5 0 1 1-11 0C6.5 9.5 12 3.5 12 3.5z',
+  baro:'M12 3.5a8.5 8.5 0 0 0-7.4 12.7h14.8A8.5 8.5 0 0 0 12 3.5zM12 14l3.5-4',
+  sube:'M12 19V5M6.5 10.5 12 5l5.5 5.5',
+  baja:'M12 5v14M6.5 13.5 12 19l5.5-5.5',
+  igual:'M5 12h14',
+  rio:'M3 7.5c3-2 5.5 2 9 0s5.5 2 9 0M3 13c3-2 5.5 2 9 0s5.5 2 9 0M3 18.5c3-2 5.5 2 9 0s5.5 2 9 0'
 };
 const icon=(n,cls)=>`<svg class="i${cls?' '+cls:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]||''}"/></svg>`;
 
@@ -102,7 +115,7 @@ function normTel(raw,cc){   // 0981 123 456 -> 595981123456 (payload) y 09811234
 const fmtLocal=t=>{ if(String(t).startsWith('+')) return t; const d=digits(t); return d.length===10?`${d.slice(0,4)} ${d.slice(4,7)} ${d.slice(7)}`:d; };
 
 /* ---------- estado ---------- */
-const S={ bip:null, poll:null, tab:'', alerts:[], alertsAt:null, alertsSrc:'', map:null, view:'home', flow:'', qi:0, dir:1, F:null, last:null };
+const S={ bip:null, poll:null, tab:'', alerts:[], alertsAt:null, alertsSrc:'', clima:null, rios:null, ciudad:0, rioAbierto:'', map:null, view:'home', flow:'', qi:0, dir:1, F:null, last:null };
 
 /* ============================================================
    AVISOS
@@ -141,6 +154,26 @@ async function loadAlerts(){
   renderBadge(); notifyNew();
   if(S.map) S.map.setAlerts(byRegion());
   if(S.tab==='mapa'){ renderRegions(); const t=$('#mtag'); if(t) t.innerHTML=demoTag(); }
+}
+
+/* ------------------------------------------------------------
+   TIEMPO Y RÍOS DE LA DMH
+   Los lee el robot de GitHub cada 10 minutos (scripts/dmh_clima.py,
+   scripts/dmh_rios.py). Sin señal se usa la última copia guardada.
+   ------------------------------------------------------------ */
+async function loadJSON(url,key){
+  try{
+    const r=await fetch(url,{cache:'no-store'});
+    if(!r.ok) throw 0;
+    const j=await r.json();
+    store.set(key,j);
+    return j;
+  }catch(_){ return store.get(key,null); }
+}
+async function loadDMH(){
+  const [c,r]=await Promise.all([loadJSON('clima.json','clima'),loadJSON('rios.json','rios')]);
+  S.clima=c; S.rios=r;
+  if(S.tab==='alertas') renderAlertas();
 }
 
 /* ============================================================
@@ -240,17 +273,93 @@ function alertRow(a){
     `<div class="rg">${esc(a.region)}</div>`+(a.texto?`<div class="tx">${esc(a.texto)}</div>`:'')+
     (a.desde?`<div class="ag">${esc(ago(a.desde))}</div>`:'')+`</div></div>`;
 }
+function climaIcon(n){
+  const k={tormenta:'tormenta',lluvia:'rain',nublado:'nublado',parcial:'parcial',sol:'sol',niebla:'niebla',viento:'wind'}[n]||'nublado';
+  return icon(k);
+}
+function stat(ic,lbl,val){
+  return `<div class="cst"><span class="ci">${icon(ic)}</span><div><small>${esc(lbl)}</small><b>${esc(val)}</b></div></div>`;
+}
+function climaCard(){
+  const c=S.clima; if(!c||!c.ciudades||!c.ciudades.length) return '';
+  const i=Math.min(S.ciudad,c.ciudades.length-1), d=c.ciudades[i];
+  const vi=d.viento||{};
+  const vt=[vi.vel,vi.unidad].filter(Boolean).join(' ')+(vi.dir?' '+vi.dir:'');
+  let h='';
+  if(c.ciudades.length>1)
+    h+=`<div class="seg ciu">`+c.ciudades.map((x,n)=>
+      `<button type="button" data-ciu="${n}"${n===i?' class="on"':''}>${esc(x.ciudad)}</button>`).join('')+`</div>`;
+  h+=`<div class="card clima">`+
+     `<div class="chd"><div><div class="cci">${esc(d.ciudad)}</div>`+
+     `<div class="ctp">${esc(d.temp)}<span>°</span></div>`+
+     `<div class="ces">${esc(d.estado||'')}</div></div>`+
+     `<span class="cbg">${climaIcon((d.periodos[0]||{}).icono||'nublado')}</span></div>`+
+     `<div class="cstats">`+
+       (d.presion?stat('baro','Presión',d.presion):'')+
+       (d.sensacion?stat('termo','Sensación',d.sensacion):'')+
+       (d.humedad?stat('gota','Humedad',d.humedad):'')+
+       (vt.trim()?stat('wind','Viento',vt):'')+
+     `</div></div>`;
+  if(d.periodos&&d.periodos.length)
+    h+=`<div class="card list per">`+d.periodos.map(p=>
+      `<div class="al"><span class="hz cli">${climaIcon(p.icono)}</span><div class="bd">`+
+      `<div class="tt"><b>${esc(p.nombre)}</b><span class="pill cold">${esc(p.rango||'')}</span></div>`+
+      `<div class="tx">${esc(p.texto||'')}</div></div></div>`).join('')+`</div>`;
+  if(d.dias&&d.dias.length){
+    h+=`<h2 class="sub">Próximos días</h2><div class="dias">`+d.dias.map(x=>
+      `<div class="dia"><span class="dn">${esc(x.nombre)}${x.fecha?' '+esc(x.fecha):''}</span>`+
+      `<span class="di">${climaIcon(x.icono)}</span>`+
+      `<span class="dt"><b>${esc(x.max||'')}</b> ${esc(x.min||'')}</span>`+
+      `<span class="dx">${esc(x.texto||'')}</span></div>`).join('')+`</div>`;
+  }
+  h+=`<p class="fuente">${esc(c.fuente||'Dirección de Meteorología e Hidrología')}`+
+     (c.actualizado?` · Actualizado al ${esc(c.actualizado)}`:'')+
+     ` · <a href="${esc(c.url||'https://www.meteorologia.gov.py/')}" target="_blank" rel="noopener">Ver en la DMH</a></p>`;
+  return h;
+}
+function riosCard(){
+  const r=S.rios; if(!r||!r.grupos||!r.grupos.length) return '';
+  const TIPO={automatica:'Automática',convencional:'Convencional'};
+  let h=`<h2 class="sub">Nivel de los ríos</h2>`;
+  h+=r.grupos.map((g,n)=>{
+    const id=g.tipo+'-'+n, ab=S.rioAbierto===id;
+    return `<div class="card list rio">`+
+      `<button type="button" class="rioh" data-rio="${esc(id)}" aria-expanded="${ab?'true':'false'}">`+
+        `<span class="hz cli">${icon('rio')}</span>`+
+        `<span class="tx"><b>${esc(g.rio)}</b><span>${g.estaciones.length} ${g.estaciones.length===1?'estación':'estaciones'} · ${esc(TIPO[g.tipo]||g.tipo)}</span></span>`+
+        icon('chevron','chev'+(ab?' up':''))+`</button>`+
+      (ab?`<div class="riob">`+g.estaciones.map(e=>
+        `<div class="est"><div class="en">${esc(e.nombre)}<small>${esc(e.fecha||'')}</small></div>`+
+        `<div class="ev"><b>${esc(e.nivel)}</b>`+
+        `<span class="var ${esc(e.dir||'igual')}">${icon(e.dir||'igual')}${esc(e.var||'')}</span></div></div>`+
+        (e.max&&e.max.nivel?`<div class="ehist">Máximo histórico ${esc(e.max.nivel)} (${esc(e.max.fecha)})</div>`:'')
+      ).join('')+`</div>`:'')+
+    `</div>`;
+  }).join('');
+  h+=`<p class="fuente">${esc(r.fuente||'DMH')} · <a href="${esc(r.url||'https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php')}" target="_blank" rel="noopener">Ver en la DMH</a></p>`;
+  return h;
+}
+function avisosCard(){
+  if(!S.alerts.length) return '';
+  return `<h2 class="sub">Avisos vigentes</h2><div class="card list">`+S.alerts.map(alertRow).join('')+`</div>`;
+}
 function renderAlertas(){
   const el=$('#t-alertas');
   const on='Notification' in window&&Notification.permission==='granted'&&store.get('alertsOn',false);
   el.innerHTML=
-    `<div class="card done" style="margin-top:12px">`+
-      `<div class="okc" style="background:rgba(0,122,255,.12);color:var(--blue)">${icon('bell')}</div>`+
-      `<h1 style="font-size:28px;margin-bottom:8px">Alertas del tiempo</h1>`+
-      `<p class="small" style="margin-bottom:20px">Te avisamos cuando la Dirección de Meteorología emita un aviso de lluvia fuerte, tormenta, viento o inundación en cualquier región del Paraguay.</p>`+
+    `<div class="head"><h1>Clima</h1></div>`+
+    climaCard()+
+    avisosCard()+
+    `<div class="card" style="margin-top:14px">`+
+      `<div class="okc" style="background:rgba(11,69,217,.12);color:var(--blue)">${icon('bell')}</div>`+
+      `<h2 style="font-size:22px;margin:10px 0 8px">Alertas del tiempo</h2>`+
+      `<p class="small" style="margin-bottom:16px">Te avisamos cuando la Dirección de Meteorología emita un aviso de lluvia fuerte, tormenta, viento o inundación en cualquier región del Paraguay.</p>`+
       `<button class="btn" id="subBtn"${on?' disabled':''}>${on?icon('check')+'Alertas activadas':'Activar alertas'}</button>`+
       `<p class="small" id="subMsg" style="margin-top:12px">${on?'Vas a recibir los próximos avisos en este teléfono.':''}</p>`+
-    `</div>`;
+    `</div>`+
+    riosCard();
+  $$('[data-ciu]').forEach(b=>b.onclick=()=>{ S.ciudad=+b.dataset.ciu; renderAlertas(); });
+  $$('[data-rio]').forEach(b=>b.onclick=()=>{ S.rioAbierto=S.rioAbierto===b.dataset.rio?'':b.dataset.rio; renderAlertas(); });
   const msg=$('#subMsg');
   if(isIOS()&&!standalone()){
     msg.innerHTML=`En iPhone, las alertas funcionan con la app instalada. <button class="tl" id="ioshow">Instalar la app</button>`;
@@ -1166,7 +1275,7 @@ $('#offline').innerHTML=icon('wifi-off')+'<span>Sin conexión. Lo que registres 
 const t0=Date.now();
 window.addEventListener('load',()=>setTimeout(()=>{ const sp=$('#splash'); sp.classList.add('out'); setTimeout(()=>sp.remove(),600); },
   Math.max(0,1300-(Date.now()-t0))));
-window.addEventListener('online',()=>{ net(); flush(); loadAlerts(); });
+window.addEventListener('online',()=>{ net(); flush(); loadAlerts(); loadDMH(); });
 window.addEventListener('offline',net);
 net();
 if('serviceWorker' in navigator){
@@ -1181,7 +1290,7 @@ initGoogle();
 /* sin zoom: iOS ignora user-scalable=no */
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastTouch=0; document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lastTouch<300&&!e.target.closest('#map,input,textarea,select')) e.preventDefault(); lastTouch=n; },{passive:false});
-loadAlerts();
-setInterval(loadAlerts,5*60e3);
+loadAlerts(); loadDMH();
+setInterval(loadAlerts,5*60e3); setInterval(loadDMH,10*60e3);
 if(navigator.onLine) setTimeout(()=>flush(),1500);
 })();

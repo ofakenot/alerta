@@ -229,6 +229,56 @@ select.field{appearance:none;-webkit-appearance:none;font-size:17px;padding-righ
 .quiet .li .nm{font-weight:500;color:var(--ink2)}
 .empty{padding:18px;color:var(--ink2);font-size:15px}
 .sub{padding:24px 2px 10px}
+/* --- CLIMA (datos de la DMH) --- */
+.seg.ciu{margin:0 0 12px;background:rgba(120,120,128,.1);padding:3px;border-radius:17px}
+.seg.ciu button{flex:1;justify-content:center}
+.card.clima{background:linear-gradient(160deg,#123a8f 0%,#0b45d9 55%,#1565e0 100%);color:#fff;overflow:hidden;position:relative;padding:20px 18px 16px}
+.clima .chd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.clima .cci{font-size:15px;font-weight:600;letter-spacing:.01em;opacity:.9}
+.clima .ctp{font-size:54px;font-weight:300;line-height:1.05;letter-spacing:-.03em}
+.clima .ctp span{font-size:30px;vertical-align:top;line-height:1.6;opacity:.8}
+.clima .ces{font-size:16px;opacity:.9;margin-top:-2px}
+.clima .cbg{opacity:.26}
+.clima .cbg svg{width:92px;height:92px;stroke-width:1.1}
+.clima .cstats{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.22)}
+.cst{display:flex;align-items:center;gap:9px;min-width:0}
+.cst .ci{width:32px;height:32px;border-radius:11px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cst .ci svg{width:18px;height:18px}
+.cst small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.cst b{font-size:15px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al .hz.cli{background:rgba(11,69,217,.1);color:var(--blue)}
+.pill.cold{background:rgba(11,69,217,.1);color:var(--blue);text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600}
+.per .al:first-child{border-top:0}
+.dias{display:flex;gap:10px;overflow-x:auto;padding:0 2px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.dias::-webkit-scrollbar{display:none}
+.dia{flex:0 0 150px;scroll-snap-align:start;background:rgba(255,255,255,.72);backdrop-filter:var(--blur);border-radius:18px;padding:13px;box-shadow:0 1px 3px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.04)}
+.dia .dn{display:block;font-size:12.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--ink3)}
+.dia .di{display:block;color:var(--blue);margin:6px 0 4px}
+.dia .di svg{width:30px;height:30px}
+.dia .dt b{font-size:19px;font-weight:600}
+.dia .dt{display:block;font-size:15px;color:var(--ink2)}
+.dia .dx{display:block;font-size:12.5px;line-height:1.35;color:var(--ink2);margin-top:5px}
+.fuente{font-size:12.5px;color:var(--ink3);padding:6px 4px 2px;line-height:1.4}
+/* --- NIVEL DE LOS RÍOS --- */
+.card.rio{margin-bottom:10px}
+.rioh{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left}
+.rioh .tx{flex:1;min-width:0}
+.rioh .tx b{display:block;font-size:16px;font-weight:600}
+.rioh .tx span{display:block;font-size:13.5px;color:var(--ink2)}
+.rioh .chev{transition:transform .2s}
+.rioh .chev.up{transform:rotate(90deg)}
+.riob{border-top:.5px solid var(--hair);padding:4px 0}
+.est{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 2px}
+.est .en{font-size:14.5px;min-width:0}
+.est .en small{display:block;font-size:12px;color:var(--ink3)}
+.est .ev{text-align:right;flex:0 0 auto}
+.est .ev b{font-size:17px;font-weight:600;display:block}
+.est .var{font-size:12.5px;display:flex;align-items:center;gap:2px;justify-content:flex-end;color:var(--ink3)}
+.est .var svg{width:14px;height:14px}
+.est .var.sube{color:var(--red)}
+.est .var.baja{color:var(--blue)}
+.ehist{font-size:11.5px;color:var(--ink3);padding:0 16px 10px;border-bottom:.5px solid var(--hair)}
+.riob .ehist:last-child{border-bottom:0}
 
 /* alertas */
 .al{display:flex;gap:12px;padding:16px;border-top:.5px solid var(--hair)}

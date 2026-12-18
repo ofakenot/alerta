@@ -78,14 +78,23 @@ Para habilitar a alguien: crear el usuario en **Authentication > Users > Add use
 entrar una vez en el panel —que muestra su `uid`— y crear a mano en Firestore el
 documento `staff/{uid}` con el campo `nombre`.
 
-## Avisos de la Dirección de Meteorología (DMH)
+## Datos de la Dirección de Meteorología (DMH)
 
-La DMH no publica un feed (RSS/CAP/JSON) de avisos, por eso
-`scripts/dmh_avisos.py` lee https://www.meteorologia.gov.py/avisos/ y genera
-`sos/alerts.json`. El workflow `.github/workflows/dmh-avisos.yml` lo corre cada 10
-minutos y hace commit si cambia (requiere Actions habilitado; se puede correr a mano
-con *Run workflow*). Si la DMH cambia el HTML, el parser deja de encontrar avisos:
-revisar el log del workflow.
+La DMH no publica ningún feed (RSS/CAP/JSON), por eso tres scripts leen el HTML y
+dejan el resultado en archivos estáticos que la app consume. El workflow
+`.github/workflows/dmh-avisos.yml` los corre cada 10 minutos y hace commit si algo
+cambia (requiere Actions habilitado; se puede correr a mano con *Run workflow*).
+
+| script | lee | escribe | se ve en |
+|---|---|---|---|
+| `scripts/dmh_avisos.py` | `/avisos/` | `sos/alerts.json` | mapa, badge, "Avisos vigentes" |
+| `scripts/dmh_clima.py` | portada | `sos/clima.json` | tarjeta del tiempo y próximos días |
+| `scripts/dmh_rios.py` | `/nivel-rio/index{automatica,convencional}.php` | `sos/rios.json` | "Nivel de los ríos" |
+
+Los dos últimos corren con `continue-on-error`: si la DMH cambia el HTML el archivo
+anterior queda como está y la app sigue mostrando el último dato bueno. Si el parser
+deja de encontrar datos, revisar el log del workflow. La app guarda la última copia
+en `localStorage`, así que sin señal igual muestra el último tiempo y nivel leídos.
 
 **Notificaciones:** la app avisa al abrirse y, en Android con la app instalada, con
 Periodic Background Sync (Chrome decide la frecuencia). Para avisar con la app

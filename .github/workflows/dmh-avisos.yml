@@ -1,4 +1,4 @@
-name: Avisos DMH
+name: Datos DMH
 on:
   schedule:
     - cron: '*/10 * * * *'
@@ -13,12 +13,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Leer aviso vigente de la DMH
         run: python3 scripts/dmh_avisos.py sos/alerts.json
+      - name: Leer el tiempo de la DMH
+        continue-on-error: true
+        run: python3 scripts/dmh_clima.py sos/clima.json
+      - name: Leer el nivel de los ríos
+        continue-on-error: true
+        run: python3 scripts/dmh_rios.py sos/rios.json
       - name: Publicar si cambió
         run: |
-          if ! git diff --quiet -- sos/alerts.json; then
+          if ! git diff --quiet -- sos/alerts.json sos/clima.json sos/rios.json; then
             git config user.name "rescate-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add sos/alerts.json
-            git commit -m "Avisos DMH $(date -u +%FT%TZ)"
+            git add sos/alerts.json sos/clima.json sos/rios.json
+            git commit -m "DMH $(date -u +%FT%TZ)"
             git push
           fi
