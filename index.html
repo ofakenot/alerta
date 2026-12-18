@@ -73,7 +73,7 @@ body{
 .tgl.on{background:rgba(10,124,255,.14);color:#0a63cc;font-weight:600}
 .div{width:1px;height:18px;background:var(--hair);margin:0 3px}
 
-#zoom{position:absolute;right:16px;bottom:120px;padding:5px;display:flex;flex-direction:column;gap:3px;z-index:6}
+#zoom{position:absolute;right:322px;bottom:16px;padding:5px;display:flex;flex-direction:column;gap:3px;z-index:6}
 #zoom button{width:34px;height:34px;border:0;background:transparent;border-radius:12px;cursor:pointer;
   font-size:17px;color:var(--ink2);line-height:1;transition:.16s}
 #zoom button:hover{background:rgba(10,124,255,.10)}
@@ -139,6 +139,7 @@ body{
   #brand{left:10px;top:10px}
   #tools{left:10px;top:52px;right:10px;overflow-x:auto}
   #zoom{right:10px;bottom:auto;top:52px;flex-direction:row}
+  #legend{z-index:5}
   #legend{left:10px;bottom:auto;top:100px;padding:8px 10px 7px}
   #foot{display:none}
 }
@@ -328,13 +329,19 @@ function buildGeometry(){
 let imgBuf=null;
 
 /* ---------- view ---------- */
+function insets(){
+  return W<=860
+    ? {l:16,r:16,t:150,b:Math.min(H*0.46,H-220)}
+    : {l:34,r:330,t:112,b:76};
+}
 function fitView(){
-  const pad=Math.min(W,H)*0.07+26;
+  const I=insets();
+  const aw=Math.max(80,W-I.l-I.r), ah=Math.max(80,H-I.t-I.b);
   const gw=(X1-X0)/S0, gh=(Y1-Y0)/S0;
-  S=Math.min((W-pad*2)/gw,(H-pad*2)/gh);
-  fitS=S;
-  ox=(lon2x(BB[0],S)+lon2x(BB[2],S))/2-W/2;
-  oy=(lat2y(BB[3],S)+lat2y(BB[1],S))/2-H/2;
+  S=Math.min(aw/gw,ah/gh); fitS=S;
+  const cx=I.l+aw/2, cy=I.t+ah/2;
+  ox=(lon2x(BB[0],S)+lon2x(BB[2],S))/2-cx;
+  oy=(lat2y(BB[3],S)+lat2y(BB[1],S))/2-cy;
 }
 function clampView(){
   const bx0=lon2x(BB[0],S), bx1=lon2x(BB[2],S);
@@ -357,7 +364,7 @@ function sizeCanvas(c,ctx){
 function layout(first){
   const r=wrap.getBoundingClientRect();
   W=Math.max(240,Math.round(r.width)); H=Math.max(240,Math.round(r.height));
-  DPR=Math.min(window.devicePixelRatio||1,2);
+  DPR=Math.min(Math.max(window.devicePixelRatio||1,1),2);
   sizeCanvas(under,uctx); sizeCanvas(over,octx);
   hitSvg.setAttribute("viewBox",`0 0 ${W} ${H}`);
   baseSvg.setAttribute("viewBox",`0 0 ${W} ${H}`);
