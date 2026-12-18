@@ -992,6 +992,7 @@ function renderPerfil(el){
       `<div class="roles">${ss?'<span>Pidió ayuda</span>':''}${vol?'<span class="b">Voluntario</span>':''}</div></div>`+
     (au?'':`<div class="card glog"><p class="small">Entrá con tu cuenta de Google para no escribir tus datos de nuevo.</p><div id="gbtn">`+
       `<button class="gbtn" id="gfake" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>Continuar con Google</button>`+
+      (C.apple&&C.apple.enabled?`<button class="abtn" id="abtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.3 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.3-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.2 0 2-1.1 2.8-2.2.9-1.3 1.2-2.5 1.2-2.6 0 0-2.4-.9-2.4-3.6zM14.1 5.8c.6-.8 1-1.9.9-3-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-.9 2.9 1 .1 2-.5 2.7-1.3z"/></svg>Continuar con Apple</button>`:'')+
       `</div><p class="small" id="gmsg"></p></div>`)+
     `<h2 class="sub">Datos básicos</h2><div class="card form">`+
       inp('pnom',P.nombre,'Nombre y apellido','autocomplete="name" autocapitalize="words"')+
@@ -1042,6 +1043,7 @@ function renderPerfil(el){
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; renderAcct(); renderPerfil(el); };
   // google
+  const ab=$('#abtn'); if(ab) ab.onclick=appleLogin;
   const gf=$('#gfake');
   if(gf){ if(S.gReady&&window.google){ $('#gbtn').innerHTML=''; google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'es',width:Math.min(320,el.clientWidth-60)}); }
     else gf.onclick=()=>{ $('#gmsg').textContent=C.googleClientId?'Cargando Google…':'El acceso con Google se activa cuando el proyecto tenga su cuenta de Google configurada.'; }; }
@@ -1059,6 +1061,25 @@ function initGoogle(){
   sc.onload=()=>{ try{ google.accounts.id.initialize({client_id:C.googleClientId,callback:onGoogle,auto_select:false,ux_mode:'popup'}); S.gReady=true;
     if(S.tab==='ayuda'&&S.view==='perfil') renderAyuda(); }catch(_){} };
   document.head.appendChild(sc);
+}
+async function appleLogin(){
+  const msg=$('#gmsg');
+  try{
+    if(!window.AppleID){ await new Promise((ok,no)=>{ const sc=document.createElement('script');
+      sc.src='https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/es_ES/appleid.auth.js'; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
+    const n=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    AppleID.auth.init({clientId:C.apple.servicesId,scope:'name email',redirectURI:location.origin+location.pathname,usePopup:true,nonce:n});
+    const r=await AppleID.auth.signIn();
+    const res=await API.call('apple_login',{credential:r.authorization.id_token,nonce:n});
+    const me=store.get('me',{});
+    if(!me.nombre&&r.user&&r.user.name) me.nombre=[r.user.name.firstName,r.user.name.lastName].filter(Boolean).join(' ');
+    if(!me.nombre&&res.name) me.nombre=res.name;
+    me.email=res.email||me.email||''; store.set('me',me);
+    store.set('auth',{provider:'apple',uid:res.uid,email:res.email,at:new Date().toISOString(),token:res.token});
+    try{ const perf=await API.call('load_profile'); if(perf) store.set('me',Object.assign(store.get('me',{}),perf));
+      const vol=await API.call('load_volunteer'); if(vol) store.set('vol',vol); }catch(_){}
+    S.pf=null; renderAcct(); if(S.view==='perfil') renderAyuda();
+  }catch(e){ if(msg) msg.textContent='No pudimos entrar con Apple. Probá de nuevo.'; }
 }
 async function onGoogle(resp){
   const msg=$('#gmsg');

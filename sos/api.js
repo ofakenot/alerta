@@ -208,6 +208,18 @@ const FN={
     const s=keep(j,{anon:false,email:j.email||'',name:j.displayName||j.fullName||'',photo:j.photoUrl||''});
     return {token:s.uid,uid:s.uid,email:s.email,name:s.name,photo:s.photo};
   },
+  /* Apple: necesita cuenta de Apple Developer (Services ID + clave). Con config.appleEnabled
+     en false el botón no se muestra. El flujo es el mismo que el de Google. */
+  async apple_login({credential,nonce}){
+    const a=S.get(), body={postBody:`id_token=${credential}&providerId=apple.com`+(nonce?`&nonce=${nonce}`:''),
+      requestUri:location.origin,returnSecureToken:true,returnIdpCredential:true};
+    const url=`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${KEY}`;
+    let j;
+    try{ j=await post(url,Object.assign({},body,a&&a.anon&&a.idToken&&a.exp>Date.now()?{idToken:a.idToken}:{})); }
+    catch(e){ if(!/FEDERATED_USER_ID_ALREADY_LINKED|CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(e.code||'')) throw e; j=await post(url,body); }
+    const s2=keep(j,{anon:false,email:j.email||'',name:j.displayName||j.fullName||'',photo:''});
+    return {token:s2.uid,uid:s2.uid,email:s2.email,name:s2.name,photo:''};
+  },
   async sign_out(){ S.set(null); return {ok:true}; },
   /* moderación: sólo para quien figure en staff/{uid} (se agrega a mano en la consola) */
   async is_staff(){ const a=await token(); return !!(await getDoc(`staff/${a.uid}`)); },

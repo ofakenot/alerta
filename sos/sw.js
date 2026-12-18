@@ -2,7 +2,7 @@
    Documento: network-first con caché de respaldo. Assets propios: cache-first.
    Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
 importScripts('config.js');
-const VERSION='rescatepy-v7';
+const VERSION='rescatepy-v8';
 const SHELL=['./','index.html','app.js','map.js','data.js','geo.js','config.js','manifest.json',
   'tabbar.js','api.js','icons/logo.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
 

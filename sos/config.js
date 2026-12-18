@@ -9,5 +9,6 @@ self.CONFIG = {
   },
   googleClientId : '586284054528-eqj93v7tee39b88g8cephqsme7afb68m.apps.googleusercontent.com',
   vapidKey       : 'BN9YcgvRL8u1KVuHMKjA4QiijDqk8J8cmQz1SjgreZkzWBxyB5KS5a5orcyJiyBkE8BDZEM6HCOBZRvAsjori3E',
+  apple : { enabled:false, servicesId:'' },   // necesita cuenta de Apple Developer
   emergencyTel   : '911'
 };
