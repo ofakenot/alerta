@@ -1,4 +1,4 @@
-/* SOS PY — configuración. La comparten la página y el service worker. */
+/* Rescate Paraguay — configuración. La comparten la página y el service worker. */
 self.CONFIG = {
   alertsEndpoint  : '',    // GET -> [{ region, hazard, level, desde, texto }]
   endpoint        : '',    // POST de pedidos, "estoy bien" y voluntarios (JSON)

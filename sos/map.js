@@ -1,4 +1,4 @@
-/* SOS PY — mapa. Es el mismo motor del monitor de lluvias y vientos (Web Mercator,
+/* Rescate Paraguay — mapa. Es el mismo motor del monitor de lluvias y vientos (Web Mercator,
    zoom, satélite GOES-East banda 13, campo de lluvia/ráfagas de Open-Meteo) con una
    capa de alertas agregadas por departamento encima. Nunca dibuja puntos individuales. */
 (function(){

@@ -18,7 +18,7 @@ Archivo único, sin dependencias ni build.
 
 ---
 
-# SOS PY (`/sos`)
+# Rescate Paraguay (`/sos`)
 
 PWA ciudadana para la emergencia climática. **Intermediario**: registra, clasifica y
 deriva al organismo responsable (SEN, ANDE, ESSAP, 911). No responde pedidos, no
@@ -27,8 +27,12 @@ despacha rescates y no reemplaza al 911.
 - **Mapa:** el mismo motor de este monitor (Mercator, zoom, satélite GOES, lluvia y
   ráfagas) con una capa de avisos agregados por departamento. Nunca muestra
   coordenadas individuales. En 2G / ahorro de datos arranca sin pronóstico.
-- **Pestañas:** Mapa · Alertas · Ayuda (pedido en 3 pasos, "Estoy bien",
-  "Quiero ayudar") · Guía (con kit de emergencia).
+- **Pestañas:** Ayuda (inicio; flujo estilo typebot, una pregunta por pantalla:
+  "Pedir ayuda", "Estoy bien", "Quiero ayudar") · Mapa · Alertas · Guía.
+- **Navegación:** `sos/tabbar.js`, port en JS puro del componente React
+  Liquid Glass Tab Bar (misma física y capas, sin build).
+- **Situación:** admite varias opciones. El pedido va al organismo de la de mayor
+  prioridad (`sector`); todas van en `sits` / `sitLabels`.
 - **Offline:** service worker + fila en IndexedDB + Background Sync.
 
 ## Configuración — `sos/config.js`

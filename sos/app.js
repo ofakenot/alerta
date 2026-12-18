@@ -1,4 +1,4 @@
-/* SOS PY — app. Intermediario: registra, clasifica y deriva al organismo.
+/* Rescate Paraguay — app. Intermediario: registra, clasifica y deriva al organismo.
    No responde pedidos, no despacha rescates y no reemplaza al 911. */
 (function(){
 'use strict';
@@ -84,7 +84,7 @@ function normTel(raw){   // 0981 123 456 -> 595981123456 (payload) y 0981123456 
 const fmtLocal=t=>{ const d=digits(t); return d.length===10?`${d.slice(0,4)} ${d.slice(4,7)} ${d.slice(7)}`:d; };
 
 /* ---------- estado ---------- */
-const S={ tab:'', alerts:[], alertsAt:null, alertsSrc:'', map:null, view:'home', step:1, F:null, last:null };
+const S={ tab:'', alerts:[], alertsAt:null, alertsSrc:'', map:null, view:'home', flow:'', qi:0, dir:1, F:null, last:null };
 
 /* ============================================================
    AVISOS
@@ -134,27 +134,33 @@ async function loadAlerts(){
   }else if(C.demoMode){ list=demoAlerts(); src='demo'; S.alertsAt=new Date().toISOString(); }
   S.alertsSrc=src||'none';
   S.alerts=sortAlerts((list||[]).map(normAlert).filter(Boolean));
-  $('#demo').hidden=src!=='demo';
   renderBadge(); notifyNew();
   if(S.map) S.map.setAlerts(byRegion());
-  if(S.tab==='mapa') renderRegions();
+  if(S.tab==='mapa'){ renderRegions(); const t=$('#mtag'); if(t) t.innerHTML=demoTag(); }
   if(S.tab==='alertas') renderAlertas();
 }
 
 /* ============================================================
-   PESTAÑAS
+   PESTAÑAS — Liquid Glass Tab Bar
    ============================================================ */
-const TABS=[['mapa','Mapa','map'],['alertas','Alertas','bell'],['ayuda','Ayuda','lifebuoy'],['guia','Guía','book']];
+const FI={  // íconos rellenos de la tab bar (mismo estilo del componente)
+  ayuda:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5ZM10.75 7h2.5v3.75H17v2.5h-3.75V17h-2.5v-3.75H7v-2.5h3.75V7Z"/></svg>',
+  mapa:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 3.6 3.7 5.5A1.1 1.1 0 0 0 3 6.5v13.1c0 .78.79 1.31 1.51 1.02L8.5 19V3.6Zm1.5-.1v15.5l4 1.9V5.4l-4-1.9Zm5.5 1.9v15.5l4.79-1.9A1.1 1.1 0 0 0 21 18V4.9c0-.78-.79-1.31-1.51-1.02L15.5 5.4Z"/></svg>',
+  alertas:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5A6.5 6.5 0 0 0 5.5 9v4.1L3.9 16a1 1 0 0 0 .87 1.5h14.46A1 1 0 0 0 20.1 16l-1.6-2.9V9A6.5 6.5 0 0 0 12 2.5ZM9.2 19a2.9 2.9 0 0 0 5.6 0H9.2Z"/></svg>',
+  guia:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 5.2c0-.9.7-1.6 1.6-1.6 2.6 0 4.7.6 6.15 1.8v14.9c-1.5-1-3.5-1.5-6.15-1.5-.9 0-1.6-.7-1.6-1.6V5.2Zm9.25.2c1.45-1.2 3.55-1.8 6.15-1.8.9 0 1.6.7 1.6 1.6v12c0 .9-.7 1.6-1.6 1.6-2.65 0-4.65.5-6.15 1.5V5.4Z"/></svg>'
+};
+const TABS=[['ayuda','Ayuda'],['mapa','Mapa'],['alertas','Alertas'],['guia','Guía']];
+let TB=null;
 function initTabs(){
-  TABS.forEach(([k,t,ic])=>{ const a=$(`#tabs [data-t="${k}"]`); a.innerHTML=icon(ic)+`<span>${t}</span>`; });
+  TB=LiquidGlassTabBar($('#tabs'),{ items:TABS.map(([id,label])=>({id,label,icon:FI[id]})),
+    value:currentTab(), onChange:id=>{ if(location.hash!=='#'+id) location.hash=id; } });
   window.addEventListener('hashchange',route);
   route();
 }
+const currentTab=()=>{ const h=(location.hash||'').slice(1); return TABS.some(t=>t[0]===h)?h:'ayuda'; };
 function route(){
-  const h=(location.hash||'#mapa').slice(1), k=TABS.some(t=>t[0]===h)?h:'mapa';
-  S.tab=k;
+  const k=currentTab(); S.tab=k; if(TB) TB.set(k);
   $$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+k));
-  $$('#tabs a').forEach(a=>{ const on=a.dataset.t===k; a.classList.toggle('on',on); on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'); });
   if(k==='mapa') renderMapa();
   if(k==='alertas') renderAlertas();
   if(k==='ayuda') renderAyuda();
@@ -162,14 +168,8 @@ function route(){
   window.scrollTo(0,0);
 }
 function go(tab){ if(location.hash==='#'+tab) route(); else location.hash=tab; }
-function renderBadge(){
-  const a=$('#tabs [data-t="alertas"]'); let b=$('.tabbadge',a);
-  const n=S.alerts.length;
-  if(!n){ if(b) b.remove(); return; }
-  if(!b){ b=document.createElement('span'); b.className='tabbadge'; a.appendChild(b); }
-  b.textContent=n>99?'99+':n; a.setAttribute('aria-label',`Alertas, ${n} vigentes`);
-}
-
+function renderBadge(){ if(TB) TB.badge('alertas',S.alerts.length); }
+const demoTag=()=>S.alertsSrc==='demo'?'<span class="tag">Datos de ejemplo</span>':'';
 /* ============================================================
    MAPA
    ============================================================ */
@@ -177,20 +177,18 @@ function renderMapa(){
   const el=$('#t-mapa');
   if(!el.dataset.ready){
     el.innerHTML=
-      `<div class="head"><div class="eyebrow">Emergencia climática · Paraguay</div><h1>Mapa de avisos</h1>`+
-      `<p class="small">Avisos agrupados por departamento. Nunca mostramos ubicaciones de personas ni de casas.</p></div>`+
+      `<div class="head"><h1>Mapa</h1><span id="mtag"></span></div>`+
       `<div id="map" role="application" aria-label="Mapa de avisos por departamento"></div>`+
-      `<div class="legend-lv">${Object.values(D.LEVELS).map(l=>`<span><i class="dot" style="background:${l.c}"></i>${l.t}</span>`).join('')}</div>`+
-      `<div class="head" style="padding-top:26px;padding-bottom:10px"><h2>Regiones con aviso</h2></div>`+
+      `<h2 class="sub">Regiones con aviso</h2>`+
       `<div class="card list" id="reglist"></div>`+
       `<button class="lnk" id="quietBtn" style="padding:0 4px"></button>`+
-      `<div class="card list quiet" id="quiet" hidden></div>`+
-      `<div class="card note">${icon('info')}<span>SOS PY recibe pedidos, los ordena y los deriva al organismo responsable. No responde pedidos, no envía rescates y no reemplaza al 911. La respuesta te llega por SMS del organismo.</span></div>`;
+      `<div class="card list quiet" id="quiet" hidden></div>`;
     el.dataset.ready='1';
     S.map=SOSMap($('#map'),{ icon, esc, onRegion:openRegion });
     S.map.setAlerts(byRegion());
     $('#quietBtn').onclick=()=>{ const q=$('#quiet'); q.hidden=!q.hidden; renderRegions(); };
   }else if(S.map) S.map.relayout();
+  $('#mtag').innerHTML=demoTag();
   renderRegions();
 }
 function renderRegions(){
@@ -234,17 +232,23 @@ function alertRow(a){
     `<div class="rg">${esc(a.region)}</div>`+(a.texto?`<div class="tx">${esc(a.texto)}</div>`:'')+
     (a.desde?`<div class="ag">${esc(ago(a.desde))}</div>`:'')+`</div></div>`;
 }
+function depSelect(id,val){
+  const opt=d=>`<option value="${d.key}"${d.key===val?' selected':''}>${esc(d.n)}</option>`;
+  const rest=D.DEPS.filter(d=>!D.DECREE.includes(d.key)).sort((a,b)=>a.n.localeCompare(b.n));
+  return `<select class="field" id="${id}" aria-label="Departamento"><option value="">Elegí el departamento</option>`+
+    `<optgroup label="Bajo decreto de emergencia">${D.DECREE.map(k=>opt(DEP[k])).join('')}</optgroup>`+
+    `<optgroup label="Otros departamentos">${rest.map(opt).join('')}</optgroup></select>`;
+}
 function renderAlertas(){
   const el=$('#t-alertas'), dep=store.get('dep','');
   const upd=S.alertsAt?(S.alertsSrc==='cache'?`Sin conexión. Última actualización ${ago(S.alertsAt)}.`:`Actualizado ${ago(S.alertsAt)}.`):'';
   el.innerHTML=
-    `<div class="head"><div class="eyebrow">Avisos vigentes</div><h1>Alertas</h1>`+
-    `<p class="small">${esc(upd)} Ordenadas por gravedad.</p></div>`+
-    (S.alerts.length? `<div class="card list">${S.alerts.map(alertRow).join('').replace(/<div class="al">/g,'<div class="al" style="border-top:.5px solid var(--hair)">')}</div>`
+    `<div class="head"><h1>Alertas</h1>${demoTag()}<p class="small" style="flex-basis:100%">${esc(upd)}</p></div>`+
+    (S.alerts.length? `<div class="card list">${S.alerts.map(alertRow).join('')}</div>`
       : `<div class="card empty">${S.alertsSrc==='none'?'Todavía no hay una fuente de avisos conectada.':'No hay avisos vigentes.'}</div>`)+
     `<div class="card" id="subcard"><h3>Recibí avisos de tu zona</h3>`+
-    `<p class="small">Te avisamos cuando haya un aviso nuevo en tu departamento.</p>`+
-    `<label class="f"><span>Departamento</span>${depSelect('subdep',dep,false)}</label>`+
+    `<p class="small" style="margin-bottom:12px">Te avisamos cuando haya un aviso nuevo en tu departamento.</p>`+
+    depSelect('subdep',dep)+
     `<button class="btn" id="subBtn" style="margin-top:14px">${icon('bell')}Activar alertas</button>`+
     `<p class="small" id="subMsg" style="margin-top:10px"></p></div>`;
   const msg=$('#subMsg');
@@ -280,181 +284,201 @@ async function notifyNew(){
 }
 
 /* ============================================================
-   CAMPOS
-   ============================================================ */
-function depSelect(id,val,req){
-  const opt=d=>`<option value="${d.key}"${d.key===val?' selected':''}>${esc(d.n)}</option>`;
-  const dec=D.DECREE.map(k=>DEP[k]), rest=D.DEPS.filter(d=>!D.DECREE.includes(d.key)).sort((a,b)=>a.n.localeCompare(b.n));
-  return `<select id="${id}"${req?' required':''}><option value="">Elegí el departamento</option>`+
-    `<optgroup label="Bajo decreto de emergencia">${dec.map(opt).join('')}</optgroup>`+
-    `<optgroup label="Otros departamentos">${rest.map(opt).join('')}</optgroup></select>`;
-}
-function citySelect(dep,val){
-  const l=D.CITIES[dep]||[];
-  return `<select id="ciu"${dep?'':' disabled'}><option value="">${dep?(dep==='asuncion'?'Elegí el barrio':'Elegí la ciudad'):'Primero elegí el departamento'}</option>`+
-    l.map(c=>`<option${c===val?' selected':''}>${esc(c)}</option>`).join('')+`</select>`;
-}
-function chips(name,list,sel,multi,cls){
-  const on=v=>multi?(sel||[]).includes(v):sel===v;
-  return `<div class="chips" data-chips="${name}" data-multi="${multi?1:0}" role="group">`+
-    list.map(([v,t])=>`<button type="button" class="chip${on(v)?' on':''}${cls?' '+cls:''}" data-v="${esc(v)}" aria-pressed="${on(v)}">${esc(t)}</button>`).join('')+`</div>`;
-}
-function bindChips(root,F,onChange){
-  $$('[data-chips]',root).forEach(g=>{
-    const name=g.dataset.chips, multi=g.dataset.multi==='1';
-    g.onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const v=b.dataset.v;
-      if(multi){ const a=F[name]||(F[name]=[]); const i=a.indexOf(v); i>=0?a.splice(i,1):a.push(v); b.classList.toggle('on',i<0); b.setAttribute('aria-pressed',i<0); }
-      else{ F[name]=F[name]===v?'':v; $$('.chip',g).forEach(c=>{ const o=c.dataset.v===F[name]; c.classList.toggle('on',o); c.setAttribute('aria-pressed',o); }); }
-      g.closest('.fld')&&g.closest('.fld').classList.remove('bad');
-      onChange&&onChange(name); };
-  });
-}
-const fld=(id,label,inner,err,opt)=>`<div class="fld" id="w-${id}"><label class="f"><span>${label}${opt?' <span class="opt">(opcional)</span>':''}</span>${inner}</label><div class="err">${err||''}</div></div>`;
-const cfld=(id,label,inner,err,opt)=>`<div class="fld" id="w-${id}"><div class="flabel">${label}${opt?' <span class="opt">(opcional)</span>':''}</div>${inner}<div class="err">${err||''}</div></div>`;
-function bad(id,cond){ const w=$('#w-'+id); if(w) w.classList.toggle('bad',!!cond); return !!cond; }
-function focusBad(){ const w=$('.fld.bad'); if(w){ w.scrollIntoView({block:'center',behavior:'smooth'}); const i=$('input,select',w); if(i) setTimeout(()=>i.focus({preventScroll:true}),250); } }
-
-/* ============================================================
-   AYUDA
+   AYUDA — estilo typebot: una pregunta por pantalla
    ============================================================ */
 const blankF=()=>{ const p=store.get('me',{});
-  return { dep:'',ciu:'',ref:'',coords:null,gps:'idle',acc:null,
-    nombre:p.nombre||'',ci:'',tel:p.telLocal||'',ppl:1,vuln:[],donde:'',
-    sit:'',agua:'',desde:'',dnombre:'',dedad:'',dvisto:'',needs:[],recursos:[] }; };
-function startPedido(pre){ S.F=Object.assign(blankF(),pre||{}); S.view='pedido'; S.step=1; }
+  return { dep:'',ciu:'',ref:'',coords:null,gps:'',nombre:p.nombre||'',ci:'',tel:p.telLocal||'',ppl:1,vuln:[],donde:'',
+    sits:[],agua:'',desde:'',dnombre:'',dedad:'',dvisto:'',needs:[],recursos:[] }; };
+const has=(F,...k)=>k.some(x=>F.sits.includes(x));
+const DONDE_BIEN=D.DONDE.filter(d=>d[0]!=='techo');
+function depOpts(){
+  const dec=D.DECREE.map(k=>[k,DEP[k].n,'Bajo decreto de emergencia']);
+  const rest=D.DEPS.filter(d=>!D.DECREE.includes(d.key)).sort((a,b)=>a.n.localeCompare(b.n)).map(d=>[d.key,d.n]);
+  return dec.concat(rest);
+}
+function primarySit(F){
+  let best=null; for(const s of D.SITS) if(F.sits.includes(s.k)&&(!best||s.p<best.p)) best=s; return best;
+}
+function priority(F){
+  let prio=Math.min(...D.SITS.filter(s=>F.sits.includes(s.k)).map(s=>s.p));
+  if(F.vuln.length&&prio>2) prio=2;
+  if(['cintura','pecho'].includes(F.agua)) prio=Math.min(prio,1);
+  if(F.donde==='techo') prio=1;
+  return prio;
+}
+const nameOk=v=>v.trim().length>=4?'':'Escribí tu nombre y apellido.';
+const telOk=v=>digits(v).length>=9?'':'Poné un número válido, por ejemplo 0981 123 456.';
+
+const FLOWS={
+  pedido:[
+    {k:'gps',t:'gps',q:'¿Dónde estás?',p:'Con tu ubicación el organismo te encuentra más rápido. Nunca se publica.'},
+    {k:'dep',t:'single',q:'¿En qué departamento?',opts:depOpts},
+    {k:'ciu',t:'single',q:F=>F.dep==='asuncion'?'¿En qué barrio?':'¿En qué ciudad?',opts:F=>(D.CITIES[F.dep]||[]).map(c=>[c,c])},
+    {k:'ref',t:'text',q:'¿Alguna referencia para llegar?',p:'Por ejemplo: frente a la capilla, casa de rejas verdes.',optional:true},
+    {k:'nombre',t:'text',q:'¿Cómo te llamás?',p:'Nombre y apellido.',ac:'name',check:nameOk},
+    {k:'ci',t:'digits',q:'¿Cuál es tu cédula?',p:'Sólo la recibe el organismo, para verificar damnificados. Nunca pedimos datos bancarios.',check:v=>digits(v).length>=5?'':'Poné tu número de cédula, sólo números.'},
+    {k:'tel',t:'tel',q:'¿Cuál es tu WhatsApp?',p:'El organismo te responde por SMS a este número.',check:telOk},
+    {k:'ppl',t:'stepper',q:'¿Cuántas personas son?',p:'Contando con vos.'},
+    {k:'vuln',t:'multi',q:'¿Quiénes están con vos?',p:'Marcá todas las que correspondan.',opts:()=>D.VULN,optional:true,none:'Ninguna de estas'},
+    {k:'donde',t:'single',q:'¿Dónde están ahora?',opts:()=>D.DONDE},
+    {k:'sits',t:'grid',q:'¿Qué está pasando?',p:'Podés marcar más de una.'},
+    {k:'agua',t:'single',q:'¿Hasta dónde llegó el agua?',opts:()=>D.AGUA,when:F=>has(F,'inundada','aislado')},
+    {k:'desde',t:'single',q:'¿Desde cuándo?',opts:()=>D.DESDE,when:F=>has(F,'sinluz','sinagua')},
+    {k:'dnombre',t:'text',q:'¿Cómo se llama la persona que falta?',when:F=>has(F,'desaparecido'),check:v=>v.trim().length>=2?'':'Escribí el nombre.'},
+    {k:'dedad',t:'single',q:'¿Qué edad tiene, más o menos?',opts:()=>D.EDAD,when:F=>has(F,'desaparecido')},
+    {k:'dvisto',t:'single',q:'¿Cuándo la vieron por última vez?',opts:()=>D.VISTO,when:F=>has(F,'desaparecido')},
+    {k:'needs',t:'multi',q:'¿Qué necesitás ahora?',p:'Marcá todo lo que haga falta.',opts:()=>D.NEEDS},
+    {k:'review',t:'review',q:'Revisá tu pedido'}
+  ],
+  bien:[
+    {k:'nombre',t:'text',q:'¿Cómo te llamás?',p:'Tu familia te puede encontrar por tu nombre o tu número.',ac:'name',check:nameOk},
+    {k:'tel',t:'tel',q:'¿Cuál es tu WhatsApp?',check:telOk},
+    {k:'donde',t:'single',q:'¿Dónde estás ahora?',opts:()=>DONDE_BIEN},
+    {k:'dep',t:'single',q:'¿En qué departamento?',opts:depOpts,optional:true},
+    {k:'review',t:'review',q:'Revisá tu aviso'}
+  ],
+  ayudar:[
+    {k:'recursos',t:'multi',q:'¿Qué podés ofrecer?',p:'Marcá sólo lo que tenés de verdad.',opts:()=>D.RECURSOS},
+    {k:'dep',t:'single',q:'¿En qué departamento podés ayudar?',opts:depOpts},
+    {k:'tel',t:'tel',q:'¿Cuál es tu WhatsApp?',p:'El organismo te contacta cuando haga falta.',check:telOk},
+    {k:'review',t:'review',q:'Revisá tu registro'}
+  ]
+};
+const steps=()=>FLOWS[S.flow].filter(s=>!s.when||s.when(S.F));
+function startFlow(flow,pre){ S.flow=flow; S.F=Object.assign(blankF(),pre||{}); S.qi=0; S.view='flow'; S.dir=1;
+  if(pre&&pre.dep&&flow==='pedido') S.qi=2; }   // "Pedir ayuda en esta zona" ya trae el departamento
+const startPedido=pre=>startFlow('pedido',pre);
 
 function renderAyuda(){
   const el=$('#t-ayuda');
-  if(!S.F) S.F=blankF();
-  if(S.view==='pedido') return renderPedido(el);
-  if(S.view==='bien') return renderBien(el);
-  if(S.view==='ayudar') return renderAyudar(el);
+  if(S.view==='flow') return renderStep(el);
   if(S.view==='confirm') return renderConfirm(el);
-  const hist=store.get('hist',[]);
   el.innerHTML=
-    `<div class="head"><div class="eyebrow">Pedí ayuda · Jerure pytyvõ</div><h1>Ayuda</h1>`+
-    `<p class="lead" style="margin-top:8px">Elegí qué necesitás. SOS PY registra tu pedido, lo clasifica y lo deriva al organismo responsable. <b>La respuesta te llega por SMS del organismo, no de esta app.</b></p></div>`+
-    `<button class="card act" data-go="pedido"><span class="ic" style="background:var(--red)">${icon('lifebuoy')}</span><span class="tx"><b>Pedir ayuda</b><span>Inundación, casa dañada, sin luz o sin agua, persona desaparecida.</span></span>${icon('chevron','chev')}</button>`+
-    `<button class="card act" data-go="bien"><span class="ic" style="background:var(--green)">${icon('user-check')}</span><span class="tx"><b>Estoy bien</b><span>Avisá que estás a salvo para que tu familia te encuentre.</span></span>${icon('chevron','chev')}</button>`+
-    `<button class="card act" data-go="ayudar"><span class="ic" style="background:var(--blue)">${icon('hand-heart')}</span><span class="tx"><b>Quiero ayudar</b><span>Ofrecé un recurso concreto: bote, vehículo, alojamiento, generador.</span></span>${icon('chevron','chev')}</button>`+
-    `<div class="card note">${icon('phone')}<span>Si alguien corre peligro de vida ahora, no esperes: <a href="tel:${esc(C.emergencyTel)}"><b>llamá al ${esc(C.emergencyTel)}</b></a>.</span></div>`+
-    (hist.length?`<div class="head" style="padding-top:20px;padding-bottom:10px"><h2>Tus registros en este teléfono</h2></div><div class="card list">`+
-      hist.slice(0,10).map(h=>`<div class="li"><span class="tx"><span class="nm">${esc(h.id)}</span><span class="sb">${esc(h.label)} · ${esc(ago(h.ts))}</span></span>`+
-        `<span class="lv" style="color:${h.sent?'#1b7a34':'#8a4b00'}">${h.sent?'Entregado':(C.endpoint?'En fila':'Guardado')}</span></div>`).join('')+`</div>`:'');
-  $$('[data-go]',el).forEach(b=>b.onclick=()=>{ const v=b.dataset.go;
-    if(v==='pedido') startPedido(); else { S.F=blankF(); S.view=v; } renderAyuda(); window.scrollTo(0,0); });
+    `<div class="hero"><h1>¿Qué necesitás?</h1>`+
+    `<p class="small">Tu pedido llega al organismo responsable. La respuesta te llega por SMS.</p></div>`+
+    `<button class="card act" data-f="pedido"><span class="ic" style="background:var(--red)">${icon('lifebuoy')}</span><span class="tx"><b>Pedir ayuda</b><span>Inundación, casa dañada, sin luz o agua</span></span>${icon('chevron','chev')}</button>`+
+    `<button class="card act" data-f="bien"><span class="ic" style="background:var(--green)">${icon('user-check')}</span><span class="tx"><b>Estoy bien</b><span>Avisá que estás a salvo</span></span>${icon('chevron','chev')}</button>`+
+    `<button class="card act" data-f="ayudar"><span class="ic" style="background:var(--blue)">${icon('hand-heart')}</span><span class="tx"><b>Quiero ayudar</b><span>Bote, vehículo, alojamiento</span></span>${icon('chevron','chev')}</button>`+
+    `<div class="sos">¿Peligro de vida ahora? <a href="tel:${esc(C.emergencyTel)}">Llamá al ${esc(C.emergencyTel)}</a></div>`;
+  $$('[data-f]',el).forEach(b=>b.onclick=()=>{ startFlow(b.dataset.f); renderAyuda(); window.scrollTo(0,0); });
 }
-function backBar(title,sub){
-  return `<div class="head" style="padding-bottom:8px"><button class="lnk" data-back style="margin-left:-6px">${icon('back')}Volver</button>`+
-    `<div class="eyebrow" style="margin-top:4px">${sub}</div><h1>${title}</h1></div>`;
-}
-function bindBack(el,fn){ $$('[data-back]',el).forEach(b=>b.onclick=fn); }
 
-/* ---------- pedido: 3 pasos ---------- */
-function renderPedido(el){
-  const F=S.F, st=S.step;
-  const steps=`<div class="steps" aria-label="Paso ${st} de 3">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
-  const titles=['Ubicación','Identificación','Situación'];
-  let body='';
-  if(st===1){
-    body=`<div class="card">`+
-      `<div class="gps ${F.gps==='ok'?'ok':F.gps==='no'?'no':''}" id="gps">${icon('location')}<span class="tx">${gpsText(F)}</span>`+
-      (F.gps==='no'||F.gps==='idle'?`<button class="lnk" id="gpsRetry">Intentar</button>`:'')+`</div>`+
-      fld('dep','Departamento',depSelect('dep',F.dep,true),'Elegí el departamento.')+
-      fld('ciu',F.dep==='asuncion'?'Barrio':'Ciudad o barrio',citySelect(F.dep,F.ciu),'Elegí la ciudad o el barrio.')+
-      fld('ref','Referencia',`<input type="text" id="ref" maxlength="140" autocomplete="off" placeholder="Ej.: frente a la capilla, casa de rejas verdes" value="${esc(F.ref)}">`,'',true)+
-      `</div>`;
-  }else if(st===2){
-    body=`<div class="card">`+
-      fld('nombre','Nombre y apellido',`<input type="text" id="nombre" autocomplete="name" autocapitalize="words" value="${esc(F.nombre)}">`,'Escribí tu nombre y apellido.')+
-      fld('ci','Cédula',`<input type="text" id="ci" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="9" value="${esc(F.ci)}">`,'Poné tu número de cédula, sólo números.')+
-      fld('tel','WhatsApp',`<input type="tel" id="tel" inputmode="tel" autocomplete="tel" placeholder="0981 123 456" value="${esc(F.tel)}">`,'Poné un número de WhatsApp válido.')+
-      `<p class="small" style="margin-top:8px">La cédula sólo la recibe el organismo, para verificar damnificados. Nunca te vamos a pedir datos bancarios.</p>`+
-      `<div class="flabel">¿Cuántas personas son?</div><div class="stepper"><button type="button" id="pm" aria-label="Una persona menos">${icon('minus')}</button><output id="ppl">${F.ppl}</output><button type="button" id="pp" aria-label="Una persona más">${icon('plus')}</button></div>`+
-      cfld('vuln','¿Quiénes están con vos?',chips('vuln',D.VULN,F.vuln,true),'',true)+
-      cfld('donde','¿Dónde están ahora?',chips('donde',D.DONDE,F.donde,false),'')+
-      `</div>`;
-  }else{
-    body=`<p class="small" style="padding:0 4px 10px">Elegí una. Te mostramos a qué organismo va tu pedido.</p>`+
-      `<div class="fld" id="w-sit"><div class="sits">${D.SITS.map(s=>{ const sec=D.SECTORS[s.s];
-        return `<button type="button" class="sit${s.p===1?' p1':''}${F.sit===s.k?' on':''}" data-s="${s.k}" aria-pressed="${F.sit===s.k}">`+
-          (s.p===1?`<span class="tag">PRIORIDAD MÁXIMA</span>`:'')+icon(s.ic)+`<b>${esc(s.t)}</b><span class="gn">${esc(s.gn)}</span>`+
-          `<span class="to">Va a ${esc(sec.ab)}</span></button>`; }).join('')}</div><div class="err">Elegí la situación.</div></div>`+
-      `<div class="card cond" style="margin-top:14px">`+
-      (['inundada','aislado'].includes(F.sit)?cfld('agua','¿Hasta dónde llegó el agua?',chips('agua',D.AGUA,F.agua,false),'Marcá hasta dónde llegó el agua.'):'')+
-      (['sinluz','sinagua'].includes(F.sit)?cfld('desde','¿Desde cuándo?',chips('desde',D.DESDE,F.desde,false),'',true):'')+
-      (F.sit==='desaparecido'?
-        fld('dnombre','Nombre de la persona',`<input type="text" id="dnombre" autocapitalize="words" value="${esc(F.dnombre)}">`,'Escribí el nombre de la persona.')+
-        cfld('dedad','Edad aproximada',chips('dedad',D.EDAD,F.dedad,false),'',true)+
-        cfld('dvisto','¿Cuándo la vieron por última vez?',chips('dvisto',D.VISTO,F.dvisto,false),'',true):'')+
-      cfld('needs','¿Qué necesitás ahora?',chips('needs',D.NEEDS,F.needs,true),'Marcá al menos una necesidad.')+
-      `</div>`;
+function next(){ const st=steps(); if(S.qi<st.length-1){ S.qi++; S.dir=1; renderAyuda(); window.scrollTo(0,0); } }
+function back(){ if(S.qi>0){ S.qi--; S.dir=-1; renderAyuda(); window.scrollTo(0,0); } else { S.view='home'; renderAyuda(); } }
+
+function renderStep(el){
+  const st=steps(); if(S.qi>=st.length) S.qi=st.length-1;
+  const s=st[S.qi], F=S.F, q=typeof s.q==='function'?s.q(F):s.q;
+  const pct=Math.round((S.qi+1)/st.length*100);
+  let body='', foot='';
+  const opt=(v,t,sub,on,multi,cls,ic)=>`<button type="button" class="opt${on?' on':''}${cls?' '+cls:''}" data-v="${esc(v)}" aria-pressed="${on}">`+
+    (ic?`<span class="oi">${icon(ic)}</span>`:'')+`<span class="tx">${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</span>`+
+    (multi?`<span class="ck">${icon('check')}</span>`:'')+`</button>`;
+
+  if(s.t==='gps'){
+    body=(F.gps==='ok'?`<div class="gpsok">${icon('check-circle')}Ubicación obtenida, precisión ${F.coords.acc} m</div>`:'')+
+      `<div class="opts">`+opt('gps','Usar mi ubicación','Recomendado',false,false,'','location')+
+      opt('manual','Elegir de la lista','',false,false,'','map')+`</div>`+
+      `<div class="err" id="err">${F.gps==='no'?'No pudimos obtener tu ubicación. Elegí de la lista.':''}</div>`;
+  }else if(s.t==='single'){
+    const os=s.opts(F); let lastSub=null;
+    body=`<div class="opts">`+os.map(o=>{ const sub=o[2]&&o[2]!==lastSub?o[2]:''; lastSub=o[2]||lastSub;
+      return (sub?`<div class="eyebrow" style="padding:6px 4px 0">${esc(sub)}</div>`:'')+opt(o[0],o[1],'',F[s.k]===o[0],false); }).join('')+`</div>`;
+    if(s.optional) foot=`<button class="btn ghost" id="skip">Prefiero no decir</button>`;
+  }else if(s.t==='multi'){
+    body=`<div class="opts">`+s.opts(F).map(o=>opt(o[0],o[1],'',F[s.k].includes(o[0]),true)).join('')+`</div>`;
+    foot=`<button class="btn" id="go"></button>`;
+  }else if(s.t==='grid'){
+    body=`<div class="opts grid">`+D.SITS.map(x=>{ const on=F.sits.includes(x.k);
+      return `<button type="button" class="opt${on?' on':''}${x.p===1?' p1':''}" data-v="${x.k}" aria-pressed="${on}">`+
+        `<span class="ck">${icon('check')}</span><span class="oi">${icon(x.ic)}</span><b>${esc(x.t)}</b>`+
+        `<span class="to">${x.p===1?'Prioridad máxima · ':''}${esc(D.SECTORS[x.s].ab)}</span></button>`; }).join('')+`</div>`;
+    foot=`<div class="sos" id="sos911"${F.sits.some(k=>D.SITS.find(x=>x.k===k).p===1)?'':' hidden'}>¿Peligro de vida ahora? <a href="tel:${esc(C.emergencyTel)}">Llamá al ${esc(C.emergencyTel)}</a></div><button class="btn" id="go">Siguiente</button>`;
+  }else if(s.t==='text'||s.t==='digits'||s.t==='tel'){
+    const attr=s.t==='digits'?'inputmode="numeric" pattern="[0-9]*" maxlength="9"':s.t==='tel'?'type="tel" inputmode="tel" placeholder="0981 123 456" autocomplete="tel"':`autocapitalize="words" autocomplete="${s.ac||'off'}"`;
+    body=`<input class="field" id="in" ${attr} value="${esc(F[s.k])}"><div class="err" id="err"></div>`;
+    foot=`<button class="btn" id="go">${s.optional&&!F[s.k]?'Saltar':'Siguiente'}</button>`;
+  }else if(s.t==='stepper'){
+    body=`<div class="stepper"><button type="button" id="pm" aria-label="Una persona menos">${icon('minus')}</button><output id="ppl">${F.ppl}</output><button type="button" id="pp" aria-label="Una persona más">${icon('plus')}</button></div>`;
+    foot=`<button class="btn" id="go">Siguiente</button>`;
+  }else if(s.t==='review'){
+    body=`<div class="card rv">${reviewRows(F)}</div>`;
+    foot=`<button class="btn${S.flow==='bien'?'':''}" id="send" style="${S.flow==='bien'?'background:var(--green)':''}">${S.flow==='pedido'?'Enviar pedido':S.flow==='bien'?'Avisar que estoy bien':'Registrar mi ayuda'}</button>`;
   }
-  el.innerHTML=backBar(titles[st-1],`Pedir ayuda · Paso ${st} de 3`)+steps+body+
-    `<div class="row-btns">${st>1?`<button class="btn sec" id="prev">Atrás</button>`:''}`+
-    `<button class="btn" id="next">${st<3?'Siguiente':'Enviar pedido'}</button></div>`+
-    (st===3?`<p class="small" style="padding:12px 4px 0">SOS PY no responde pedidos: los ordena y los entrega al organismo. La respuesta te llega por SMS del organismo.</p>`:'');
 
-  bindBack(el,()=>{ if(st>1){ S.step--; } else { S.view='home'; } renderAyuda(); window.scrollTo(0,0); });
-  const prev=$('#prev'); if(prev) prev.onclick=()=>{ S.step--; renderAyuda(); window.scrollTo(0,0); };
-  bindChips(el,F);
+  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="Volver">${icon('back')}</button>`+
+    `<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`+
+    `<div class="q${S.dir<0?' rev':''}"><div class="say"><img src="icons/logo.png" alt=""><div><h1>${esc(q)}</h1>${s.p?`<p class="small">${esc(s.p)}</p>`:''}</div></div>`+
+    body+`<div class="bot-foot">${foot}</div></div></div>`;
+  $('.back',el).onclick=back;
 
-  if(st===1){
-    $('#dep').onchange=e=>{ F.dep=e.target.value; F.ciu=''; $('#w-ciu').outerHTML=fld('ciu',F.dep==='asuncion'?'Barrio':'Ciudad o barrio',citySelect(F.dep,''),'Elegí la ciudad o el barrio.'); bindCity(); bad('dep',false); };
-    const bindCity=()=>{ $('#ciu').onchange=e=>{ F.ciu=e.target.value; bad('ciu',false); }; };
-    bindCity();
-    $('#ref').oninput=e=>F.ref=e.target.value;
-    const r=$('#gpsRetry'); if(r) r.onclick=()=>locate(true);
-    if(F.gps==='idle') locate(false);
-  }
-  if(st===2){
-    $('#nombre').oninput=e=>{ F.nombre=e.target.value; bad('nombre',false); };
-    $('#ci').oninput=e=>{ e.target.value=digits(e.target.value); F.ci=e.target.value; bad('ci',false); };
-    $('#tel').oninput=e=>{ F.tel=e.target.value; bad('tel',false); };
+  const opts=$$('.opt',el);
+  if(s.t==='gps'){
+    opts[0].onclick=()=>locate(opts[0]);
+    opts[1].onclick=()=>next();
+  }else if(s.t==='single'){
+    opts.forEach(b=>b.onclick=()=>{ const v=b.dataset.v;
+      if(s.k==='dep'&&F.dep!==v) F.ciu='';
+      F[s.k]=v; opts.forEach(o=>o.classList.toggle('on',o===b)); setTimeout(next,200); });
+    const sk=$('#skip'); if(sk) sk.onclick=()=>{ F[s.k]=''; next(); };
+  }else if(s.t==='multi'||s.t==='grid'){
+    const go=$('#go');
+    const upd=()=>{ const n=F[s.k].length;
+      if(s.t==='multi'){ go.textContent=n?'Siguiente':(s.optional?s.none:'Marcá al menos una'); go.disabled=!n&&!s.optional; }
+      else go.disabled=!n;
+      const sos=$('#sos911'); if(sos) sos.hidden=!F.sits.some(k=>D.SITS.find(x=>x.k===k).p===1); };
+    opts.forEach(b=>b.onclick=()=>{ const v=b.dataset.v, a=F[s.k], i=a.indexOf(v);
+      i>=0?a.splice(i,1):a.push(v); b.classList.toggle('on',i<0); b.setAttribute('aria-pressed',i<0); upd(); });
+    go.onclick=()=>{ if(s.k==='sits'){ if(!has(F,'inundada','aislado')) F.agua=''; if(!has(F,'sinluz','sinagua')) F.desde='';
+      if(!has(F,'desaparecido')){ F.dnombre=''; F.dedad=''; F.dvisto=''; } } next(); };
+    upd();
+  }else if(s.t==='text'||s.t==='digits'||s.t==='tel'){
+    const inp=$('#in'), go=$('#go'), err=$('#err');
+    inp.oninput=()=>{ if(s.t==='digits') inp.value=digits(inp.value); F[s.k]=inp.value; err.textContent='';
+      if(s.optional) go.textContent=inp.value?'Siguiente':'Saltar'; };
+    const submit=()=>{ const m=s.check?s.check(F[s.k]):''; if(m){ err.textContent=m; inp.focus(); return; } next(); };
+    go.onclick=submit; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); submit(); } };
+    setTimeout(()=>inp.focus({preventScroll:true}),320);
+  }else if(s.t==='stepper'){
     const out=$('#ppl');
     $('#pm').onclick=()=>{ F.ppl=Math.max(1,F.ppl-1); out.textContent=F.ppl; };
     $('#pp').onclick=()=>{ F.ppl=Math.min(50,F.ppl+1); out.textContent=F.ppl; };
+    $('#go').onclick=next;
+  }else if(s.t==='review'){
+    $('#send').onclick=()=>({pedido:submitPedido,bien:submitBien,ayudar:submitAyudar})[S.flow]();
   }
-  if(st===3){
-    $$('.sit',el).forEach(b=>b.onclick=()=>{ const k=b.dataset.s; if(F.sit!==k){ F.sit=k; F.agua=''; F.desde=''; }
-      const y=window.scrollY; renderAyuda(); window.scrollTo(0,y); });
-    const dn=$('#dnombre'); if(dn) dn.oninput=e=>{ F.dnombre=e.target.value; bad('dnombre',false); };
+}
+function reviewRows(F){
+  const r=[];
+  if(S.flow==='pedido'){
+    r.push(['Situación',D.SITS.filter(s=>F.sits.includes(s.k)).map(s=>s.t).join(', ')]);
+    r.push(['Va a',D.SECTORS[primarySit(F).s].n]);
+    r.push(['Lugar',[F.ciu,depName(F.dep)].filter(Boolean).join(', ')]);
+    r.push(['Personas',String(F.ppl)]);
+    if(F.agua) r.push(['Agua',lbl(D.AGUA,F.agua)]);
+    if(F.dnombre) r.push(['Persona que falta',F.dnombre]);
+    r.push(['Necesitás',F.needs.map(v=>lbl(D.NEEDS,v)).join(', ')]);
+    r.push(['Nombre',F.nombre]); r.push(['WhatsApp',fmtLocal(normTel(F.tel).local)]);
+  }else if(S.flow==='bien'){
+    r.push(['Nombre',F.nombre]); r.push(['WhatsApp',fmtLocal(normTel(F.tel).local)]);
+    r.push(['Dónde',lbl(D.DONDE,F.donde)]); if(F.dep) r.push(['Departamento',depName(F.dep)]);
+  }else{
+    r.push(['Recursos',F.recursos.map(v=>lbl(D.RECURSOS,v)).join(', ')]);
+    r.push(['Departamento',depName(F.dep)]); r.push(['WhatsApp',fmtLocal(normTel(F.tel).local)]);
   }
-  $('#next').onclick=()=>{
-    let err=false;
-    if(st===1){ err=bad('dep',!F.dep)|bad('ciu',!F.ciu); }
-    if(st===2){ err=bad('nombre',F.nombre.trim().length<4)|bad('ci',digits(F.ci).length<5)|bad('tel',digits(F.tel).length<9); }
-    if(st===3){ err=bad('sit',!F.sit)|bad('needs',!F.needs.length)
-      |bad('agua',['inundada','aislado'].includes(F.sit)&&!F.agua)
-      |bad('dnombre',F.sit==='desaparecido'&&F.dnombre.trim().length<2); }
-    if(err){ focusBad(); return; }
-    if(st<3){ S.step++; renderAyuda(); window.scrollTo(0,0); return; }
-    submitPedido();
-  };
+  return r.map(([k,v])=>row(k,v)).join('');
 }
-function gpsText(F){
-  if(F.gps==='busy') return 'Buscando tu ubicación…';
-  if(F.gps==='ok') return `<b>Ubicación obtenida</b> · precisión ${F.acc} m<br><span class="small">Sólo la recibe el organismo. Nunca se publica.</span>`;
-  if(F.gps==='no') return 'No pudimos obtener tu ubicación. Elegí departamento y ciudad abajo.';
-  return 'Usar mi ubicación (GPS)';
-}
-function locate(manual){
-  const F=S.F;
-  if(!('geolocation' in navigator)){ F.gps='no'; return refreshGps(); }
-  F.gps='busy'; refreshGps();
+function locate(btn){
+  const F=S.F, err=$('#err');
+  if(!('geolocation' in navigator)){ F.gps='no'; err.textContent='Tu teléfono no permite ubicación. Elegí de la lista.'; return; }
+  btn.classList.add('on'); btn.querySelector('small').textContent='Buscando…';
   navigator.geolocation.getCurrentPosition(p=>{
     F.coords={lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)};
-    F.acc=F.coords.acc; F.gps='ok';
-    if(!F.dep){ const k=depAt(F.coords.lon,F.coords.lat); if(k){ F.dep=k; if(S.view==='pedido'&&S.step===1){ renderAyuda(); return; } } }
-    refreshGps();
-  },()=>{ F.gps='no'; refreshGps(); },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
-}
-function refreshGps(){
-  const g=$('#gps'); if(!g||S.view!=='pedido'||S.step!==1) return;
-  const F=S.F;
-  g.className='gps '+(F.gps==='ok'?'ok':F.gps==='no'?'no':'');
-  g.innerHTML=icon('location')+`<span class="tx">${gpsText(F)}</span>`+(F.gps==='no'||F.gps==='idle'?`<button class="lnk" id="gpsRetry">Intentar</button>`:'');
-  const r=$('#gpsRetry'); if(r) r.onclick=()=>locate(true);
+    F.gps='ok'; const k=depAt(F.coords.lon,F.coords.lat); if(k&&k!==F.dep){ F.dep=k; F.ciu=''; }
+    next();
+  },()=>{ F.gps='no'; btn.classList.remove('on'); btn.querySelector('small').textContent='Recomendado';
+    err.textContent='No pudimos obtener tu ubicación. Elegí de la lista.'; },
+  {enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
 function depAt(lon,lat){
   const pip=(r)=>{ let o=false; for(let i=0,j=r.length-1;i<r.length;j=i++){ const a=r[i],b=r[j];
@@ -463,75 +487,27 @@ function depAt(lon,lat){
     for(const p of polys) if(pip(p[0])) return D.slug(d.n); }
   return null;
 }
-function priority(F,sit){
-  let prio=sit.p;
-  if(F.vuln.length&&prio>2) prio=2;
-  if(['cintura','pecho'].includes(F.agua)) prio=Math.min(prio,1);
-  if(F.donde==='techo') prio=1;
-  return prio;
-}
 function submitPedido(){
-  const F=S.F, sit=D.SITS.find(s=>s.k===F.sit), sec=D.SECTORS[sit.s], t=normTel(F.tel);
-  const p={ id:caseId(), type:'pedido', ts:new Date().toISOString(),
-    sit:sit.k, sitLabel:sit.t, prio:priority(F,sit), sector:sit.s, sectorNombre:sec.n,
+  const F=S.F, sit=primarySit(F), sec=D.SECTORS[sit.s], t=normTel(F.tel), chosen=D.SITS.filter(s=>F.sits.includes(s.k));
+  finish({ id:caseId(), type:'pedido', ts:new Date().toISOString(),
+    sit:sit.k, sitLabel:sit.t, sits:chosen.map(s=>s.k), sitLabels:chosen.map(s=>s.t),
+    prio:priority(F), sector:sit.s, sectorNombre:sec.n,
     needs:F.needs.slice(), agua:F.agua||null, desde:F.desde||null,
-    desaparecido:F.sit==='desaparecido'?{nombre:F.dnombre.trim(),edad:F.dedad||null,visto:F.dvisto||null}:null,
+    desaparecido:has(F,'desaparecido')?{nombre:F.dnombre.trim(),edad:F.dedad||null,visto:F.dvisto||null}:null,
     dep:depName(F.dep), ciu:F.ciu, ref:F.ref.trim(), coords:F.coords,
     nombre:F.nombre.trim(), ci:digits(F.ci), tel:t.tel, telLocal:t.local,
-    ppl:F.ppl, vuln:F.vuln.slice(), donde:F.donde||null, smsStatus:'pendiente', sent:false };
-  finish(p,sit.t);
+    ppl:F.ppl, vuln:F.vuln.slice(), donde:F.donde||null, smsStatus:'pendiente', sent:false },chosen.map(s=>s.t).join(', '));
 }
-
-/* ---------- Estoy bien ---------- */
-const DONDE_BIEN=D.DONDE.filter(d=>d[0]!=='techo');
-function renderBien(el){
-  const F=S.F;
-  el.innerHTML=backBar('Estoy bien','Aviso de que estás a salvo')+
-    `<p class="small" style="padding:0 4px 12px">Tu familia puede encontrarte con tu nombre o tu número. No publicamos dónde estás.</p>`+
-    `<div class="card">`+
-    fld('nombre','Nombre y apellido',`<input type="text" id="nombre" autocomplete="name" autocapitalize="words" value="${esc(F.nombre)}">`,'Escribí tu nombre y apellido.')+
-    fld('tel','WhatsApp',`<input type="tel" id="tel" inputmode="tel" autocomplete="tel" placeholder="0981 123 456" value="${esc(F.tel)}">`,'Poné un número de WhatsApp válido.')+
-    cfld('donde','¿Dónde estás ahora?',chips('donde',DONDE_BIEN,F.donde,false),'Elegí dónde estás.')+
-    fld('dep','Departamento',depSelect('dep',F.dep,false),'',true)+
-    `</div><button class="btn" id="send" style="margin-top:6px;background:var(--green)">${icon('check')}Avisar que estoy bien</button>`;
-  bindBack(el,()=>{ S.view='home'; renderAyuda(); });
-  bindChips(el,F);
-  $('#nombre').oninput=e=>{ F.nombre=e.target.value; bad('nombre',false); };
-  $('#tel').oninput=e=>{ F.tel=e.target.value; bad('tel',false); };
-  $('#dep').onchange=e=>F.dep=e.target.value;
-  $('#send').onclick=()=>{
-    if(bad('nombre',F.nombre.trim().length<4)|bad('tel',digits(F.tel).length<9)|bad('donde',!F.donde)){ focusBad(); return; }
-    const t=normTel(F.tel);
-    finish({ id:caseId(), type:'estoy_bien', ts:new Date().toISOString(), nombre:F.nombre.trim(),
-      tel:t.tel, telLocal:t.local, donde:F.donde, dep:F.dep?depName(F.dep):null, sent:false },'Estoy bien');
-  };
-}
-
-/* ---------- Quiero ayudar ---------- */
-function renderAyudar(el){
-  const F=S.F;
-  el.innerHTML=backBar('Quiero ayudar','Recurso declarado')+
-    `<p class="small" style="padding:0 4px 12px">Marcá lo que tenés de verdad. El organismo te contacta cuando haga falta en tu zona.</p>`+
-    `<div class="card">`+
-    cfld('recursos','¿Qué podés ofrecer?',chips('recursos',D.RECURSOS,F.recursos,true),'Marcá al menos un recurso.')+
-    fld('dep','Departamento donde podés ayudar',depSelect('dep',F.dep,true),'Elegí el departamento.')+
-    fld('tel','WhatsApp',`<input type="tel" id="tel" inputmode="tel" autocomplete="tel" placeholder="0981 123 456" value="${esc(F.tel)}">`,'Poné un número de WhatsApp válido.')+
-    `</div><button class="btn" id="send" style="margin-top:6px">${icon('hand-heart')}Registrar mi ayuda</button>`;
-  bindBack(el,()=>{ S.view='home'; renderAyuda(); });
-  bindChips(el,F);
-  $('#tel').oninput=e=>{ F.tel=e.target.value; bad('tel',false); };
-  $('#dep').onchange=e=>{ F.dep=e.target.value; bad('dep',false); };
-  $('#send').onclick=()=>{
-    if(bad('recursos',!F.recursos.length)|bad('dep',!F.dep)|bad('tel',digits(F.tel).length<9)){ focusBad(); return; }
-    const t=normTel(F.tel);
-    finish({ id:caseId(), type:'voluntario', ts:new Date().toISOString(), recursos:F.recursos.slice(),
-      dep:depName(F.dep), tel:t.tel, telLocal:t.local, sent:false },'Quiero ayudar');
-  };
-}
+function submitBien(){ const F=S.F, t=normTel(F.tel);
+  finish({ id:caseId(), type:'estoy_bien', ts:new Date().toISOString(), nombre:F.nombre.trim(),
+    tel:t.tel, telLocal:t.local, donde:F.donde, dep:F.dep?depName(F.dep):null, sent:false },'Estoy bien'); }
+function submitAyudar(){ const F=S.F, t=normTel(F.tel);
+  finish({ id:caseId(), type:'voluntario', ts:new Date().toISOString(), recursos:F.recursos.slice(),
+    dep:depName(F.dep), tel:t.tel, telLocal:t.local, sent:false },'Quiero ayudar'); }
 
 /* ---------- registro, fila y confirmación ---------- */
 async function finish(p,label){
-  const btn=$('#next')||$('#send'); if(btn){ btn.disabled=true; btn.textContent='Guardando…'; }
+  const btn=$('#send'); if(btn){ btn.disabled=true; btn.textContent='Enviando…'; }
   if(p.nombre) store.set('me',{nombre:p.nombre,telLocal:p.telLocal});
   else store.set('me',Object.assign(store.get('me',{}),{telLocal:p.telLocal}));
   const hist=store.get('hist',[]); hist.unshift({id:p.id,type:p.type,ts:p.ts,label,sent:false}); store.set('hist',hist.slice(0,30));
@@ -541,45 +517,27 @@ async function finish(p,label){
 }
 function renderConfirm(el){
   const {p,state}=S.last;
-  const stateHtml=state==='sent'
-    ? `<div class="state ok">${icon('check-circle')}Entregado. Ya está en la lista del organismo.</div>`
+  const st=state==='sent'
+    ? `<div class="state ok">${icon('check-circle')}<span>Entregado al organismo.</span></div>`
     : state==='queued'
-    ? `<div class="state q">${icon('hourglass')}<span>Sin conexión. Quedó en la fila de este teléfono y se envía solo cuando vuelva la señal. No borres la app.</span></div>`
-    : `<div class="state q">${icon('info')}<span>Modo de prueba: quedó guardado sólo en este teléfono. Todavía no hay un organismo conectado a la app.</span></div>`;
+    ? `<div class="state q">${icon('hourglass')}<span>Sin conexión. Quedó guardado y se envía solo cuando vuelva la señal.</span></div>`
+    : `<div class="state q">${icon('info')}<span>Modo de prueba: quedó guardado sólo en este teléfono.</span></div>`;
   let main='';
   if(p.type==='pedido'){
     const sec=D.SECTORS[p.sector];
-    main=`<div class="eyebrow">Pedido registrado</div><div class="code">${esc(p.id)}</div>`+
-      `<p class="small">Guardá este código. Te lo van a pedir.</p>`+
-      `<div class="deriv"><div class="eyebrow">Derivado a ${esc(sec.ab)}</div><b>${esc(sec.n)}</b>`+
-      `<span class="small" style="color:var(--ink)">Vas a recibir un SMS de ${esc(sec.ab)} al ${esc(fmtLocal(p.telLocal))}. SOS PY no responde pedidos: sólo los ordena y los entrega al organismo.</span></div>`+
-      stateHtml+
-      (p.prio===1?`<a class="btn red big" href="tel:${esc(C.emergencyTel)}" style="margin-top:16px">${icon('phone')}Llamá al ${esc(C.emergencyTel)} ahora</a>`+
-        `<p class="small" style="margin-top:8px;text-align:center">Tu pedido es de prioridad máxima. No esperes el SMS.</p>`
-        : (sec.tel&&sec.tel!==C.emergencyTel?`<a class="lnk" href="tel:${esc(sec.tel)}" style="margin-top:8px">${icon('phone')}Línea de ${esc(sec.ab)}: ${esc(sec.tel)}</a>`:''))+
-      `<div class="sum">`+
-        row('Situación',p.sitLabel)+row('Prioridad','P'+p.prio)+row('Lugar',[p.ciu,p.dep].filter(Boolean).join(', '))+
-        row('Personas',String(p.ppl))+
-        (p.vuln.length?row('Con vos',p.vuln.map(v=>lbl(D.VULN,v)).join(', ')):'')+
-        (p.agua?row('Agua',lbl(D.AGUA,p.agua)):'')+
-        (p.desaparecido?row('Persona',p.desaparecido.nombre):'')+
-        row('Necesitás',p.needs.map(v=>lbl(D.NEEDS,v)).join(', '))+
-        row('Ubicación GPS',p.coords?'Enviada sólo al organismo':'No disponible')+
-      `</div>`;
-  }else if(p.type==='estoy_bien'){
-    main=`<div class="eyebrow">Registrado · ${esc(p.id)}</div><h1 style="margin:4px 0 10px">Avisamos que estás bien</h1>`+stateHtml+
-      `<div class="sum">${row('Nombre',p.nombre)}${row('WhatsApp',fmtLocal(p.telLocal))}${row('Dónde',lbl(D.DONDE,p.donde))}${p.dep?row('Departamento',p.dep):''}</div>`;
+    main=`<div class="okc">${icon('check')}</div><div class="eyebrow">Tu código</div><div class="code">${esc(p.id)}</div>`+
+      `<div class="deriv"><b>Derivado a ${esc(sec.ab)}</b>Vas a recibir un SMS de ${esc(sec.ab)} al ${esc(fmtLocal(p.telLocal))}. Rescate Paraguay no responde pedidos: sólo los ordena y los entrega al organismo.</div>`+
+      st+(p.prio===1
+        ?`<a class="btn red" href="tel:${esc(C.emergencyTel)}" style="margin-top:16px">${icon('phone')}Llamá al ${esc(C.emergencyTel)} ahora</a><p class="small" style="margin-top:8px">Prioridad máxima. No esperes el SMS.</p>`
+        :(sec.tel&&sec.tel!==C.emergencyTel?`<a class="lnk" href="tel:${esc(sec.tel)}" style="margin-top:8px">${icon('phone')}Línea de ${esc(sec.ab)}: ${esc(sec.tel)}</a>`:''));
   }else{
-    main=`<div class="eyebrow">Registrado · ${esc(p.id)}</div><h1 style="margin:4px 0 10px">Gracias por ofrecer ayuda</h1>`+stateHtml+
-      `<p class="small" style="margin-top:12px">El organismo te contacta por WhatsApp si hace falta tu recurso en ${esc(p.dep)}.</p>`+
-      `<div class="sum">${row('Recursos',p.recursos.map(v=>lbl(D.RECURSOS,v)).join(', '))}${row('WhatsApp',fmtLocal(p.telLocal))}</div>`;
+    main=`<div class="okc">${icon('check')}</div><h1 style="font-size:28px;margin-bottom:6px">${p.type==='estoy_bien'?'Avisamos que estás bien':'Gracias por ayudar'}</h1>`+
+      `<p class="small" style="margin-bottom:16px">Código ${esc(p.id)}</p>`+st;
   }
-  el.innerHTML=`<div class="head" style="padding-bottom:6px"></div><div class="card" style="padding:22px 18px">${main}</div>`+
-    `<button class="btn sec" id="home">Volver al inicio</button>`;
+  el.innerHTML=`<div class="card done" style="margin-top:12px">${main}</div><button class="btn ghost" id="home">Volver al inicio</button>`;
   $('#home').onclick=()=>{ S.view='home'; S.F=null; renderAyuda(); window.scrollTo(0,0); };
 }
 const row=(k,v)=>`<div><span>${esc(k)}</span><span>${esc(v||'—')}</span></div>`;
-
 /* ---------- IndexedDB: fila local ---------- */
 let _db=null;
 function idb(){
@@ -626,10 +584,9 @@ async function bgSync(){ try{ const r=await navigator.serviceWorker.ready; if(r.
    ============================================================ */
 function renderGuia(){
   const el=$('#t-guia'), done=store.get('kit',[]);
-  el.innerHTML=`<div class="head"><div class="eyebrow">Preparación</div><h1>Guía</h1>`+
-    `<p class="small">Lo que de verdad salva vidas antes, durante y después.</p></div>`+
+  el.innerHTML=`<div class="head"><h1>Guía</h1></div>`+
     D.GUIDE.map(g=>`<div class="card gd"><div class="hd">${icon(g.ic)}<h3 style="margin:0">${esc(g.t)}</h3></div><ul>${g.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')+
-    `<div class="card" id="kitcard"><h3>Kit de emergencia</h3><div class="small" id="kitn"></div><div class="prog"><i id="kitp"></i></div>`+
+    `<div class="card" id="kitcard"><h3>Kit de emergencia</h3><div class="small" id="kitn"></div><div class="kbar"><i id="kitp"></i></div>`+
     `<div class="kit">${D.KIT.map((k,i)=>`<label><input type="checkbox" data-i="${i}"${done.includes(i)?' checked':''}><span>${esc(k)}</span></label>`).join('')}</div></div>`;
   const upd=()=>{ const d=store.get('kit',[]); $('#kitn').textContent=`${d.length} de ${D.KIT.length} listos`;
     $('#kitp').style.width=(d.length/D.KIT.length*100)+'%'; };
@@ -642,7 +599,11 @@ function renderGuia(){
    ARRANQUE
    ============================================================ */
 function net(){ $('#offline').hidden=navigator.onLine; }
-$('#demoic').innerHTML=icon('alert'); $('#offic').innerHTML=icon('wifi-off');
+$('#offline').innerHTML=icon('wifi-off')+'<span>Sin conexión. Lo que registres se envía después.</span>';
+/* apertura: logo + RESCATE | PARAGUAY */
+const t0=Date.now();
+window.addEventListener('load',()=>setTimeout(()=>{ const sp=$('#splash'); sp.classList.add('out'); setTimeout(()=>sp.remove(),600); },
+  Math.max(0,1300-(Date.now()-t0))));
 window.addEventListener('online',()=>{ net(); flush(); loadAlerts(); });
 window.addEventListener('offline',net);
 net();

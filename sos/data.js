@@ -1,4 +1,4 @@
-/* SOS PY — catálogos. Sin emojis: sólo texto e íconos SVG por nombre. */
+/* Rescate Paraguay — catálogos. Sin emojis: sólo texto e íconos SVG por nombre. */
 (function(){
 'use strict';
 
