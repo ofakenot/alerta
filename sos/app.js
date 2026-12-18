@@ -907,6 +907,23 @@ async function helpedCase(id){
   }catch(_){ alertBox('No pudimos marcarlo ahora. Probá de nuevo.'); }
   loadCases();
 }
+/* moderación de reportes (sólo equipo) */
+async function loadMod(){
+  const box=$('#mod'); if(!box||!API.on()||!navigator.onLine) return;
+  try{ if(!(await API.call('is_staff'))) return;
+    const list=await API.call('pending_security');
+    box.innerHTML=`<h2 class="sub">Para revisar · ${list.length}</h2>`+(list.length?list.map(r=>{ const x=SEG.find(s=>s[0]===r.tipo)||SEG[4];
+      return `<div class="card vc"><div class="vh"><b>${esc(x[1])}</b><span class="small">${esc(ago(r.ts))}</span></div>`+
+        `<p class="small">${esc([r.ciu,r.dep].filter(Boolean).join(', '))} · ${esc(lbl(CUANDO,r.cuando))}</p>`+
+        (r.texto?`<p class="vs">${esc(r.texto)}</p>`:'')+
+        `<div class="vact"><button class="btn sm green" data-ok="${esc(r._id||r.id)}">${icon('check')}Publicar</button>`+
+        `<button class="btn sm ghost" data-no="${esc(r._id||r.id)}">${icon('x')}Descartar</button></div></div>`; }).join('')
+      :`<div class="state ok">${icon('check-circle')}<span>No hay reportes pendientes.</span></div>`);
+    const act=async(id,ok)=>{ try{ await API.call('moderate_security',{id,ok}); }catch(_){} loadMod(); loadSeg(); };
+    $$('[data-ok]',box).forEach(b=>b.onclick=()=>act(b.dataset.ok,true));
+    $$('[data-no]',box).forEach(b=>b.onclick=()=>act(b.dataset.no,false));
+  }catch(_){}
+}
 function alertBox(t){ const b=$('#vlist'); if(b) b.insertAdjacentHTML('afterbegin',`<div class="state q">${icon('info')}<span>${esc(t)}</span></div>`); }
 
 /* ============================================================
@@ -1011,15 +1028,17 @@ function renderPerfil(el){
     const m=nameOk(P.nombre)||docCheck(P.ci,{doctipo:P.doctipo||'ci'})||telOk(P.telIn,P); if(m){ err.textContent=m; return; }
     const t=normTel(P.telIn,P.cc);
     store.set('me',Object.assign(store.get('me',{}),{nombre:P.nombre.trim(),nac:P.nac,pais:P.pais,doctipo:P.doctipo||'ci',ci:P.ci,telIn:P.telIn,cc:P.cc,telLocal:t.local,dep:P.dep,ciu:P.ciu.trim()}));
-    if(API.on()) API.call('save_profile',{p:{...store.get('me',{}),foto:undefined,auth:store.get('auth',null)&&store.get('auth',null).token}}).catch(()=>{});
+    if(API.on()) API.call('save_profile',{p:store.get('me',{})}).catch(()=>{});
     S.pf=null; renderAcct(); renderPerfil(el); const b=$('#psave'); b.innerHTML=icon('check')+'Guardado'; setTimeout(()=>{ if(b.isConnected) b.textContent='Guardar'; },1600); };
   // voluntario
   $$('.chips.sel [data-r]',el).forEach(b=>b.onclick=()=>{ const v=store.get('vol',{}), r=v.recursos||(v.recursos=[]), i=r.indexOf(b.dataset.r);
-    i>=0?r.splice(i,1):r.push(b.dataset.r); b.classList.toggle('on',i<0); store.set('vol',v); });
+    i>=0?r.splice(i,1):r.push(b.dataset.r); b.classList.toggle('on',i<0); store.set('vol',v);
+    if(API.on()) API.call('register_volunteer',{p:v}).catch(()=>{}); });
   const vg=$('#vgo'); if(vg) vg.onclick=()=>{ S.view='ayudar'; renderAyuda(); window.scrollTo(0,0); };
   const vr=$('#vreg'); if(vr) vr.onclick=()=>{ startFlow('ayudar'); renderAyuda(); window.scrollTo(0,0); };
   $('#mycase').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
   $('#pout').onclick=()=>{ ['me','auth','vol','session','contacted'].forEach(k=>store.set(k,null));
+    if(API.on()) API.call('sign_out').catch(()=>{});
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; renderAcct(); renderPerfil(el); };
   // google
@@ -1042,16 +1061,21 @@ function initGoogle(){
   document.head.appendChild(sc);
 }
 async function onGoogle(resp){
+  const msg=$('#gmsg');
   try{
-    const b=resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
-    const j=JSON.parse(decodeURIComponent(escape(atob(b+'='.repeat((4-b.length%4)%4)))));
-    const me=store.get('me',{}); if(!me.nombre) me.nombre=j.name||''; me.email=j.email||''; if(!me.foto&&j.picture) me.foto=j.picture;
+    if(msg) msg.textContent='Entrando…';
+    const r=await API.call('google_login',{credential:resp.credential});   // Firebase verifica la credencial
+    const me=store.get('me',{});
+    if(!me.nombre&&r.name) me.nombre=r.name;
+    me.email=r.email||me.email||''; if(!me.foto&&r.photo) me.foto=r.photo;
     store.set('me',me);
-    const au={provider:'google',sub:j.sub,email:j.email,at:new Date().toISOString(),token:null};
-    // el servidor debe verificar la credencial de Google; la página nunca confía sólo en ella
-    if(API.on()){ try{ const r=await API.call('google_login',{credential:resp.credential}); au.token=r&&r.token; }catch(_){} }
-    store.set('auth',au); S.pf=null; renderAcct(); if(S.view==='perfil') renderAyuda();
-  }catch(_){}
+    store.set('auth',{provider:'google',uid:r.uid,email:r.email,at:new Date().toISOString(),token:r.token});
+    try{ const perf=await API.call('load_profile');
+      if(perf) store.set('me',Object.assign(store.get('me',{}),perf,{foto:perf.foto||store.get('me',{}).foto}));
+      const vol=await API.call('load_volunteer'); if(vol) store.set('vol',vol);
+    }catch(_){}
+    S.pf=null; renderAcct(); if(S.view==='perfil') renderAyuda();
+  }catch(e){ if(msg) msg.textContent='No pudimos entrar con Google. Probá de nuevo.'; }
 }
 
 /* ============================================================
@@ -1082,8 +1106,9 @@ function renderSeguridad(){
     `<h2 class="sub">Reportes recientes</h2>`+
     `<select class="field" id="sdep" aria-label="Región"><option value="">Todo el país</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`+
     `<div id="slist" style="margin-top:12px"></div>`+
+    `<div id="mod"></div>`+
     `<h2 class="sub">Llamá directo</h2>`+contactsHtml(D.CONTACTS.filter(c=>['911','137','147'].includes(c.ab)))+footer();
-  bindFooter(el);
+  bindFooter(el); loadMod();
   const start=t=>{ startFlow('reporte',t?{tipo:t}:null); S.segView='flow'; if(t) S.qi=1; renderSeguridad(); window.scrollTo(0,0); };
   $('#srep').onclick=()=>start(); $$('.st',el).forEach(b=>b.onclick=()=>start(b.dataset.t));
   $('#sdep').onchange=e=>{ store.set('segDep',e.target.value); loadSeg(); };
@@ -1146,7 +1171,7 @@ window.addEventListener('offline',net);
 net();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
-  navigator.serviceWorker.addEventListener('message',e=>{ if(e.data&&e.data.type==='synced') markSent(e.data.ids); });
+  navigator.serviceWorker.addEventListener('message',e=>{ if(!e.data) return; if(e.data.type==='synced') markSent(e.data.ids); if(e.data.type==='flush') flush(); });
 }
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); S.bip=e; $$('.inst').forEach(x=>x.hidden=false); });
 window.addEventListener('appinstalled',()=>{ S.bip=null; $$('.inst').forEach(x=>x.hidden=true); });

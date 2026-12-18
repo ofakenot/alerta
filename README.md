@@ -35,29 +35,45 @@ despacha rescates y no reemplaza al 911.
   prioridad (`sector`); todas van en `sits` / `sitLabels`.
 - **Offline:** service worker + fila en IndexedDB + Background Sync.
 
-## Configuración — `sos/config.js`
+## Servidor — Firebase (proyecto `resgatepy`)
 
-| Clave | Uso |
+La app habla con Firestore y Firebase Auth **por REST** (`sos/api.js`), sin el SDK: el SDK
+pesa unos 180 KB comprimidos y esto pesa unos pocos KB, que es lo que importa en 2G.
+`sos/config.js` sólo lleva claves públicas; lo que protege los datos son las reglas
+(`firebase/firestore.rules`, publicadas en la consola).
+
+| Clave de `config.js` | Uso |
 |---|---|
-| `alertsEndpoint` | avisos `[{ id, region, hazard, level, desde, texto, fuente }]`. Por defecto `alerts.json` (DMH). |
-| `apiUrl` / `apiKey` | servidor (pensado para Supabase: `POST {apiUrl}/rest/v1/rpc/<función>`, clave pública). Vacío = la app guarda todo sólo en el teléfono. |
-| `vapidKey` | clave pública VAPID para Web Push |
+| `alertsEndpoint` | avisos de la DMH (`alerts.json`) |
+| `firebase` | `apiKey`, `projectId`, `senderId`, `appId` del app web |
+| `googleClientId` | cliente OAuth que crea Firebase al activar el acceso con Google |
+| `vapidKey` | certificado push web (Cloud Messaging) |
 
-### Funciones que la app espera del servidor (`sos/api.js`)
+**Sesión:** anónima apenas se envía algo, y si la persona entra con Google se vincula
+esa misma cuenta, así no pierde lo ya enviado.
 
-| Función | Recibe | Devuelve |
+### Colecciones
+
+| Colección | Qué guarda | Quién lee |
 |---|---|---|
-| `submit_record` | `{ p }` pedido (`type:'pedido'`) | `{ token }` |
-| `case_login` | `{ id, tel }` | `{ token, estado, situacion, ts, actualizado }` |
-| `case_status` | `{ id, tel, token }` | `{ estado: recibido·derivado·en_atencion·ayudado, actualizado, sector }` |
-| `mark_helped` | `{ id, tel, token, por: persona·voluntario }` | `{ ok }` |
-| `register_volunteer` | `{ p }` voluntario con documento | `{ token }` |
-| `region_cases` | `{ dep }` | pedidos con `visibleVoluntarios` y prioridad > 1: `[{ id, nombre (sólo nombre de pila), ciu, dep, ppl, needs, sits, ts, estado }]` |
-| `volunteer_contact` | `{ id, vol, token }` | `{ tel }` (registrar quién lo pidió) |
-| `search_people` | `{ q }` | `[{ nombre, estado, ts, dep, organismo?, situacion? }]` — nunca ubicación ni documento |
-| `push_subscribe` | `{ sub }` | — |
+| `pedidos/{id}` | el pedido completo, con ubicación y documento | la persona y el equipo |
+| `estados/{sha256(id:tel)}` | estado del pedido | quien tenga el código y el número |
+| `publico/{id}` | nombre de pila, ciudad, personas y necesidades | voluntarios registrados |
+| `contacto/{id}` | teléfono de la persona | voluntarios, y queda registro en `accesos/` |
+| `busqueda/{sha256}/casos/{id}` | para "Localizar a un conocido" | quien sepa el nombre o el número |
+| `voluntarios/{uid}`, `perfiles/{uid}` | registro y perfil | su dueño y el equipo |
+| `seguridad/{id}` | reportes; se publican sólo los aprobados | todos, una vez aprobados |
+| `push/{id}` | suscripciones de alertas | el robot, con la cuenta de servicio |
+| `staff/{uid}` | quién entra al panel | — |
 
-Documento por país: `nacionalidad`, `pais`, `docTipo` (`ci`, `cpf`, `rg`, `dni`, `pas`…), `doc`.
+La ubicación exacta y el documento **nunca** salen de `pedidos/`.
+
+### Panel del equipo — `sos/admin.html`
+
+Pedidos con todos los datos y cambio de estado, reportes de seguridad con moderación,
+voluntarios y un resumen. Para dar acceso a alguien: entra una vez con Google en el
+panel, el panel muestra su `uid`, y se crea a mano en Firestore el documento
+`staff/{uid}`.
 
 ## Avisos de la Dirección de Meteorología (DMH)
 
@@ -75,7 +91,7 @@ Web Push: un servidor con claves VAPID que envíe el push cuando cambie `alerts.
 
 ## Localizar a un conocido
 
-La pantalla consulta `search_people`. Sin backend muestra que la búsqueda se activa
+La pantalla usa `busqueda/`. Sin backend muestra que la búsqueda se activa
 cuando la app esté conectada al sistema de los organismos. El público sólo ve estado
 (bien / pidió ayuda), hora y departamento.
 

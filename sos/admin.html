@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rescate Paraguay · Panel</title>
+<link rel="icon" href="icons/logo.png">
+<meta name="robots" content="noindex">
+<style>
+:root{ --ink:#1d1d1f; --ink2:#5d5d63; --ink3:#8a8a8f; --red:#e3101b; --blue:#0b45d9; --green:#1b9e3e; --orange:#c76a00;
+  --hair:rgba(0,0,0,.08); --glass:rgba(255,255,255,.72); --gsh:0 1px 2px rgba(0,0,0,.05),0 8px 24px -14px rgba(0,0,0,.3); }
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{background:#f2f3f7;color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:40px}
+button,input,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(18px);border-bottom:.5px solid var(--hair)}
+header .in{max-width:1100px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px}
+header img{height:28px}
+header b{font-size:17px;letter-spacing:-.02em}
+header .sp{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2)}
+main{max-width:1100px;margin:0 auto;padding:18px}
+h1{font-size:28px;letter-spacing:-.03em;margin-bottom:4px}
+.sub{font-size:14px;color:var(--ink2)}
+.card{background:var(--glass);border-radius:18px;box-shadow:var(--gsh);padding:16px 18px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi b{display:block;font-size:30px;letter-spacing:-.03em}
+.kpi span{font-size:13px;color:var(--ink2)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button{padding:9px 16px;border-radius:980px;background:#fff;box-shadow:var(--gsh);font-size:15px;font-weight:600}
+.tabs button.on{background:var(--blue);color:#fff;box-shadow:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+select,input[type=search]{padding:10px 14px;border-radius:12px;background:#fff;box-shadow:var(--gsh);font-size:15px;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);padding:8px 10px;white-space:nowrap}
+td{padding:11px 10px;border-top:.5px solid var(--hair);vertical-align:top}
+tr.r:hover{background:rgba(11,69,217,.04);cursor:pointer}
+.pill{display:inline-block;padding:3px 10px;border-radius:980px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.p1{background:rgba(227,16,27,.12);color:var(--red)}
+.p2{background:rgba(199,106,0,.14);color:var(--orange)}
+.p3{background:rgba(11,69,217,.1);color:var(--blue)}
+.ok{background:rgba(27,158,62,.14);color:var(--green)}
+.mut{color:var(--ink3)}
+.wrap{overflow-x:auto}
+.det{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.det .box{background:#fff;width:100%;max-width:620px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px}
+.det h2{font-size:22px;letter-spacing:-.02em;margin-bottom:2px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:.5px solid var(--hair);font-size:15px}
+.row span:first-child{color:var(--ink2)}
+.row span:last-child{text-align:right;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:980px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
+.btn.g{background:var(--green)} .btn.r{background:var(--red)} .btn.o{background:#fff;color:var(--blue);box-shadow:var(--gsh)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.empty{padding:26px;text-align:center;color:var(--ink3)}
+.login{max-width:420px;margin:12vh auto;text-align:center}
+.login img{height:54px;margin-bottom:14px}
+.gbtn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:980px;background:#fff;box-shadow:inset 0 0 0 1px #dadce0;font-weight:600}
+.gbtn svg{width:20px;height:20px}
+.note{font-size:13.5px;color:var(--ink2);margin-top:14px;line-height:1.5}
+code{background:rgba(0,0,0,.06);padding:2px 6px;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+@media(min-width:700px){ .det{align-items:center;padding:24px} .det .box{border-radius:22px} }
+</style>
+</head>
+<body>
+<header><div class="in"><img src="icons/logo.png" alt=""><b>Panel · Rescate Paraguay</b><span class="sp" id="who"></span></div></header>
+<main id="app"><div class="login"><p class="sub">Cargando…</p></div></main>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="api.js"></script>
+<script>
+(function(){
+'use strict';
+const D=self.SOS, $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=v=>String(v==null?'':v).replace(/[&<>"'`=\/]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;','=':'&#61;','/':'&#47;'}[c]));
+const app=$('#app');
+const ESTADOS={recibido:'Recibido',derivado:'Derivado',en_atencion:'En atención',ayudado:'Ayudado'};
+const SEGT={robo:'Robo o asalto',violencia:'Violencia',abuso:'Abuso o acoso',accidente:'Accidente de tránsito',otro:'Otro hecho'};
+const S={tab:'pedidos',dep:'',estado:'',data:{},busy:false};
+function ago(ts){ const t=Date.parse(ts); if(!t) return '';
+  const m=Math.max(0,Math.round((Date.now()-t)/60000));
+  if(m<1) return 'recién'; if(m<60) return 'hace '+m+' min';
+  const h=Math.round(m/60); if(h<24) return 'hace '+h+' h';
+  const d=Math.round(h/24); return 'hace '+d+(d===1?' día':' días'); }
+const fecha=ts=>{ const d=new Date(ts); return isNaN(d)?'':d.toLocaleString('es-PY',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); };
+const prio=p=>p===1?'<span class="pill p1">Máxima</span>':p===2?'<span class="pill p2">Alta</span>':'<span class="pill p3">Normal</span>';
+const estadoPill=e=>e==='ayudado'?'<span class="pill ok">Ayudado</span>':`<span class="pill ${e==='en_atencion'?'p2':'p3'}">${esc(ESTADOS[e]||e||'—')}</span>`;
+
+/* ---------- acceso ---------- */
+function loginView(msg){
+  app.innerHTML=`<div class="login"><img src="icons/logo.png" alt=""><h1>Panel del equipo</h1>`+
+    `<p class="sub">Entrá con la cuenta de Google autorizada.</p><p style="margin:20px 0">`+
+    `<button class="gbtn" id="g"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>Entrar con Google</button></p>`+
+    (msg?`<p class="note">${msg}</p>`:'')+`<p class="note" id="uidn"></p></div>`;
+  $('#g').onclick=()=>{ if(window.google&&window.gready) google.accounts.id.prompt(); else alert('Google todavía está cargando. Probá de nuevo en unos segundos.'); };
+}
+function initGoogle(){
+  const sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true;
+  sc.onload=()=>{ try{ google.accounts.id.initialize({client_id:CONFIG.googleClientId,callback:onGoogle,ux_mode:'popup',auto_select:false}); window.gready=true;
+    const g=$('#g'); if(g){ g.insertAdjacentHTML('afterend','<div id="gb" style="display:flex;justify-content:center;margin-top:10px"></div>');
+      google.accounts.id.renderButton($('#gb'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'es'}); g.remove(); } }catch(_){} };
+  document.head.appendChild(sc);
+}
+async function onGoogle(resp){
+  try{ const r=await API.call('google_login',{credential:resp.credential}); start(r); }
+  catch(_){ loginView('No pudimos entrar. Probá de nuevo.'); }
+}
+async function start(user){
+  let staff=false;
+  try{ staff=await API.call('is_staff'); }catch(_){}
+  const u=API.user()||user||{};
+  if(!staff){
+    loginView('Esta cuenta todavía no tiene acceso al panel.');
+    $('#uidn').innerHTML=`Para habilitarla, creá en Firestore el documento <code>staff/${esc(u.uid||'')}</code> con el campo <code>nombre</code>.`;
+    $('#who').textContent=u.email||'';
+    return;
+  }
+  $('#who').innerHTML=`${esc(u.email||'')} · <button class="mut" id="out">Salir</button>`;
+  $('#out').onclick=async()=>{ await API.call('sign_out'); location.reload(); };
+  render(); load();
+}
+
+/* ---------- panel ---------- */
+function render(){
+  const deps=D.DEPS.slice().sort((a,b)=>a.n.localeCompare(b.n));
+  app.innerHTML=`<h1>Todo lo que pasa</h1><p class="sub" id="upd"></p>`+
+    `<div class="kpis" id="kpis"></div>`+
+    `<div class="tabs">`+[['pedidos','Pedidos'],['seguridad','Seguridad'],['voluntarios','Voluntarios'],['revisar','Para revisar']]
+      .map(([k,t])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${t}</button>`).join('')+
+      `<button class="o btn" id="reload" style="margin-left:auto">Actualizar</button></div>`+
+    `<div class="filters" id="filters">`+
+      `<select id="fdep"><option value="">Todos los departamentos</option>${deps.map(d=>`<option value="${esc(d.n)}"${S.dep===d.n?' selected':''}>${esc(d.n)}</option>`).join('')}</select>`+
+      `<select id="festado"><option value="">Todos los estados</option>${Object.keys(ESTADOS).map(k=>`<option value="${k}"${S.estado===k?' selected':''}>${ESTADOS[k]}</option>`).join('')}</select>`+
+      `<input type="search" id="q" placeholder="Buscar nombre, código o ciudad" value="${esc(S.q||'')}">`+
+    `</div><div class="card wrap" id="tbl"><div class="empty">Cargando…</div></div>`;
+  $$('.tabs [data-t]').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; render(); load(); });
+  $('#reload').onclick=load;
+  $('#fdep').onchange=e=>{ S.dep=e.target.value; load(); };
+  $('#festado').onchange=e=>{ S.estado=e.target.value; load(); };
+  $('#q').oninput=e=>{ S.q=e.target.value; paint(); };
+  $('#festado').parentNode.style.display=S.tab==='pedidos'?'':'none';
+}
+async function load(){
+  if(S.busy) return; S.busy=true;
+  const col={pedidos:'pedidos',seguridad:'seguridad',voluntarios:'voluntarios',revisar:'seguridad'}[S.tab];
+  try{
+    const args={col,lim:200};
+    if(S.tab==='pedidos'){ if(S.dep) args.dep=S.dep; if(S.estado) args.estado=S.estado; }
+    else if(S.tab==='seguridad'&&S.dep) args.dep=S.dep;
+    S.data[S.tab]=S.tab==='revisar'?await API.call('pending_security'):await API.call('admin_list',args);
+    if(S.tab==='pedidos') S.kpi=S.data.pedidos;
+    paint(); kpis();
+    $('#upd').textContent='Actualizado '+fecha(new Date().toISOString());
+  }catch(e){ const t=$('#tbl'); if(t) t.innerHTML=`<div class="empty">No pudimos cargar (${esc(e.message||'error')}).</div>`; }
+  S.busy=false;
+}
+function kpis(){
+  const l=S.kpi||S.data.pedidos||[]; const k=$('#kpis'); if(!k) return;
+  const hoy=new Date(); hoy.setHours(0,0,0,0);
+  const abiertos=l.filter(p=>p.estado!=='ayudado');
+  k.innerHTML=[['Pedidos abiertos',abiertos.length],['Prioridad máxima',abiertos.filter(p=>p.prio===1).length],
+    ['Hoy',l.filter(p=>Date.parse(p.ts)>=hoy).length],['Personas',abiertos.reduce((a,p)=>a+(+p.ppl||1),0)],
+    ['Ayudados',l.filter(p=>p.estado==='ayudado').length]]
+    .map(([t,v])=>`<div class="card kpi"><b>${v}</b><span>${t}</span></div>`).join('');
+}
+const match=(o,q)=>!q||JSON.stringify([o.nombre,o.id,o.ciu,o.dep,o.texto,o.tel]).toLowerCase().includes(q.toLowerCase());
+function paint(){
+  const box=$('#tbl'); if(!box) return;
+  const list=(S.data[S.tab]||[]).filter(o=>match(o,S.q));
+  if(!list.length){ box.innerHTML='<div class="empty">Nada por acá.</div>'; return; }
+  if(S.tab==='pedidos'){
+    list.sort((a,b)=>(a.estado==='ayudado')-(b.estado==='ayudado')||(a.prio||9)-(b.prio||9)||String(b.ts).localeCompare(String(a.ts)));
+    box.innerHTML=`<table><thead><tr><th>Código</th><th>Prioridad</th><th>Situación</th><th>Lugar</th><th>Personas</th><th>Estado</th><th>Cuándo</th></tr></thead><tbody>`+
+      list.map(p=>`<tr class="r" data-id="${esc(p.id)}"><td><b>${esc(p.id)}</b><br><span class="mut">${esc(p.nombre||'')}</span></td>`+
+        `<td>${prio(p.prio)}</td><td>${esc((p.sitLabels||[p.sitLabel]).join(', '))}<br><span class="mut">${esc(p.sectorNombre||'')}</span></td>`+
+        `<td>${esc([p.ciu,p.dep].filter(Boolean).join(', '))}</td><td>${esc(String(p.ppl||1))}${(p.vuln||[]).length?'<br><span class="mut">'+esc(p.vuln.join(', '))+'</span>':''}</td>`+
+        `<td>${estadoPill(p.estado)}</td><td class="mut">${esc(ago(p.ts))}</td></tr>`).join('')+`</tbody></table>`;
+    $$('tr.r',box).forEach(r=>r.onclick=()=>detalle(r.dataset.id));
+  }else if(S.tab==='voluntarios'){
+    box.innerHTML=`<table><thead><tr><th>Nombre</th><th>Documento</th><th>WhatsApp</th><th>Ofrece</th><th>Alta</th></tr></thead><tbody>`+
+      list.map(v=>`<tr><td>${esc(v.nombre||'')}</td><td>${esc(v.docTipo||'')} ${esc(v.doc||'')}</td>`+
+        `<td><a href="https://wa.me/${esc(v.tel||'')}" target="_blank" rel="noopener">${esc(v.telLocal||v.tel||'')}</a></td>`+
+        `<td>${esc((v.recursos||[]).map(r=>{const f=D.RECURSOS.find(x=>x[0]===r);return f?f[1]:r;}).join(', ')||'Su tiempo')}</td>`+
+        `<td class="mut">${esc(ago(v.ts||v.actualizado))}</td></tr>`).join('')+`</tbody></table>`;
+  }else{
+    const rev=S.tab==='revisar';
+    list.sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
+    box.innerHTML=`<table><thead><tr><th>Hecho</th><th>Lugar</th><th>Cuándo</th><th>Detalle</th><th>${rev?'Acción':'Estado'}</th></tr></thead><tbody>`+
+      list.map(r=>`<tr><td>${esc(SEGT[r.tipo]||r.tipo)}</td><td>${esc([r.ciu,r.dep].filter(Boolean).join(', '))}</td>`+
+        `<td class="mut">${esc(ago(r.ts))}</td><td>${esc(r.texto||'')}</td>`+
+        `<td>${rev?`<button class="btn g" data-ok="${esc(r._id||r.id)}">Publicar</button> <button class="btn o" data-no="${esc(r._id||r.id)}">Descartar</button>`
+          :(r.aprobado?'<span class="pill ok">Publicado</span>':'<span class="pill p3">Pendiente</span>')}</td></tr>`).join('')+`</tbody></table>`;
+    const act=async(id,ok)=>{ await API.call('moderate_security',{id,ok}).catch(()=>{}); load(); };
+    $$('[data-ok]',box).forEach(b=>b.onclick=()=>act(b.dataset.ok,true));
+    $$('[data-no]',box).forEach(b=>b.onclick=()=>act(b.dataset.no,false));
+  }
+}
+async function detalle(id){
+  const p=(S.data.pedidos||[]).find(x=>x.id===id)||await API.call('admin_case',{id});
+  if(!p) return;
+  const row=(k,v)=>v?`<div class="row"><span>${esc(k)}</span><span>${v}</span></div>`:'';
+  const d=document.createElement('div'); d.className='det';
+  d.innerHTML=`<div class="box"><h2>${esc(p.id)}</h2><p class="sub">${esc(fecha(p.ts))} · ${esc(ago(p.ts))}</p>`+
+    row('Prioridad',prio(p.prio))+row('Estado',estadoPill(p.estado))+
+    row('Situación',esc((p.sitLabels||[p.sitLabel]).join(', ')))+row('Derivado a',esc(p.sectorNombre))+
+    row('Necesita',esc((p.needs||[]).map(n=>{const f=D.NEEDS.find(x=>x[0]===n);return f?f[1]:n;}).join(', ')))+
+    row('Agua',esc(p.agua))+row('Desde',esc(p.desde))+
+    row('Persona que falta',p.desaparecido?esc(p.desaparecido.nombre+' · '+(p.desaparecido.edad||'')+' · visto '+(p.desaparecido.visto||'')):'')+
+    row('Lugar',esc([p.ciu,p.dep].filter(Boolean).join(', ')))+row('Referencia',esc(p.ref))+
+    row('Ubicación',p.coords?`<a href="https://www.google.com/maps?q=${p.coords.lat},${p.coords.lon}" target="_blank" rel="noopener">Ver en el mapa (±${esc(String(p.coords.acc))} m)</a>`:'')+
+    row('Personas',esc(String(p.ppl||1)))+row('Con',esc((p.vuln||[]).join(', ')))+row('Dónde están',esc(p.donde))+
+    row('Nombre',esc(p.nombre))+row('Documento',esc((p.docTipo||'ci').toUpperCase()+' '+(p.doc||p.ci||'')))+
+    row('Nacionalidad',esc(p.nacionalidad))+
+    row('WhatsApp',`<a href="https://wa.me/${esc(p.tel)}" target="_blank" rel="noopener">${esc(p.telLocal||p.tel)}</a>`)+
+    row('Voluntarios',p.visibleVoluntarios?'Puede ser contactado':'Sólo organismos')+
+    `<div class="acts">`+Object.keys(ESTADOS).filter(k=>k!==p.estado).map(k=>`<button class="btn ${k==='ayudado'?'g':'o'}" data-e="${k}">${ESTADOS[k]}</button>`).join('')+
+    `<button class="btn o" id="cerrar">Cerrar</button></div></div>`;
+  document.body.appendChild(d);
+  const close=()=>d.remove();
+  d.onclick=e=>{ if(e.target===d) close(); };
+  $('#cerrar',d).onclick=close;
+  $$('[data-e]',d).forEach(b=>b.onclick=async()=>{ b.textContent='Guardando…';
+    try{ await API.call('admin_update',{id:p.id,estado:b.dataset.e}); p.estado=b.dataset.e; }catch(_){}
+    close(); paint(); kpis(); });
+}
+
+/* ---------- arranque ---------- */
+if(!API.on()){ app.innerHTML='<div class="login"><p class="sub">Falta la configuración del servidor.</p></div>'; }
+else{ const u=API.user();
+  if(u&&!u.anon) start(u); else { loginView(''); }
+  initGoogle();
+  setInterval(()=>{ if(document.visibilityState==='visible'&&$('#tbl')) load(); },60000);
+}
+})();
+</script>
+</body>
+</html>

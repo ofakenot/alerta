@@ -1,8 +1,8 @@
 /* Rescate Paraguay — service worker.
    Documento: network-first con caché de respaldo. Assets propios: cache-first.
    Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
-importScripts('config.js','api.js');
-const VERSION='rescatepy-v6';
+importScripts('config.js');
+const VERSION='rescatepy-v7';
 const SHELL=['./','index.html','app.js','map.js','data.js','geo.js','config.js','manifest.json',
   'tabbar.js','api.js','icons/logo.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
 
@@ -39,13 +39,12 @@ function all(d){ return new Promise((res,rej)=>{ const q=d.transaction('queue').
 function del(d,id){ return new Promise((res,rej)=>{ const t=d.transaction('queue','readwrite');
   t.objectStore('queue').delete(id); t.oncomplete=res; t.onerror=()=>rej(t.error); }); }
 async function flush(){
-  if(!self.API.on()) return;
-  const d=await db(), sent=[];
-  for(const p of await all(d)){
-    try{ await self.API.call('submit_record',{p}); await del(d,p.id); sent.push(p.id); }
-    catch(e){ if(!e.status||e.status>=500) throw e; }   // 4xx: se descarta en el próximo intento de la página
-  }
-  if(sent.length) (await self.clients.matchAll()).forEach(c=>c.postMessage({type:'synced',ids:sent}));
+  /* El envío necesita la sesión, que vive en la página (localStorage). Si hay una
+     abierta, le pedimos que vacíe la fila; si no, se vacía sola al abrir la app. */
+  const d=await db(), cs=await self.clients.matchAll({includeUncontrolled:true});
+  if(!(await all(d)).length) return;
+  if(!cs.length) throw new Error('sin cliente');          // reintenta el Background Sync
+  cs.forEach(c=>c.postMessage({type:'flush'}));
 }
 self.addEventListener('sync',e=>{ if(e.tag==='sospy-sync') e.waitUntil(flush()); });
 

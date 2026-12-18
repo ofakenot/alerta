@@ -1,14 +1,248 @@
-/* Rescate Paraguay — llamadas al servidor. Una sola forma: POST /rest/v1/rpc/<función>
-   (Supabase/PostgREST). La usan la página y el service worker. */
-self.API = {
-  on(){ const C=self.CONFIG||{}; return !!(C.apiUrl&&C.apiKey); },
-  async call(fn,args){
-    const C=self.CONFIG||{};
-    if(!this.on()){ const e=new Error('sin servidor'); e.offline=true; throw e; }
-    const r=await fetch(C.apiUrl.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{ method:'POST', cache:'no-store',
-      headers:{'Content-Type':'application/json',apikey:C.apiKey,Authorization:'Bearer '+C.apiKey},
-      body:JSON.stringify(args||{}) });
-    if(!r.ok){ const e=new Error('HTTP '+r.status); e.status=r.status; throw e; }
-    const t=await r.text(); return t?JSON.parse(t):null;
+/* Rescate Paraguay — servidor en Firebase (Auth + Firestore) por REST, sin SDK:
+   pesa unos KB en vez de ~180 KB, importante con 2G. Reglas en firebase/firestore.rules.
+   API.call(fn,args) mantiene la misma forma que usa app.js. */
+(function(){
+'use strict';
+const C=self.CONFIG||{}, F=C.firebase||{};
+const PID=F.projectId, KEY=F.apiKey;
+const ROOT=`projects/${PID}/databases/(default)/documents`;
+const BASE=`https://firestore.googleapis.com/v1/${ROOT}`;
+const LS='sospy.fb';
+const now=()=>new Date().toISOString();
+
+/* ---------- utilidades ---------- */
+async function sha(s){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+const normName=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-zñ ]+/g,' ').replace(/\s+/g,' ').trim();
+const rid=()=>{ const a=new Uint8Array(10); crypto.getRandomValues(a); return [...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,20); };
+function enc(v){
+  if(v===null||v===undefined) return {nullValue:null};
+  if(typeof v==='boolean') return {booleanValue:v};
+  if(typeof v==='number') return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
+  if(typeof v==='string') return {stringValue:v};
+  if(Array.isArray(v)) return {arrayValue:{values:v.map(enc)}};
+  return {mapValue:{fields:fields(v)}};
+}
+function fields(o){ const f={}; for(const k in o) if(o[k]!==undefined) f[k]=enc(o[k]); return f; }
+function dec(v){
+  if(!v) return null;
+  if('nullValue' in v) return null;
+  if('booleanValue' in v) return v.booleanValue;
+  if('integerValue' in v) return +v.integerValue;
+  if('doubleValue' in v) return v.doubleValue;
+  if('stringValue' in v) return v.stringValue;
+  if('timestampValue' in v) return v.timestampValue;
+  if('arrayValue' in v) return (v.arrayValue.values||[]).map(dec);
+  if('mapValue' in v) return obj(v.mapValue.fields);
+  return null;
+}
+function obj(f){ const o={}; for(const k in (f||{})) o[k]=dec(f[k]); return o; }
+const eq=(field,value)=>({fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:enc(value)}});
+
+/* ---------- sesión (anónima por defecto; Google si la persona entra) ---------- */
+const S={
+  get(){ try{ return JSON.parse(localStorage.getItem(LS)||'null'); }catch(_){ return null; } },
+  set(a){ try{ a?localStorage.setItem(LS,JSON.stringify(a)):localStorage.removeItem(LS); }catch(_){} }
+};
+async function post(url,body,form){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ const e=new Error((j.error&&j.error.message)||('HTTP '+r.status)); e.status=r.status; e.code=j.error&&j.error.message; throw e; }
+  return j;
+}
+function keep(j,extra){
+  const a=Object.assign(S.get()||{},{
+    uid:j.localId||j.user_id, idToken:j.idToken||j.id_token, refreshToken:j.refreshToken||j.refresh_token,
+    exp:Date.now()+((+(j.expiresIn||j.expires_in)||3600)-120)*1000 },extra||{});
+  S.set(a); return a;
+}
+let pending=null;
+async function token(){
+  const a=S.get();
+  if(a&&a.idToken&&a.exp>Date.now()) return a;
+  if(pending) return pending;
+  pending=(async()=>{
+    if(a&&a.refreshToken){
+      try{ return keep(await post(`https://securetoken.googleapis.com/v1/token?key=${KEY}`,
+        'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refreshToken),true)); }
+      catch(e){ if(e.status!==400) throw e; S.set(null); }
+    }
+    return keep(await post(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${KEY}`,{returnSecureToken:true}),{anon:true});
+  })().finally(()=>{ pending=null; });
+  return pending;
+}
+async function req(method,url,body){
+  const a=await token();
+  const r=await fetch(url,{method,cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.idToken},body:body?JSON.stringify(body):undefined});
+  if(r.status===404&&method==='GET') return null;
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ const e=new Error((j.error&&j.error.message)||('HTTP '+r.status)); e.status=r.status; throw e; }
+  return j;
+}
+const getDoc=async p=>{ const d=await req('GET',`${BASE}/${p}`); return d?obj(d.fields):null; };
+const commit=writes=>req('POST',`${BASE}:commit`,{writes});
+const W={
+  create:(p,data)=>({update:{name:`${ROOT}/${p}`,fields:fields(data)},currentDocument:{exists:false}}),
+  set:(p,data)=>({update:{name:`${ROOT}/${p}`,fields:fields(data)}}),
+  patch:(p,data)=>({update:{name:`${ROOT}/${p}`,fields:fields(data)},updateMask:{fieldPaths:Object.keys(data)},currentDocument:{exists:true}})
+};
+async function run(parent,collection,filters,lim){
+  const where=filters.length===1?filters[0]:{compositeFilter:{op:'AND',filters}};
+  const out=await req('POST',`${BASE}${parent?'/'+parent:''}:runQuery`,
+    {structuredQuery:{from:[{collectionId:collection}],where:filters.length?where:undefined,limit:lim||50}});
+  return (out||[]).filter(x=>x.document).map(x=>Object.assign({_id:x.document.name.split('/').pop()},obj(x.document.fields)));
+}
+const stateKey=(id,tel)=>sha(`${id}:${tel}`);
+const firstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
+
+/* ---------- funciones ---------- */
+const FN={
+  async submit_record({p}){
+    const a=await token(), uid=a.uid, ts=p.ts||now();
+    if(p.type==='pedido'){
+      const key=await stateKey(p.id,p.tel);
+      const kn=await sha('n:'+normName(p.nombre)), kt=await sha('t:'+p.tel);
+      const est={uid,estado:'recibido',actualizado:ts,sector:p.sector,situacion:p.sitLabel,ts};
+      const busc={uid,nombre:p.nombre,estado:'recibido',ts,dep:p.dep,organismo:p.sectorNombre,situacion:p.sitLabel,actualizado:ts};
+      const w=[W.create(`pedidos/${p.id}`,Object.assign({},p,{uid,estado:'recibido',actualizado:ts,sent:true})),
+        W.create(`estados/${key}`,est),
+        W.set(`busqueda/${kn}/casos/${p.id}`,busc), W.set(`busqueda/${kt}/casos/${p.id}`,busc)];
+      if(p.visibleVoluntarios){
+        w.push(W.create(`publico/${p.id}`,{uid,id:p.id,nombre:firstName(p.nombre),ciu:p.ciu||'',dep:p.dep,ppl:p.ppl,needs:p.needs,sits:p.sits,vuln:p.vuln,
+          ts,estado:'recibido',actualizado:ts,bk:[kn,kt]}));
+        w.push(W.create(`contacto/${p.id}`,{uid,tel:p.tel}));
+      }
+      try{ await commit(w); }catch(e){ if(e.status!==409) throw e; }   // 409: ya estaba enviado
+      return {token:key};
+    }
+    if(p.type==='seguridad'){
+      try{ await commit([W.create(`seguridad/${p.id}`,Object.assign({},p,{uid,aprobado:false,sent:true}))]); }catch(e){ if(e.status!==409) throw e; }
+      return {ok:true};
+    }
+    throw Object.assign(new Error('tipo desconocido'),{status:400});
+  },
+  async case_login({id,tel}){
+    const key=await stateKey(id,tel), d=await getDoc(`estados/${key}`);
+    if(!d) throw Object.assign(new Error('no encontrado'),{status:404});
+    return Object.assign({token:key},d);
+  },
+  async case_status({id,tel,token:key}){
+    return getDoc(`estados/${key||await stateKey(id,tel)}`);
+  },
+  async mark_helped({id,tel,token:key,por}){
+    const a=await token(), t=now(), w=[];
+    key=key||await stateKey(id,tel);
+    w.push(W.patch(`estados/${key}`,{estado:'ayudado',actualizado:t,por}));
+    await commit(w);
+    // lo demás es mejor esfuerzo: depende de quién marca
+    const extra=[];
+    if(por==='voluntario'){
+      const pub=await getDoc(`publico/${id}`).catch(()=>null);
+      extra.push(W.patch(`publico/${id}`,{estado:'ayudado',actualizado:t,por}));
+      for(const k of (pub&&pub.bk)||[]) extra.push(W.patch(`busqueda/${k}/casos/${id}`,{estado:'ayudado',actualizado:t}));
+    }else{
+      const ped=await getDoc(`pedidos/${id}`).catch(()=>null);
+      if(ped&&ped.uid===a.uid){
+        extra.push(W.patch(`pedidos/${id}`,{estado:'ayudado',actualizado:t}));
+        const kn=await sha('n:'+normName(ped.nombre)), kt=await sha('t:'+ped.tel);
+        extra.push(W.patch(`busqueda/${kn}/casos/${id}`,{estado:'ayudado',actualizado:t}));
+        extra.push(W.patch(`busqueda/${kt}/casos/${id}`,{estado:'ayudado',actualizado:t}));
+        if(ped.visibleVoluntarios) extra.push(W.patch(`publico/${id}`,{estado:'ayudado',actualizado:t,por}));
+      }
+    }
+    for(const x of extra){ try{ await commit([x]); }catch(_){} }
+    return {ok:true};
+  },
+  async register_volunteer({p}){
+    const a=await token();
+    await commit([W.set(`voluntarios/${a.uid}`,Object.assign({},p,{uid:a.uid,actualizado:now()}))]);
+    return {token:a.uid};
+  },
+  async region_cases({dep}){
+    const list=await run('','publico',[eq('dep',dep)],80);
+    return list.filter(x=>x.estado!=='ayudado').sort((x,y)=>String(y.ts).localeCompare(String(x.ts))).slice(0,40);
+  },
+  async volunteer_contact({id}){
+    const a=await token(), d=await getDoc(`contacto/${id}`);
+    if(!d||!d.tel) throw Object.assign(new Error('sin contacto'),{status:404});
+    const t=now(), key=await stateKey(id,d.tel), pub=await getDoc(`publico/${id}`).catch(()=>null);
+    const w=[W.create(`accesos/${rid()}`,{uid:a.uid,caso:id,ts:t})];
+    if(pub&&pub.estado==='recibido'){
+      w.push(W.patch(`publico/${id}`,{estado:'en_atencion',actualizado:t,por:'voluntario'}));
+      w.push(W.patch(`estados/${key}`,{estado:'en_atencion',actualizado:t,por:'voluntario'}));
+      for(const k of pub.bk||[]) w.push(W.patch(`busqueda/${k}/casos/${id}`,{estado:'en_atencion',actualizado:t}));
+    }
+    for(const x of w){ try{ await commit([x]); }catch(_){} }
+    return {tel:d.tel};
+  },
+  async search_people({q}){
+    const isTel=/^\d{8,}$/.test(q), k=await sha(isTel?'t:'+q:'n:'+normName(q));
+    const list=await run(`busqueda/${k}`,'casos',[],20);
+    return list.sort((x,y)=>String(y.ts).localeCompare(String(x.ts)));
+  },
+  async save_profile({p}){
+    const a=await token(); const d=Object.assign({},p); delete d.auth;
+    await commit([W.set(`perfiles/${a.uid}`,Object.assign(d,{uid:a.uid,actualizado:now()}))]);
+    return {ok:true};
+  },
+  async load_profile(){ const a=await token(); return getDoc(`perfiles/${a.uid}`); },
+  async load_volunteer(){ const a=await token(); return getDoc(`voluntarios/${a.uid}`); },
+  async security_alerts({dep}){
+    const f=[eq('aprobado',true)]; if(dep) f.push(eq('dep',dep));
+    const list=await run('','seguridad',f,40);
+    return list.sort((x,y)=>String(y.ts).localeCompare(String(x.ts)));
+  },
+  async push_subscribe({sub,tema,dep}){
+    const a=await token(), id=await sha(sub.endpoint+'|'+(tema||'clima'));
+    await commit([W.set(`push/${id}`,{uid:a.uid,sub,tema:tema||'clima',dep:dep||null,ts:now()})]);
+    return {ok:true};
+  },
+  /* Google: la credencial de Google Identity Services se cambia por una sesión de Firebase.
+     Si había sesión anónima, se vincula para no perder lo ya enviado. */
+  async google_login({credential}){
+    const a=S.get(), body={postBody:`id_token=${credential}&providerId=google.com`,requestUri:location.origin,returnSecureToken:true,returnIdpCredential:true};
+    const url=`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${KEY}`;
+    let j;
+    try{ j=await post(url,Object.assign({},body,a&&a.anon&&a.idToken&&a.exp>Date.now()?{idToken:a.idToken}:{})); }
+    catch(e){ if(!/FEDERATED_USER_ID_ALREADY_LINKED|CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(e.code||'')) throw e; j=await post(url,body); }
+    const s=keep(j,{anon:false,email:j.email||'',name:j.displayName||j.fullName||'',photo:j.photoUrl||''});
+    return {token:s.uid,uid:s.uid,email:s.email,name:s.name,photo:s.photo};
+  },
+  async sign_out(){ S.set(null); return {ok:true}; },
+  /* moderación: sólo para quien figure en staff/{uid} (se agrega a mano en la consola) */
+  async is_staff(){ const a=await token(); return !!(await getDoc(`staff/${a.uid}`)); },
+  async pending_security(){ return run('','seguridad',[eq('aprobado',false)],30); },
+  /* panel del equipo */
+  async admin_list({col,dep,estado,lim}){
+    const f=[]; if(dep) f.push(eq('dep',dep)); if(estado) f.push(eq('estado',estado));
+    if(col==='seguridad'&&estado==null&&!dep) f.length=0;
+    return run('',col,f,lim||100);
+  },
+  async admin_case({id}){ return getDoc(`pedidos/${id}`); },
+  async admin_update({id,estado}){
+    const t=now(), ped=await getDoc(`pedidos/${id}`);
+    if(!ped) throw Object.assign(new Error('no existe'),{status:404});
+    const key=await stateKey(id,ped.tel), kn=await sha('n:'+normName(ped.nombre)), kt=await sha('t:'+ped.tel);
+    const w=[W.patch(`pedidos/${id}`,{estado,actualizado:t}),W.patch(`estados/${key}`,{estado,actualizado:t,por:'organismo'}),
+      W.patch(`busqueda/${kn}/casos/${id}`,{estado,actualizado:t}),W.patch(`busqueda/${kt}/casos/${id}`,{estado,actualizado:t})];
+    if(ped.visibleVoluntarios) w.push(W.patch(`publico/${id}`,{estado,actualizado:t,por:'organismo'}));
+    for(const x of w){ try{ await commit([x]); }catch(_){} }
+    return {ok:true};
+  },
+  async moderate_security({id,ok}){
+    await commit([ok?W.patch(`seguridad/${id}`,{aprobado:true,revisado:now()}):{delete:`${ROOT}/seguridad/${id}`}]);
+    return {ok:true};
   }
 };
+
+self.API={
+  on(){ return !!(PID&&KEY); },
+  user(){ const a=S.get(); return a&&{uid:a.uid,anon:!!a.anon,email:a.email||'',name:a.name||'',photo:a.photo||''}; },
+  async call(fn,args){
+    if(!this.on()){ const e=new Error('sin servidor'); e.offline=true; throw e; }
+    if(!FN[fn]) throw new Error('función desconocida: '+fn);
+    return FN[fn](args||{});
+  },
+  _sha:sha, _norm:normName
+};
+})();
