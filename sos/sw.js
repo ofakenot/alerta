@@ -1,0 +1,58 @@
+/* SOS PY — service worker.
+   Documento: network-first con caché de respaldo. Assets propios: cache-first.
+   Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
+importScripts('config.js');
+const VERSION='sospy-v1';
+const SHELL=['./','index.html','app.js','map.js','data.js','geo.js','config.js','manifest.json',
+  'icons/icon.svg','icons/icon-192.png','icons/icon-512.png'];
+
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k))))
+    .then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  const r=e.request, u=new URL(r.url);
+  if(r.method!=='GET'||u.origin!==location.origin) return;     // APIs, tiles y POST van directo a la red
+  if(r.mode==='navigate'){
+    e.respondWith(fetch(r).then(res=>{ const cp=res.clone(); caches.open(VERSION).then(c=>c.put('index.html',cp)); return res; })
+      .catch(()=>caches.match('index.html')));
+    return;
+  }
+  e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>hit||fetch(r).then(res=>{
+    if(res.ok){ const cp=res.clone(); caches.open(VERSION).then(c=>c.put(r,cp)); } return res; })));
+});
+
+/* ---------- fila ---------- */
+function db(){ return new Promise((res,rej)=>{ const r=indexedDB.open('sospy',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('queue',{keyPath:'id'});
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+function all(d){ return new Promise((res,rej)=>{ const q=d.transaction('queue').objectStore('queue').getAll();
+  q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }); }
+function del(d,id){ return new Promise((res,rej)=>{ const t=d.transaction('queue','readwrite');
+  t.objectStore('queue').delete(id); t.oncomplete=res; t.onerror=()=>rej(t.error); }); }
+async function flush(){
+  const C=self.CONFIG||{}; if(!C.endpoint) return;
+  const d=await db(), sent=[];
+  for(const p of await all(d)){
+    const r=await fetch(C.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+    if(r.ok){ await del(d,p.id); sent.push(p.id); } else if(r.status>=500) throw new Error('HTTP '+r.status);
+  }
+  if(sent.length) (await self.clients.matchAll()).forEach(c=>c.postMessage({type:'synced',ids:sent}));
+}
+self.addEventListener('sync',e=>{ if(e.tag==='sospy-sync') e.waitUntil(flush()); });
+
+/* ---------- push ---------- */
+self.addEventListener('push',e=>{
+  let d={}; try{ d=e.data?e.data.json():{}; }catch(_){ d={body:e.data&&e.data.text()}; }
+  e.waitUntil(self.registration.showNotification(d.title||'SOS PY · Aviso',{
+    body:d.body||'Hay un aviso nuevo en tu zona.', icon:'icons/icon-192.png', badge:'icons/icon-192.png', tag:d.tag||'sospy' }));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window'}).then(cs=>{
+    const c=cs.find(x=>'focus' in x); if(c){ c.navigate('./#alertas'); return c.focus(); }
+    return self.clients.openWindow('./#alertas'); }));
+});

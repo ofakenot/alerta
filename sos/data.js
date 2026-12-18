@@ -1,0 +1,173 @@
+/* SOS PY — catálogos. Sin emojis: sólo texto e íconos SVG por nombre. */
+(function(){
+'use strict';
+
+const slug = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+/* 17 departamentos + Asunción (capital). key = slug del nombre. */
+const DEP_NAMES = ['Asunción','Alto Paraguay','Alto Paraná','Amambay','Boquerón','Caaguazú',
+  'Caazapá','Canindeyú','Central','Concepción','Cordillera','Guairá','Itapúa','Misiones',
+  'Ñeembucú','Paraguarí','Presidente Hayes','San Pedro'];
+const DEPS = DEP_NAMES.map(n => ({ key: slug(n), n }));
+
+/* Bajo decreto de emergencia: van primero en los selects */
+const DECREE = ['asuncion','central','cordillera','presidente-hayes','boqueron','alto-paraguay','amambay'];
+
+const CITIES = {
+  'asuncion': ['Bañado Sur','Bañado Norte','Bañado Tacumbú','Chacarita','Ricardo Brugada',
+    'Tablada Nueva','Zeballos Cué','Puerto Pabla','San Cayetano','Santa Ana','Tacumbú',
+    'Barrio Obrero','Sajonia','Centro','Loma Pytã','Santísima Trinidad','Tembetary','Ytay',
+    'Roberto L. Petit','Republicano','San Pablo','Hipódromo','Mariscal Estigarribia',
+    'Las Mercedes','Villa Aurelia','Mbocayaty','Jukyty','Pettirossi','Recoleta','Villa Morra',
+    'Mburucuyá','San Vicente','Banco San Miguel'],
+  'alto-paraguay': ['Fuerte Olimpo','Bahía Negra','Carmelo Peralta','Puerto Casado'],
+  'alto-parana': ['Ciudad del Este','Hernandarias','Minga Guazú','Presidente Franco',
+    'Juan León Mallorquín','Itakyry','Minga Porá','Naranjal','Santa Rita','Santa Rosa del Monday',
+    'San Alberto','Los Cedrales','Domingo Martínez de Irala','Iruña','Ñacunday',
+    "Juan E. O'Leary",'Tavapy','Mbaracayú','San Cristóbal','Doctor Raúl Peña',
+    'Santa Fe del Paraná','Yguazú'],
+  'amambay': ['Pedro Juan Caballero','Bella Vista Norte','Capitán Bado','Zanja Pytã','Karapaí'],
+  'boqueron': ['Filadelfia','Loma Plata','Mariscal Estigarribia','Boquerón (Neuland)'],
+  'caaguazu': ['Coronel Oviedo','Caaguazú','Repatriación','J. Eulogio Estigarribia','Yhú',
+    'R.I. 3 Corrales','Carayaó','Doctor Cecilio Báez','Doctor Juan Manuel Frutos',
+    'José Domingo Ocampos','La Pastora','Mariscal López','Nueva Londres','Nueva Toledo',
+    'Raúl Arsenio Oviedo','San Joaquín','San José de los Arroyos','Santa Rosa del Mbutuy',
+    'Simón Bolívar','Tres de Febrero','Tembiaporá','Vaquería'],
+  'caazapa': ['Caazapá','Abaí','Buena Vista','Doctor Moisés S. Bertoni','Fulgencio Yegros',
+    'General Higinio Morínigo','Maciel','San Juan Nepomuceno','Tavaí','Tres de Mayo','Yuty'],
+  'canindeyu': ['Salto del Guairá','Curuguaty','Corpus Christi','Itanará','Katueté',
+    'La Paloma','Nueva Esperanza','Yasy Cañy','Ybyrarobaná','Ypejhú','Villa Ygatimí',
+    'Yby Pytã','Maracaná','Puerto Adela'],
+  'central': ['Areguá','Capiatá','Fernando de la Mora','Guarambaré','Itá','Itauguá',
+    'J. Augusto Saldívar','Lambaré','Limpio','Luque','Mariano Roque Alonso','Nueva Italia',
+    'Ñemby','San Antonio','San Lorenzo','Villa Elisa','Villeta','Ypacaraí','Ypané'],
+  'concepcion': ['Concepción','Belén','Horqueta','Loreto','San Carlos del Apa','San Lázaro',
+    'Yby Yaú','Azotey','Sargento José Félix López','Paso Barreto','San Alfredo','Arroyito'],
+  'cordillera': ['Caacupé','Altos','Arroyos y Esteros','Atyrá','Caraguatay','Emboscada',
+    'Eusebio Ayala','Isla Pucú','Itacurubí de la Cordillera','Juan de Mena','Loma Grande',
+    'Mbocayaty del Yhaguy','Nueva Colombia','Piribebuy','Primero de Marzo','San Bernardino',
+    'San José Obrero','Santa Elena','Tobatí','Valenzuela'],
+  'guaira': ['Villarrica','Borja','Colonia Independencia','Coronel Martínez',
+    'Doctor Bottrell','Félix Pérez Cardozo','Garay','Itapé','Iturbe','José Fassardi',
+    'Mbocayaty','Natalicio Talavera','Ñumí','Paso Yobái','San Salvador','Tebicuary','Yataity'],
+  'itapua': ['Encarnación','Alto Verá','Bella Vista','Cambyretá','Capitán Meza',
+    'Capitán Miranda','Carlos Antonio López','Carmen del Paraná','Coronel Bogado','Edelira',
+    'Fram','General Artigas','General Delgado','Hohenau','Itapúa Poty','Jesús',
+    'José Leandro Oviedo','La Paz','Mayor Otaño','María Auxiliadora','Natalio',
+    'Nueva Alborada','Obligado','Pirapó','San Cosme y Damián','San Juan del Paraná',
+    'San Pedro del Paraná','San Rafael del Paraná','Tomás Romero Pereira','Trinidad','Yatytay'],
+  'misiones': ['San Juan Bautista','Ayolas','San Ignacio','San Miguel','San Patricio',
+    'Santa María','Santa Rosa','Santiago','Villa Florida','Yabebyry'],
+  'neembucu': ['Pilar','Alberdi','Cerrito','Desmochados','General José E. Díaz','Guazú Cuá',
+    'Humaitá','Isla Umbú','Laureles','Mayor José J. Martínez','Paso de Patria',
+    'San Juan Bautista del Ñeembucú','Tacuaras','Villa Franca','Villa Oliva','Villalbín'],
+  'paraguari': ['Paraguarí','Acahay','Caapucú','Carapeguá','Escobar',
+    'General Bernardino Caballero','La Colmena','María Antonia','Mbuyapey','Pirayú','Quiindy',
+    'Quyquyhó','Roque González de Santa Cruz','Sapucai','Tebicuarymí','Yaguarón','Ybycuí','Ybytymí'],
+  'presidente-hayes': ['Villa Hayes','Benjamín Aceval','Chaco\u02bci','Nanawa','José Falcón',
+    'Puerto Pinasco','Teniente Esteban Martínez','Teniente Primero Irala Fernández',
+    'General José María Bruguez'],
+  'san-pedro': ['San Pedro del Ycuamandiyú','Antequera','Capiibary','Choré',
+    'General Elizardo Aquino','General Isidoro Resquín','Guayaibí','Itacurubí del Rosario',
+    'Liberación','Lima','Nueva Germania','San Estanislao','San Pablo','San Vicente Pancholo',
+    'Santa Rosa del Aguaray','Tacuatí','Unión','Veinticinco de Diciembre','Villa del Rosario',
+    'Yataity del Norte','Yrybucuá']
+};
+Object.keys(CITIES).forEach(k => CITIES[k].push('Otra localidad'));
+
+/* Canales oficiales. El SMS de respuesta sale del organismo, no de la app. */
+const SECTORS = {
+  sen:   { n:'Secretaría de Emergencia Nacional', ab:'SEN',   tel:'0986111001' },
+  ande:  { n:'ANDE',                              ab:'ANDE',  tel:'160' },
+  essap: { n:'ESSAP',                             ab:'ESSAP', tel:'162' },
+  salud: { n:'Ministerio de Salud',               ab:'SALUD', tel:'' },
+  emerg: { n:'911 — Policía Nacional / Bomberos', ab:'911',   tel:'911' }
+};
+
+/* Situaciones. gn = apoyo en guaraní (revisar con hablante nativo antes de difundir). */
+const SITS = [
+  { k:'inundada',     t:'Mi casa se inundó',              gn:'Y oike che rógape',        p:2, s:'sen',   ic:'house-water' },
+  { k:'perdida',      t:'Perdí mi casa',                  gn:'Che róga oñehundi',        p:2, s:'sen',   ic:'house-x' },
+  { k:'techo',        t:'Se voló el techo',               gn:'Yvytu ogueraha ogaape',    p:3, s:'sen',   ic:'roof' },
+  { k:'sinluz',       t:'Estamos sin luz',                gn:'Ndaipóri tesape',          p:3, s:'ande',  ic:'bulb-off' },
+  { k:'sinagua',      t:'Estamos sin agua',               gn:'Ndaipóri y',               p:3, s:'essap', ic:'tap-off' },
+  { k:'desaparecido', t:'Falta una persona',              gn:'Peteĩ tapicha ojekañy',    p:1, s:'emerg', ic:'person-q' },
+  { k:'atrapado',     t:'Alguien atrapado o herido',      gn:'Oĩ ojejokóva térã hasýva', p:1, s:'emerg', ic:'person-alert' },
+  { k:'arbol',        t:'Árbol caído o calle cerrada',    gn:'Yvyra hoʼa tapére',        p:4, s:'sen',   ic:'tree' },
+  { k:'aislado',      t:'Estamos aislados por el agua',   gn:'Y orejoko',                p:2, s:'sen',   ic:'island' },
+  { k:'otra',         t:'Otra cosa',                      gn:'Ambue mbaʼe',              p:4, s:'sen',   ic:'dots' }
+];
+
+const VULN = [['bebes','Bebés de 0 a 2'],['ninos','Niños'],['mayores','Adultos mayores'],
+  ['embarazada','Embarazada'],['movilidad','Movilidad reducida'],['enferma','Persona enferma'],
+  ['animales','Animales']];
+const DONDE = [['casa','Seguimos en la casa'],['vecino','En casa de un vecino'],
+  ['familiar','En casa de un familiar'],['albergue','En un albergue'],['calle','En la calle'],
+  ['techo','Sobre el techo o atrapados']];
+const AGUA = [['patio','Patio'],['tobillo','Tobillo'],['rodilla','Rodilla'],['cintura','Cintura'],
+  ['pecho','Pecho o más']];
+const DESDE = [['hoy','Hoy'],['1d','1 día'],['2-3d','2-3 días'],['4-7d','4-7 días'],
+  ['mas-semana','Más de una semana']];
+const EDAD = [['nino','Niño o niña'],['adolescente','Adolescente'],['adulto','Adulto'],
+  ['mayor','Adulto mayor']];
+const VISTO = [['hoy','Hoy'],['ayer','Ayer'],['2-3d','Hace 2 o 3 días'],['mas','Hace más tiempo']];
+const NEEDS = [['agua','Agua potable'],['comida','Comida'],['chapa','Chapa o carpa'],
+  ['colchon','Colchón o frazada'],['remedio','Remedio'],['panal','Pañal o leche'],
+  ['dormir','Lugar donde dormir'],['bote','Bote para salir'],['luz','Que vuelva la luz'],
+  ['ropa','Ropa'],['limpieza','Limpieza e higiene'],['animales','Ayuda para animales']];
+const RECURSOS = [['bote','Bote'],['4x4','Vehículo alto o 4x4'],['camion','Camión o flete'],
+  ['generador','Generador'],['alojar','Puedo alojar'],['agua','Agua o bidones'],
+  ['comida','Comida'],['chapa','Chapa o materiales'],['salud','Soy personal de salud'],
+  ['motosierra','Motosierra'],['drone','Drone'],['manos','Manos y tiempo']];
+
+const HAZARDS = {
+  inundacion:{ t:'Inundación',       ic:'water' },
+  lluvia:    { t:'Lluvia intensa',   ic:'rain' },
+  viento:    { t:'Viento fuerte',    ic:'wind' },
+  tormenta:  { t:'Tormenta',         ic:'bolt' },
+  corte:     { t:'Corte de energía', ic:'plug-off' }
+};
+const LEVELS = {
+  rojo:    { z:4, c:'#ff3b30', t:'Rojo' },
+  naranja: { z:3, c:'#ff9500', t:'Naranja' },
+  amarillo:{ z:2, c:'#f5c400', t:'Amarillo' },
+  verde:   { z:1, c:'#34c759', t:'Verde' }
+};
+
+const GUIDE = [
+  { k:'antes', t:'Antes de la inundación', ic:'shield', items:[
+    'Cortá la luz en el tablero antes de que llegue el agua. Con el agua adentro ya no lo toques.',
+    'Subí documentos, remedios y cargadores a lo más alto de la casa, en bolsas cerradas.',
+    'Acordá con tu familia un punto de encuentro y un número al que todos avisen.',
+    'Cargá el celular y una batería externa. Bajá el brillo para que dure.',
+    'Si te dicen que salgas, salí. Las cosas se recuperan, las personas no.'] },
+  { k:'durante', t:'Durante la inundación', ic:'water', items:[
+    'No camines en agua que corre: 15 cm de correntada ya te pueden voltear.',
+    'No manejes por calles inundadas. 30 cm de agua arrastran un auto.',
+    'Alejate de cables caídos y de columnas. El agua conduce la electricidad.',
+    'Si quedás atrapado, subí al punto más alto y hacé señas con tela clara o linterna.',
+    'Usá el teléfono sólo para lo urgente. Dejá la línea libre para el 911.'] },
+  { k:'viento', t:'Con viento fuerte', ic:'wind', items:[
+    'Quedate adentro, lejos de ventanas y vidrios.',
+    'No te refugies debajo de árboles, carteles ni tinglados.',
+    'Atá o guardá lo que pueda volar del patio: chapas, sillas, tachos.',
+    'Si se vuela el techo, refugiate en el baño o en la pieza más chica y cerrada.'] },
+  { k:'despues', t:'Después', ic:'check-circle', items:[
+    'No tomes agua de la canilla hasta que ESSAP avise que es segura. Hervila un minuto.',
+    'Sacudí zapatos, ropa y frazadas antes de usarlos: el agua desplaza alacranes y víboras.',
+    'Antes de reconectar la luz, que un electricista revise. No enciendas nada mojado.',
+    'Tirá la comida que tocó el agua de la inundación, aunque parezca sana.',
+    'Sacá fotos de los daños antes de limpiar. Te las pueden pedir para la asistencia.'] }
+];
+
+const KIT = ['Agua potable, 4 litros por persona por día','Comida que no necesite cocinar',
+  'Linterna y pilas de repuesto','Radio a pilas','Batería externa cargada',
+  'Botiquín y remedios de uso diario','Copia de cédulas en bolsa cerrada',
+  'Pañales, leche y lo que necesite el bebé','Silbato para pedir ayuda',
+  'Ropa de abrigo y calzado cerrado','Bolsas de basura y cinta','Dinero en efectivo',
+  'Repelente y protector solar','Comida y correa para tus animales'];
+
+self.SOS = { slug, DEPS, DECREE, CITIES, SECTORS, SITS, VULN, DONDE, AGUA, DESDE, EDAD,
+  VISTO, NEEDS, RECURSOS, HAZARDS, LEVELS, GUIDE, KIT };
+})();

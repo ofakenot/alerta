@@ -15,3 +15,37 @@ Archivo único, sin dependencias ni build.
 
 > Referencia operativa, no oficial. Los avisos válidos son los de la
 > [DMH / DINAC](https://www.meteorologia.gov.py/avisos/).
+
+---
+
+# SOS PY (`/sos`)
+
+PWA ciudadana para la emergencia climática. **Intermediario**: registra, clasifica y
+deriva al organismo responsable (SEN, ANDE, ESSAP, 911). No responde pedidos, no
+despacha rescates y no reemplaza al 911.
+
+- **Mapa:** el mismo motor de este monitor (Mercator, zoom, satélite GOES, lluvia y
+  ráfagas) con una capa de avisos agregados por departamento. Nunca muestra
+  coordenadas individuales. En 2G / ahorro de datos arranca sin pronóstico.
+- **Pestañas:** Mapa · Alertas · Ayuda (pedido en 3 pasos, "Estoy bien",
+  "Quiero ayudar") · Guía (con kit de emergencia).
+- **Offline:** service worker + fila en IndexedDB + Background Sync.
+
+## Configuración — `sos/config.js`
+
+| Clave | Uso |
+|---|---|
+| `alertsEndpoint` | GET → `[{ region, hazard, level, desde, texto }]` |
+| `endpoint` | POST JSON de cada registro (`type`: `pedido` · `estoy_bien` · `voluntario`) |
+| `vapidKey` | clave pública VAPID para Web Push |
+| `subscribeEndpoint` | opcional: POST `{ dep, subscription }` al activar alertas |
+| `demoMode` | `true` sin `alertsEndpoint` = datos de ejemplo con banner amarillo |
+
+> **No divulgar con `demoMode: true`.** Un aviso falso en una emergencia destruye la
+> confianza en la primera hora.
+
+`region` acepta el nombre o la clave del departamento (`asuncion`, `alto-parana`,
+`presidente-hayes`, `neembucu`…). Al cambiar archivos, subí `VERSION` en `sos/sw.js`.
+
+Las frases de apoyo en guaraní (`sos/data.js`, `SITS[].gn`) deben revisarse con un
+hablante nativo antes del lanzamiento.
