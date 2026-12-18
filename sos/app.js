@@ -52,6 +52,14 @@ const IC={
   search:'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20',
   hourglass:'M7 3h10M7 21h10M8 3c0 4 8 5 8 9s-8 5-8 9M16 3c0 4-8 5-8 9',
   user:'M8 7.5a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 20.5a8 8 0 0 1 16 0',
+  sos:'M12 14.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6.5 21.5a5.5 5.5 0 0 1 11 0M7.2 6.2a6.8 6.8 0 0 1 9.6 0M4.6 3.6a10.5 10.5 0 0 1 14.8 0',
+  hands:'M2.5 13.5l3-3 3.2 1.8a2 2 0 0 0 2 0l1.3-.8M21.5 13.5l-3-3-4.7 2.7a1.6 1.6 0 0 1-2.1-2.3l2.6-2.6a2 2 0 0 1 1.9-.5l2.3.7M5.5 16.5l2.5 2.3a1.5 1.5 0 0 0 2-.1M8.5 15l2.8 2.6a1.5 1.5 0 0 0 2-.1M11.8 14l2.6 2.4a1.5 1.5 0 0 0 2.1-2.1l-1.2-1.2M18.5 10.5l-2.7 2.6',
+  camera:'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.5-2.2h5.4L16.2 7h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM12 16a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z',
+  'shield-alert':'M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6zM12 8.5v4.5M12 16v.01',
+  bag:'M6 8h12l-1 12.5H7zM9 8V6.5a3 3 0 0 1 6 0V8M4 12l16 0',
+  fist:'M8 10V6.5a1.5 1.5 0 0 1 3 0V10M11 9.5V5.5a1.5 1.5 0 0 1 3 0v4M14 9.5V6.5a1.5 1.5 0 0 1 3 0v6.5a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 13.5V11a1.5 1.5 0 0 1 3 0v1.5',
+  car:'M5 16.5V12l1.8-4.6A1.5 1.5 0 0 1 8.2 6.5h7.6a1.5 1.5 0 0 1 1.4.9L19 12v4.5M3.5 16.5h17M5 12h14M7.5 19a1.5 1.5 0 1 0 0-3M16.5 19a1.5 1.5 0 1 0 0-3',
+  eye:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   share:'M12 15V3.5M8 7l4-4 4 4M7 10.5H5.5v10h13v-10H17',
   'plus-square':'M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5zM12 8v8M8 12h8',
   phone2:'M5 4h3.5l1.8 4.4-2.3 1.4a11 11 0 0 0 6.2 6.2l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z',
@@ -143,9 +151,10 @@ const FI={  // íconos rellenos de la tab bar (mismo estilo del componente)
   mapa:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 3.6 3.7 5.5A1.1 1.1 0 0 0 3 6.5v13.1c0 .78.79 1.31 1.51 1.02L8.5 19V3.6Zm1.5-.1v15.5l4 1.9V5.4l-4-1.9Zm5.5 1.9v15.5l4.79-1.9A1.1 1.1 0 0 0 21 18V4.9c0-.78-.79-1.31-1.51-1.02L15.5 5.4Z"/></svg>',
   alertas:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5A6.5 6.5 0 0 0 5.5 9v4.1L3.9 16a1 1 0 0 0 .87 1.5h14.46A1 1 0 0 0 20.1 16l-1.6-2.9V9A6.5 6.5 0 0 0 12 2.5ZM9.2 19a2.9 2.9 0 0 0 5.6 0H9.2Z"/></svg>',
   e911:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 3h3.6c.5 0 .9.3 1.1.8l1.6 4c.2.5 0 1.1-.4 1.4l-2 1.3a11.4 11.4 0 0 0 5.4 5.4l1.3-2c.3-.4.9-.6 1.4-.4l4 1.6c.5.2.8.6.8 1.1v3.6c0 1-.8 1.8-1.8 1.8C10.6 21.6 2.4 13.4 2.4 4.8 2.4 3.8 3.2 3 4.2 3h1Z"/></svg>',
+  seguridad:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.2 20.2 5.4v6.2c0 5-3.5 9.1-8.2 10.4-4.7-1.3-8.2-5.4-8.2-10.4V5.4L12 2.2Zm-1.2 5.3h2.4v6h-2.4v-6Zm0 7.8h2.4v2.4h-2.4v-2.4Z"/></svg>',
   guia:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 5.2c0-.9.7-1.6 1.6-1.6 2.6 0 4.7.6 6.15 1.8v14.9c-1.5-1-3.5-1.5-6.15-1.5-.9 0-1.6-.7-1.6-1.6V5.2Zm9.25.2c1.45-1.2 3.55-1.8 6.15-1.8.9 0 1.6.7 1.6 1.6v12c0 .9-.7 1.6-1.6 1.6-2.65 0-4.65.5-6.15 1.5V5.4Z"/></svg>'
 };
-const TABS=[['ayuda','Ayuda'],['mapa','Mapa'],['911','911'],['alertas','Alertas'],['guia','Guía']];
+const TABS=[['ayuda','Ayuda'],['mapa','Mapa'],['911','911'],['seguridad','Seguridad'],['alertas','Clima'],['guia','Guía']];
 let TB=null;
 function initTabs(){
   TB=LiquidGlassTabBar($('#tabs'),{ items:TABS.map(([id,label])=>({id,label,icon:FI[id==='911'?'e911':id]})),
@@ -162,6 +171,7 @@ function route(){
   if(k==='ayuda') renderAyuda();
   if(k==='guia') renderGuia();
   if(k==='911') render911();
+  if(k==='seguridad') renderSeguridad();
   if(k!=='ayuda'||S.view!=='cuenta') stopPoll();
   window.scrollTo(0,0);
 }
@@ -284,7 +294,7 @@ async function notifyNew(){
    AYUDA — estilo typebot: una pregunta por pantalla
    ============================================================ */
 const blankF=()=>{ const p=store.get('me',{});
-  return { dep:'',ciu:'',ref:'',coords:null,gps:'',nombre:p.nombre||'',ci:'',tel:p.telIn||'',cc:p.cc!=null?p.cc:'595',
+  return { dep:'',ciu:'',ref:'',coords:null,gps:'',nombre:p.nombre||'',ci:p.ci||'',tel:p.telIn||'',cc:p.cc!=null?p.cc:'595',
     nac:p.nac||'',pais:p.pais||'',doctipo:p.doctipo||'',visible:'',ppl:1,vuln:[],donde:'',
     sits:[],agua:'',desde:'',dnombre:'',dedad:'',dvisto:'',needs:[],recursos:[] }; };
 const has=(F,...k)=>k.some(x=>F.sits.includes(x));
@@ -362,8 +372,10 @@ const FLOWS={
     {k:'review',t:'review',q:'Revisá tu registro'}
   ]
 };
-const steps=()=>FLOWS[S.flow].filter(s=>!s.when||s.when(S.F));
-function startFlow(flow,pre){ S.flow=flow; S.F=Object.assign(blankF(),pre||{}); S.qi=0; S.view='flow'; S.dir=1;
+const ID_KEYS=['nombre','nac','pais','doctipo','ci','tel'];
+const profileOk=p=>!!(p&&p.nombre&&p.ci&&p.telIn&&p.nac&&(p.nac==='PY'||p.doctipo));
+const steps=()=>FLOWS[S.flow].filter(s=>(!s.when||s.when(S.F))&&!(S.F.known&&ID_KEYS.includes(s.k)));
+function startFlow(flow,pre){ S.flow=flow; S.F=Object.assign(blankF(),pre||{}); S.F.known=profileOk(store.get('me',null)); S.qi=0; S.dir=1; if(flow==='reporte') S.segView='flow'; else S.view='flow';
   if(pre&&pre.dep&&flow==='pedido') S.qi=2; }   // "Pedir ayuda en esta zona" ya trae el departamento
 const startPedido=pre=>startFlow('pedido',pre);
 
@@ -374,28 +386,33 @@ function renderAyuda(){
   if(S.view==='buscar') return renderBuscar(el);
   if(S.view==='ayudar') return renderVoluntario(el);
   if(S.view==='cuenta') return renderCuenta(el);
+  if(S.view==='perfil') return renderPerfil(el);
   el.innerHTML=
-    `<div class="hero"><h1>¿Qué necesitás?</h1>`+
-    `<p class="small">Tu pedido llega al organismo responsable. La respuesta te llega por SMS.</p></div>`+
+    `<div class="hero"><h1>¿Qué necesitás?</h1></div>`+
     sessionCard()+
-    `<button class="card act" data-f="pedido"><span class="ic" style="background:var(--red)">${icon('lifebuoy')}</span><span class="tx"><b>Pedir ayuda</b><span>Inundación, casa dañada, sin luz o agua</span></span>${icon('chevron','chev')}</button>`+
-    `<button class="card act" data-f="buscar"><span class="ic" style="background:#5856d6">${icon('search')}</span><span class="tx"><b>Localizar a un conocido</b><span>Ver si se registró y cómo está</span></span>${icon('chevron','chev')}</button>`+
-    `<button class="card act" data-f="ayudar"><span class="ic" style="background:var(--blue)">${icon('hand-heart')}</span><span class="tx"><b>Quiero ayudar</b><span>Pedidos de ayuda por región</span></span>${icon('chevron','chev')}</button>`+
-    installCard()+
+    `<div class="duo">`+
+      `<button class="big pedir" data-f="pedido"><span class="bi">${icon('sos')}</span><b>Pedir ayuda</b><span>Inundación, casa dañada, sin luz o agua</span></button>`+
+      `<button class="big ayudar" data-f="ayudar"><span class="bi">${icon('hands')}</span><b>Ayudar a alguien</b><span>Pedidos de ayuda en tu región</span></button>`+
+    `</div>`+
+    `<div class="card list minor">`+
+      `<button class="li" data-f="buscar"><span class="mi">${icon('search')}</span><span class="tx"><span class="nm">Localizar a un conocido</span></span>${icon('chevron','chev')}</button>`+
+      (standalone()?'':`<button class="li" data-install><span class="mi">${icon('download')}</span><span class="tx"><span class="nm">Descargar la app</span></span>${icon('chevron','chev')}</button>`)+
+    `</div>`+
     `<div class="sos">¿Peligro de vida ahora? <a href="#911">Llamá al ${esc(C.emergencyTel)}</a></div>`+footer();
   bindFooter(el); bindInstall(el);
   $$('[data-f]',el).forEach(b=>b.onclick=()=>{ const f=b.dataset.f;
     if(f==='buscar'){ S.F={q:''}; S.view='buscar'; }
-    else if(f==='ayudar'){ S.view='ayudar'; }
+    else if(f==='ayudar'){ if(store.get('vol',null)) S.view='ayudar'; else startFlow('ayudar'); }
     else if(f==='cuenta'){ S.view='cuenta'; }
     else startFlow(f);
     renderAyuda(); window.scrollTo(0,0); });
 }
 
-function next(){ const st=steps(); if(S.qi<st.length-1){ S.qi++; S.dir=1; renderAyuda(); window.scrollTo(0,0); } }
-function back(){ if(S.qi>0){ S.qi--; S.dir=-1; renderAyuda(); window.scrollTo(0,0); } else { S.view=S.flow==='ayudar'?'ayudar':'home'; renderAyuda(); } }
+function next(){ const st=steps(); if(S.qi<st.length-1){ S.qi++; S.dir=1; rerender(); window.scrollTo(0,0); } }
+function back(){ if(S.qi>0){ S.qi--; S.dir=-1; rerender(); window.scrollTo(0,0); } else if(S.flow==='reporte'){ S.segView='home'; renderSeguridad(); } else { S.view='home'; renderAyuda(); } }
 
 function renderStep(el){
+  const $=(q,r)=>(r||el).querySelector(q), $$=(q,r)=>[...(r||el).querySelectorAll(q)];   // dos pestañas pueden tener un funil abierto
   const st=steps(); if(S.qi>=st.length) S.qi=st.length-1;
   const s=st[S.qi], F=S.F, q=typeof s.q==='function'?s.q(F):s.q;
   const pct=Math.round((S.qi+1)/st.length*100);
@@ -424,7 +441,7 @@ function renderStep(el){
         `<span class="to">${x.p===1?'Prioridad máxima · ':''}${esc(D.SECTORS[x.s].ab)}</span></button>`; }).join('')+`</div>`;
     foot=`<div class="sos" id="sos911"${F.sits.some(k=>D.SITS.find(x=>x.k===k).p===1)?'':' hidden'}>¿Peligro de vida ahora? <a href="tel:${esc(C.emergencyTel)}">Llamá al ${esc(C.emergencyTel)}</a></div><button class="btn" id="go">Siguiente</button>`;
   }else if(s.t==='tel'){
-    const ccs=D.COUNTRIES.filter(c=>c.cc).map(c=>`<option value="${c.cc}"${F.cc===c.cc?' selected':''}>${esc(c.n)} +${c.cc}</option>`).join('')+
+    const ccs=D.COUNTRIES.filter(c=>c.cc).map(c=>`<option value="${c.cc}"${F.cc===c.cc?' selected':''}>+${c.cc} ${esc(c.n)}</option>`).join('')+
       `<option value=""${F.cc===''?' selected':''}>Otro país (escribí el código)</option>`;
     body=`<div class="telrow"><select class="field cc" id="cc" aria-label="Código de país">${ccs}</select>`+
       `<input class="field" id="in" type="tel" inputmode="tel" autocomplete="tel" placeholder="${F.cc==='595'?'0981 123 456':F.cc===''?'+código y número':'Número'}" value="${esc(F[s.k])}"></div><div class="err" id="err"></div>`;
@@ -441,7 +458,7 @@ function renderStep(el){
   }else if(s.t==='review'){
     body=`<div class="card rv">${reviewRows(F)}</div>`+
       `<label class="agree"><input type="checkbox" id="agree"${F.agree?' checked':''}><span>Declaro que la información es verdadera y acepto los <button type="button" class="tl" data-terms>términos de uso y privacidad</button>.</span></label>`;
-    foot=`<button class="btn" id="send">${S.flow==='pedido'?'Enviar pedido':'Registrarme como voluntario'}</button>`;
+    foot=`<button class="btn" id="send">${S.flow==='pedido'?'Enviar pedido':S.flow==='reporte'?'Enviar reporte':'Registrarme como voluntario'}</button>`;
   }
 
   el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="Volver">${icon('back')}</button>`+
@@ -488,7 +505,7 @@ function renderStep(el){
     const send=$('#send'), ag=$('#agree');
     const upd=()=>{ F.agree=ag.checked; send.disabled=!ag.checked; }; ag.onchange=upd; upd();
     bindFooter(el);
-    send.onclick=()=>{ if(!F.agree) return; ({pedido:submitPedido,ayudar:submitAyudar})[S.flow](); };
+    send.onclick=()=>{ if(!F.agree) return; ({pedido:submitPedido,ayudar:submitAyudar,reporte:submitReporte})[S.flow](); };
   }
 }
 function reviewRows(F){
@@ -503,6 +520,9 @@ function reviewRows(F){
     r.push(['Necesitás',F.needs.map(v=>lbl(D.NEEDS,v)).join(', ')]);
     r.push(['Voluntarios',F.visible==='si'?'Pueden contactarte':'Sólo organismos']);
     r.push(['Nombre',F.nombre]); r.push([docName(F),F.ci]); r.push(['WhatsApp',fmtLocal(normTel(F.tel,F.cc).local)]);
+  }else if(S.flow==='reporte'){
+    r.push(['Hecho',lbl(SEG,F.tipo)]); r.push(['Cuándo',lbl(CUANDO,F.cuando)]);
+    r.push(['Lugar',[F.ciu,depName(F.dep)].filter(Boolean).join(', ')]); if(F.texto) r.push(['Detalle',F.texto]);
   }else{
     r.push(['Nombre',F.nombre]); r.push([docName(F),F.ci]); r.push(['WhatsApp',fmtLocal(normTel(F.tel,F.cc).local)]);
     r.push(['Ofrecés',F.recursos.length?F.recursos.map(v=>lbl(D.RECURSOS,v)).join(', '):'Mi tiempo']);
@@ -510,7 +530,7 @@ function reviewRows(F){
   return r.map(([k,v])=>row(k,v)).join('');
 }
 function locate(btn){
-  const F=S.F, err=$('#err');
+  const F=S.F, err=btn.closest('.q').querySelector('#err');
   if(!('geolocation' in navigator)){ F.gps='no'; err.textContent='Tu teléfono no permite ubicación. Elegí de la lista.'; return; }
   btn.classList.add('on'); btn.querySelector('small').textContent='Buscando…';
   navigator.geolocation.getCurrentPosition(p=>{
@@ -543,7 +563,7 @@ function submitPedido(){
 function idPayload(F){ const t=F.doctipo||'ci';
   return { nacionalidad:F.nac==='EX'?'extranjera':'paraguaya', pais:F.pais||'PY', docTipo:t,
     doc:NUMERIC_DOCS.includes(t)?digits(F.ci):String(F.ci).trim().toUpperCase(), ci:t==='ci'||t==='ci_py'?digits(F.ci):null }; }
-async function submitAyudar(){ const F=S.F, t=normTel(F.tel,F.cc), btn=$('#send');
+async function submitAyudar(){ const F=S.F, t=normTel(F.tel,F.cc), btn=$('#t-ayuda #send');
   const vol={ id:caseId().replace('PY-','VO-'), type:'voluntario', ts:new Date().toISOString(), nombre:F.nombre.trim(), ...idPayload(F),
     tel:t.tel, telLocal:t.local, recursos:F.recursos.slice(), consentimiento:true };
   saveMe(F,t);
@@ -552,11 +572,11 @@ async function submitAyudar(){ const F=S.F, t=normTel(F.tel,F.cc), btn=$('#send'
     catch(_){ btn.disabled=false; btn.textContent='Registrarme como voluntario'; $('.err')||btn.insertAdjacentHTML('beforebegin','<div class="err">No pudimos registrarte. Probá de nuevo.</div>'); return; } }
   store.set('vol',vol); S.view='ayudar'; S.F=null; renderAyuda(); window.scrollTo(0,0);
   if(S.pendingContact){ const id=S.pendingContact; S.pendingContact=null; contactCase(id); } }
-function saveMe(F,t){ store.set('me',{nombre:F.nombre.trim(),telIn:F.tel,cc:F.cc,telLocal:t.local,nac:F.nac,pais:F.pais,doctipo:F.doctipo}); }
+function saveMe(F,t){ store.set('me',Object.assign(store.get('me',{}),{nombre:F.nombre.trim(),telIn:F.tel,cc:F.cc,telLocal:t.local,nac:F.nac,pais:F.pais,doctipo:F.doctipo,ci:F.ci})); }
 
 /* ---------- registro, fila y confirmación ---------- */
 async function finish(p,label){
-  const btn=$('#send'); if(btn){ btn.disabled=true; btn.textContent='Enviando…'; }
+  const btn=$('#t-ayuda #send'); if(btn){ btn.disabled=true; btn.textContent='Enviando…'; }
   if(S.F) saveMe(S.F,{local:p.telLocal});
   if(p.type==='pedido') store.set('session',{id:p.id,tel:p.tel,token:null,label,ts:p.ts,sector:p.sector});
   renderAcct();
@@ -662,7 +682,7 @@ function renderGuia(){
 function contactsHtml(list){
   list=list||D.CONTACTS;
   return `<div class="card list">`+list.map(c=>`<a class="li ct" href="tel:${esc(c.tel)}">`+
-    (c.logo?`<img class="lg" src="${esc(c.logo)}" alt="">`:`<span class="lg" style="background:${c.c}">${esc(c.ab)}</span>`)+
+    (c.logo?`<img class="lg img" src="${esc(c.logo)}" alt="">`:`<span class="lg${c.g==='emerg'?' em':''}">${esc(c.ab)}</span>`)+
     `<span class="tx"><span class="nm">${esc(c.n)}</span><span class="sb">${esc(c.d)}</span></span>`+
     `<span class="call">${icon('phone')}${esc(c.show||c.tel)}</span></a>`).join('')+`</div>`;
 }
@@ -733,9 +753,17 @@ const fmtCPF=v=>{ const d=digits(v).slice(0,11);
   return d.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2'); };
 function stopPoll(){ if(S.poll){ clearInterval(S.poll); S.poll=null; } }
 function renderAcct(){
-  const b=$('#acct'); if(!b) return; const ss=store.get('session',null);
-  b.innerHTML=icon('user')+`<span>${ss?'Mi pedido':'Entrar'}</span>`;
-  b.onclick=()=>{ S.view='cuenta'; go('ayuda'); renderAyuda(); window.scrollTo(0,0); };
+  const b=$('#acct'); if(!b) return; const me=store.get('me',{}), au=store.get('auth',null);
+  const logged=!!(au||profileOk(me));
+  b.classList.toggle('av',logged);
+  b.innerHTML=logged?avatar(me,30):icon('user')+'<span>Entrar</span>';
+  b.setAttribute('aria-label',logged?'Mi perfil':'Entrar');
+  b.onclick=()=>{ S.view='perfil'; S.pf=null; go('ayuda'); renderAyuda(); window.scrollTo(0,0); };
+}
+function avatar(me,size){
+  const ini=String(me.nombre||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+  return me.foto?`<img class="avt" src="${esc(me.foto)}" alt="" style="width:${size}px;height:${size}px">`
+    :`<span class="avt ini" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.4)}px">${esc(ini)||icon('user')}</span>`;
 }
 function sessionCard(){
   const ss=store.get('session',null); if(!ss) return '';
@@ -752,7 +780,7 @@ function renderCuenta(el){
   const top=`<div class="bot"><div class="bot-top"><button class="back" aria-label="Volver">${icon('back')}</button></div><div class="q">`;
   if(!ss){
     const me=store.get('me',{}), F=S.L||(S.L={id:'',tel:me.telIn||'',cc:me.cc!=null?me.cc:'595'});
-    const ccs=D.COUNTRIES.filter(c=>c.cc).map(c=>`<option value="${c.cc}"${F.cc===c.cc?' selected':''}>${esc(c.n)} +${c.cc}</option>`).join('')+
+    const ccs=D.COUNTRIES.filter(c=>c.cc).map(c=>`<option value="${c.cc}"${F.cc===c.cc?' selected':''}>+${c.cc} ${esc(c.n)}</option>`).join('')+
       `<option value=""${F.cc===''?' selected':''}>Otro país</option>`;
     el.innerHTML=top+`<div class="say"><img src="icons/logo.png" alt=""><div><h1>Entrar a mi pedido</h1>`+
       `<p class="small">Con el WhatsApp que usaste y el código que te dimos al enviar.</p></div></div>`+
@@ -827,13 +855,14 @@ function renderVoluntario(el){
   el.innerHTML=`<div class="head"><button class="back" aria-label="Volver">${icon('back')}</button><h1>Quiero ayudar</h1></div>`+
     `<p class="small" style="margin:-4px 4px 14px">Pedidos de ayuda por región. Contactá a la persona y, cuando la hayas ayudado, marcalo.</p>`+
     `<select class="field" id="vdep" aria-label="Región"><option value="">Elegí una región</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`+
-    (vol?`<p class="small" style="margin:10px 4px 0">${icon('user-check','sm')} Registrado como ${esc(vol.nombre)}</p>`
+    (vol?`<button class="card pcard" id="vprof">${avatar(store.get('me',{}),48)}<span class="tx"><b>${esc(vol.nombre)}</b><span>Voluntario${(vol.recursos||[]).length?' · '+esc(vol.recursos.map(v=>lbl(D.RECURSOS,v)).join(', ')):''}</span></span><span class="lnk">Perfil</span></button>`
         :`<p class="small" style="margin:10px 4px 0">${icon('shield','sm')} Para contactar a alguien te registrás una sola vez con documento y WhatsApp.</p>`)+
     `<div id="vlist" style="margin-top:14px"></div>`+
     `<p class="small center" style="margin-top:16px">Si hay peligro de vida, el pedido va directo al 911 y no aparece en esta lista.</p>`+footer();
   bindFooter(el);
   $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); };
   $('#vdep').onchange=e=>{ store.set('volDep',e.target.value); loadCases(); };
+  const vp=$('#vprof'); if(vp) vp.onclick=()=>{ S.view='perfil'; S.pf=null; renderAyuda(); window.scrollTo(0,0); };
   loadCases();
 }
 async function loadCases(){
@@ -929,6 +958,181 @@ async function installApp(){
 }
 
 /* ============================================================
+   PERFIL — Google, foto y datos básicos (quien pide y quien ayuda)
+   ============================================================ */
+function rerender(){ if(S.tab==='seguridad') renderSeguridad(); else renderAyuda(); }
+function renderPerfil(el){
+  const me=store.get('me',{}), au=store.get('auth',null), vol=store.get('vol',null), ss=store.get('session',null);
+  const P=S.pf||(S.pf=Object.assign({nombre:'',nac:'PY',pais:'PY',doctipo:'ci',ci:'',telIn:'',cc:'595',dep:'',ciu:''},me));
+  const sel=(id,opts,v,lab)=>`<label class="fl"><span>${esc(lab)}</span><select class="field" id="${id}">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===v?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+  const inp=(id,v,lab,attr)=>`<label class="fl"><span>${esc(lab)}</span><input class="field" id="${id}" value="${esc(v||'')}" ${attr||''}></label>`;
+  const ccs=D.COUNTRIES.filter(c=>c.cc).map(c=>[c.cc,`+${c.cc} ${c.n}`]).concat([['','Otro país']]);
+  el.innerHTML=`<div class="head"><button class="back" aria-label="Volver">${icon('back')}</button><h1>Mi perfil</h1></div>`+
+    `<div class="card prof"><div class="ph">${avatar(me,96)}<button class="cam" id="cam" aria-label="Cambiar foto">${icon('camera')}</button>`+
+      `<input type="file" id="foto" accept="image/*" hidden></div>`+
+      `<b class="pn">${esc(me.nombre||'Tu nombre')}</b>`+
+      (me.email?`<span class="small">${esc(me.email)}</span>`:'')+
+      `<div class="roles">${ss?'<span>Pidió ayuda</span>':''}${vol?'<span class="b">Voluntario</span>':''}</div></div>`+
+    (au?'':`<div class="card glog"><p class="small">Entrá con tu cuenta de Google para no escribir tus datos de nuevo.</p><div id="gbtn">`+
+      `<button class="gbtn" id="gfake" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>Continuar con Google</button>`+
+      `</div><p class="small" id="gmsg"></p></div>`)+
+    `<h2 class="sub">Datos básicos</h2><div class="card form">`+
+      inp('pnom',P.nombre,'Nombre y apellido','autocomplete="name" autocapitalize="words"')+
+      sel('pnac',[['PY','Paraguaya'],['EX','Extranjera']],P.nac||'PY','Nacionalidad')+
+      (P.nac==='EX'?sel('ppais',D.COUNTRIES.filter(c=>c.k!=='PY').map(c=>[c.k,c.n]),P.pais==='PY'?'BR':P.pais,'País')+
+        sel('pdoct',docOpts(P.pais==='PY'?{pais:'BR'}:P),P.doctipo,'Documento'):'')+
+      inp('pci',P.ci,P.nac==='EX'?'Número de documento':'Cédula',NUMERIC_DOCS.includes(P.doctipo||'ci')?'inputmode="numeric"':'autocapitalize="characters"')+
+      `<label class="fl"><span>WhatsApp</span><div class="telrow"><select class="field cc" id="pcc">${ccs.map(o=>`<option value="${o[0]}"${o[0]===P.cc?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`+
+        `<input class="field" id="ptel" type="tel" inputmode="tel" value="${esc(P.telIn||'')}"></div></label>`+
+      sel('pdep',[['','Elegí']].concat(depOpts().map(o=>[o[0],o[1]])),P.dep,'Departamento')+
+      inp('pciu',P.ciu,'Ciudad o barrio','autocapitalize="words"')+
+      `<div class="err" id="perr"></div><button class="btn" id="psave">Guardar</button></div>`+
+    `<h2 class="sub">Para ayudar</h2>`+
+    (vol?`<div class="card form"><p class="small" style="margin-bottom:10px">Qué podés ofrecer</p><div class="chips sel">${D.RECURSOS.map(r=>`<button type="button" class="${(vol.recursos||[]).includes(r[0])?'on':''}" data-r="${esc(r[0])}">${esc(r[1])}</button>`).join('')}</div>`+
+        `<button class="btn ghost" id="vgo" style="margin-top:14px">${icon('hands')}Ver pedidos por región</button></div>`
+      :`<button class="card act" id="vreg"><span class="ic">${icon('hands')}</span><span class="tx"><b>Registrarme como voluntario</b><span>Una sola vez, con documento y WhatsApp</span></span>${icon('chevron','chev')}</button>`)+
+    `<div class="card list minor" style="margin-top:14px">`+
+      `<button class="li" id="mycase"><span class="mi">${icon('clock')}</span><span class="tx"><span class="nm">${ss?'Mi pedido '+esc(ss.id):'Entrar a un pedido con código'}</span></span>${icon('chevron','chev')}</button>`+
+      `<button class="li" id="pout"><span class="mi">${icon('logout')}</span><span class="tx"><span class="nm">Salir y borrar mis datos de este teléfono</span></span></button>`+
+    `</div>`+footer();
+  bindFooter(el);
+  $('.back',el).onclick=()=>{ S.view='home'; S.pf=null; renderAyuda(); };
+  // foto
+  const fi=$('#foto'); $('#cam').onclick=()=>fi.click();
+  fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(f) resizePhoto(f).then(d=>{ const m=store.get('me',{}); m.foto=d; store.set('me',m); renderAcct(); renderPerfil(el); }).catch(()=>{ $('#perr').textContent='No pudimos usar esa foto. Probá con otra.'; }); };
+  // form
+  const keep=()=>{ P.nombre=$('#pnom').value; P.ci=$('#pci').value; P.telIn=$('#ptel').value; P.cc=$('#pcc').value; P.dep=$('#pdep').value; P.ciu=$('#pciu').value;
+    const pp=$('#ppais'), pd=$('#pdoct'); if(pp) P.pais=pp.value; if(pd) P.doctipo=pd.value; };
+  $('#pnac').onchange=e=>{ keep(); P.nac=e.target.value; if(P.nac==='PY'){ P.pais='PY'; P.doctipo='ci'; P.cc='595'; } else { P.pais='BR'; P.doctipo='cpf'; P.cc='55'; } P.ci=''; renderPerfil(el); };
+  const pp=$('#ppais'); if(pp) pp.onchange=()=>{ keep(); P.doctipo=docOpts(P)[0][0]; P.cc=country(P.pais).cc; P.ci=''; renderPerfil(el); };
+  const pd=$('#pdoct'); if(pd) pd.onchange=()=>{ keep(); P.ci=''; renderPerfil(el); };
+  $('#pci').oninput=e=>{ if(P.doctipo==='cpf') e.target.value=fmtCPF(e.target.value); else if(NUMERIC_DOCS.includes(P.doctipo||'ci')) e.target.value=digits(e.target.value); };
+  $('#psave').onclick=()=>{ keep(); const err=$('#perr');
+    const m=nameOk(P.nombre)||docCheck(P.ci,{doctipo:P.doctipo||'ci'})||telOk(P.telIn,P); if(m){ err.textContent=m; return; }
+    const t=normTel(P.telIn,P.cc);
+    store.set('me',Object.assign(store.get('me',{}),{nombre:P.nombre.trim(),nac:P.nac,pais:P.pais,doctipo:P.doctipo||'ci',ci:P.ci,telIn:P.telIn,cc:P.cc,telLocal:t.local,dep:P.dep,ciu:P.ciu.trim()}));
+    if(API.on()) API.call('save_profile',{p:{...store.get('me',{}),foto:undefined,auth:store.get('auth',null)&&store.get('auth',null).token}}).catch(()=>{});
+    S.pf=null; renderAcct(); renderPerfil(el); const b=$('#psave'); b.innerHTML=icon('check')+'Guardado'; setTimeout(()=>{ if(b.isConnected) b.textContent='Guardar'; },1600); };
+  // voluntario
+  $$('.chips.sel [data-r]',el).forEach(b=>b.onclick=()=>{ const v=store.get('vol',{}), r=v.recursos||(v.recursos=[]), i=r.indexOf(b.dataset.r);
+    i>=0?r.splice(i,1):r.push(b.dataset.r); b.classList.toggle('on',i<0); store.set('vol',v); });
+  const vg=$('#vgo'); if(vg) vg.onclick=()=>{ S.view='ayudar'; renderAyuda(); window.scrollTo(0,0); };
+  const vr=$('#vreg'); if(vr) vr.onclick=()=>{ startFlow('ayudar'); renderAyuda(); window.scrollTo(0,0); };
+  $('#mycase').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
+  $('#pout').onclick=()=>{ ['me','auth','vol','session','contacted'].forEach(k=>store.set(k,null));
+    try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
+    S.pf=null; renderAcct(); renderPerfil(el); };
+  // google
+  const gf=$('#gfake');
+  if(gf){ if(S.gReady&&window.google){ $('#gbtn').innerHTML=''; google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'es',width:Math.min(320,el.clientWidth-60)}); }
+    else gf.onclick=()=>{ $('#gmsg').textContent=C.googleClientId?'Cargando Google…':'El acceso con Google se activa cuando el proyecto tenga su cuenta de Google configurada.'; }; }
+}
+function resizePhoto(file){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onerror=rej;
+    r.onload=()=>{ const im=new Image(); im.onerror=rej; im.onload=()=>{ const N=256, c=document.createElement('canvas'); c.width=c.height=N;
+      const k=Math.min(im.width,im.height), x=(im.width-k)/2, y=(im.height-k)/2;
+      c.getContext('2d').drawImage(im,x,y,k,k,0,0,N,N); res(c.toDataURL('image/jpeg',.82)); }; im.src=r.result; };
+    r.readAsDataURL(file); });
+}
+function initGoogle(){
+  if(!C.googleClientId||!navigator.onLine) return;
+  const sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true;
+  sc.onload=()=>{ try{ google.accounts.id.initialize({client_id:C.googleClientId,callback:onGoogle,auto_select:false,ux_mode:'popup'}); S.gReady=true;
+    if(S.tab==='ayuda'&&S.view==='perfil') renderAyuda(); }catch(_){} };
+  document.head.appendChild(sc);
+}
+async function onGoogle(resp){
+  try{
+    const b=resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    const j=JSON.parse(decodeURIComponent(escape(atob(b+'='.repeat((4-b.length%4)%4)))));
+    const me=store.get('me',{}); if(!me.nombre) me.nombre=j.name||''; me.email=j.email||''; if(!me.foto&&j.picture) me.foto=j.picture;
+    store.set('me',me);
+    const au={provider:'google',sub:j.sub,email:j.email,at:new Date().toISOString(),token:null};
+    // el servidor debe verificar la credencial de Google; la página nunca confía sólo en ella
+    if(API.on()){ try{ const r=await API.call('google_login',{credential:resp.credential}); au.token=r&&r.token; }catch(_){} }
+    store.set('auth',au); S.pf=null; renderAcct(); if(S.view==='perfil') renderAyuda();
+  }catch(_){}
+}
+
+/* ============================================================
+   SEGURIDAD — robos, abusos, violencia, accidentes
+   Separado de las alertas del tiempo y de los pedidos de socorro.
+   ============================================================ */
+const SEG=[['robo','Robo o asalto','bag'],['violencia','Violencia','fist'],['abuso','Abuso o acoso','eye'],['accidente','Accidente de tránsito','car'],['otro','Otro hecho','alert']];
+const CUANDO=[['ahora','Está pasando ahora'],['1h','Hace menos de 1 hora'],['hoy','Hoy'],['ayer','Ayer']];
+FLOWS.reporte=[
+  {k:'tipo',t:'single',q:'¿Qué pasó?',opts:()=>SEG.map(x=>[x[0],x[1]])},
+  {k:'cuando',t:'single',q:'¿Cuándo?',opts:()=>CUANDO},
+  {k:'dep',t:'single',q:'¿En qué departamento?',opts:depOpts},
+  {k:'ciu',t:'single',q:F=>F.dep==='asuncion'?'¿En qué barrio?':'¿En qué ciudad?',opts:F=>(D.CITIES[F.dep]||[]).map(c=>[c,c]),optional:true,when:F=>(D.CITIES[F.dep]||[]).length>0},
+  {k:'texto',t:'text',q:'Contá en pocas palabras',p:'Sin nombres, fotos ni datos de personas. Los reportes se revisan antes de publicarse.',optional:true},
+  {k:'review',t:'review',q:'Revisá tu reporte'}
+];
+function renderSeguridad(){
+  const el=$('#t-seguridad');
+  if(S.segView==='flow') return renderStep(el);
+  if(S.segView==='done') return renderSegDone(el);
+  const on='Notification' in window&&Notification.permission==='granted'&&store.get('segOn',false), dep=store.get('segDep','');
+  el.innerHTML=`<div class="head"><h1>Seguridad</h1></div>`+
+    `<p class="small" style="margin:-6px 4px 16px">Robos, abusos, violencia y accidentes reportados en tu zona. Las emergencias por lluvia y los pedidos de socorro están en Ayuda.</p>`+
+    `<div class="segtypes">${SEG.slice(0,4).map(x=>`<button class="st" data-t="${x[0]}"><span>${icon(x[2])}</span>${esc(x[1])}</button>`).join('')}</div>`+
+    `<button class="btn" id="srep" style="margin-top:12px">${icon('shield-alert')}Reportar un hecho</button>`+
+    `<button class="btn ghost" id="ssub" style="margin-top:10px"${on?' disabled':''}>${on?icon('check')+'Alertas de seguridad activadas':icon('bell')+'Activar alertas de seguridad'}</button>`+
+    `<p class="small center" id="smsg" style="margin-top:8px"></p>`+
+    `<h2 class="sub">Reportes recientes</h2>`+
+    `<select class="field" id="sdep" aria-label="Región"><option value="">Todo el país</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`+
+    `<div id="slist" style="margin-top:12px"></div>`+
+    `<h2 class="sub">Llamá directo</h2>`+contactsHtml(D.CONTACTS.filter(c=>['911','137','147'].includes(c.ab)))+footer();
+  bindFooter(el);
+  const start=t=>{ startFlow('reporte',t?{tipo:t}:null); S.segView='flow'; if(t) S.qi=1; renderSeguridad(); window.scrollTo(0,0); };
+  $('#srep').onclick=()=>start(); $$('.st',el).forEach(b=>b.onclick=()=>start(b.dataset.t));
+  $('#sdep').onchange=e=>{ store.set('segDep',e.target.value); loadSeg(); };
+  $('#ssub').onclick=async()=>{ const msg=$('#smsg');
+    if(!('Notification' in window)){ msg.textContent='Este navegador no permite notificaciones.'; return; }
+    if(isIOS()&&!standalone()){ msg.innerHTML='En iPhone, primero instalá la app. <button class="tl" id="sios">Cómo instalar</button>'; $('#sios').onclick=installApp; return; }
+    const p=await Notification.requestPermission(); if(p!=='granted'){ msg.textContent='No diste permiso. Podés activarlo en los ajustes del navegador.'; return; }
+    store.set('segOn',true);
+    try{ const reg=await navigator.serviceWorker.ready;
+      if(C.vapidKey&&reg.pushManager){ const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(C.vapidKey)});
+        if(API.on()) API.call('push_subscribe',{sub:sub.toJSON(),tema:'seguridad',dep:store.get('segDep','')||null}).catch(()=>{}); } }catch(_){}
+    renderSeguridad(); };
+  loadSeg();
+}
+async function loadSeg(){
+  const box=$('#slist'); if(!box) return; const dep=store.get('segDep','');
+  if(!API.on()){ box.innerHTML=`<div class="state q">${icon('info')}<span>Los reportes de la comunidad aparecen cuando la app esté conectada al sistema.</span></div>`; return; }
+  if(!navigator.onLine){ box.innerHTML=`<div class="state q">${icon('wifi-off')}<span>Necesitás conexión para ver los reportes.</span></div>`; return; }
+  box.innerHTML=`<p class="small center">Cargando…</p>`;
+  try{ const list=(await API.call('security_alerts',{dep:dep?depName(dep):null}))||[];
+    box.innerHTML=list.length?`<div class="card list">${list.slice(0,30).map(r=>{ const x=SEG.find(s=>s[0]===r.tipo)||SEG[4];
+      return `<div class="li sr"><span class="mi">${icon(x[2])}</span><span class="tx"><span class="nm">${esc(x[1])}</span>`+
+        `<span class="sb">${esc([r.ciu,r.dep].filter(Boolean).join(', '))} · ${esc(ago(r.ts))}</span>${r.texto?`<span class="sb">${esc(r.texto)}</span>`:''}</span></div>`; }).join('')}</div>`
+      :`<div class="state ok">${icon('check-circle')}<span>No hay reportes recientes${dep?' en '+esc(depName(dep)):''}.</span></div>`;
+  }catch(_){ box.innerHTML=`<div class="state q">${icon('info')}<span>No pudimos cargar los reportes. Probá de nuevo en unos minutos.</span></div>`; }
+}
+async function submitReporte(){
+  const F=S.F, me=store.get('me',{}), x=SEG.find(s=>s[0]===F.tipo);
+  const p={ id:caseId().replace('PY-','SG-'), type:'seguridad', ts:new Date().toISOString(), tipo:F.tipo, tipoLabel:x?x[1]:'', cuando:F.cuando,
+    dep:depName(F.dep), ciu:F.ciu||null, texto:String(F.texto||'').trim().slice(0,280), coords:null,
+    reporta:me.telLocal?{nombre:me.nombre||null,tel:normTel(me.telIn||'',me.cc).tel}:null, consentimiento:true, sent:false };
+  await qPut(p); const state=await flush(p.id);
+  S.segLast={p,state}; S.segView='done'; renderSeguridad(); window.scrollTo(0,0);
+}
+function renderSegDone(el){
+  const {p,state}=S.segLast, now=p.cuando==='ahora';
+  const nums=p.tipo==='abuso'?['911','137','147']:p.tipo==='violencia'?['911','137']:['911'];
+  el.innerHTML=`<div class="card done" style="margin-top:12px"><div class="okc">${icon('check')}</div>`+
+    `<h1 style="font-size:26px;margin-bottom:6px">Reporte recibido</h1><p class="small" style="margin-bottom:14px">Se revisa antes de publicarse como alerta para la zona.</p>`+
+    (state==='sent'?`<div class="state ok">${icon('check-circle')}<span>Enviado.</span></div>`
+      :state==='queued'?`<div class="state q">${icon('hourglass')}<span>Sin conexión. Se envía solo cuando vuelva la señal.</span></div>`
+      :`<div class="state q">${icon('info')}<span>Quedó guardado en este teléfono hasta que la app esté conectada al sistema.</span></div>`)+
+    (now?`<a class="btn red" href="#911" style="margin-top:14px">${icon('phone')}Está pasando ahora: llamá al 911</a>`:'')+`</div>`+
+    `<h2 class="sub">Llamá directo</h2>`+contactsHtml(D.CONTACTS.filter(c=>nums.includes(c.ab)))+
+    `<button class="btn ghost" id="sback" style="margin-top:6px">Volver</button>`;
+  $('#sback').onclick=()=>{ S.segView='home'; renderSeguridad(); };
+}
+
+/* ============================================================
    ARRANQUE
    ============================================================ */
 function net(){ $('#offline').hidden=navigator.onLine; }
@@ -948,6 +1152,10 @@ window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); S.bip=e; 
 window.addEventListener('appinstalled',()=>{ S.bip=null; $$('.inst').forEach(x=>x.hidden=true); });
 renderAcct();
 initTabs();
+initGoogle();
+/* sin zoom: iOS ignora user-scalable=no */
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+let lastTouch=0; document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lastTouch<300&&!e.target.closest('#map,input,textarea,select')) e.preventDefault(); lastTouch=n; },{passive:false});
 loadAlerts();
 setInterval(loadAlerts,5*60e3);
 if(navigator.onLine) setTimeout(()=>flush(),1500);
