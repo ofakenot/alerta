@@ -1,25 +1,25 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "18 de Diciembre, 22:55 h.",
- "leido": "2026-12-18T23:12:24-03:00",
+ "actualizado": "19 de Diciembre, 04:53 h.",
+ "leido": "2026-12-19T04:56:23-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "23.2",
+   "temp": "22.6",
    "estado": "Cubierto",
-   "presion": "994.4 hPa",
-   "sensacion": "23.2°C",
-   "humedad": "97 %",
+   "presion": "995.3 hPa",
+   "sensacion": "22.6°C",
+   "humedad": "96 %",
    "viento": {
-    "vel": "22",
+    "vel": "18",
     "unidad": "Km/h",
-    "dir": "Sur sureste"
+    "dir": "Noroeste"
    },
    "periodos": [
     {
      "nombre": "Madrugada",
-     "rango": "25 a 23 °C",
+     "rango": "25 a 21 °C",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables. Lluvias con tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -41,7 +41,7 @@
      "nombre": "Sábado",
      "fecha": "19",
      "max": "28º",
-     "min": "23º",
+     "min": "21º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del noreste. Lluvias con tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -81,15 +81,15 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "21.4",
+   "temp": "21.2",
    "estado": "Cubierto",
-   "presion": "980.6 hPa",
-   "sensacion": "21.4°C",
-   "humedad": "95 %",
+   "presion": "977.8 hPa",
+   "sensacion": "21.2°C",
+   "humedad": "98 %",
    "viento": {
-    "vel": "30",
+    "vel": "26",
     "unidad": "Km/h",
-    "dir": "Sur sureste"
+    "dir": "Nor Noreste"
    },
    "periodos": [],
    "dias": [
@@ -97,7 +97,7 @@
      "nombre": "Sábado",
      "fecha": "19",
      "max": "27º",
-     "min": "21º",
+     "min": "20º",
      "texto": "",
      "icono": "tormenta"
     },
@@ -134,17 +134,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "25º",
-     "max": "36º",
-     "texto": "Caluroso a cálido y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "24º",
+     "min": "22º",
      "max": "30º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -182,17 +174,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "24º",
-     "max": "36º",
-     "texto": "Caluroso a cálido y húmedo, cielo mayormente nublado, vientos del noreste, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "23º",
+     "min": "22º",
      "max": "29º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -230,17 +214,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "24º",
-     "max": "34º",
-     "texto": "Caluroso a cálido y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "22º",
+     "min": "21º",
      "max": "27º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del noreste, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -278,17 +254,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "23º",
-     "max": "34º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "22º",
+     "min": "21º",
      "max": "27º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del noreste, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -326,17 +294,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "23º",
-     "max": "35º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del noreste, lluvias con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "22º",
+     "min": "21º",
      "max": "27º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del noreste, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -374,17 +334,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "23º",
-     "max": "34º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "22º",
+     "min": "20º",
      "max": "27º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del noreste, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -422,17 +374,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "23º",
-     "max": "36º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "22º",
+     "min": "20º",
      "max": "27º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del noreste, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -470,17 +414,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "23º",
-     "max": "34º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "23º",
+     "min": "20º",
      "max": "28º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del noreste, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -518,17 +454,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "24º",
-     "max": "34º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "23º",
+     "min": "21º",
      "max": "28º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del noreste, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -566,17 +494,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "23º",
-     "max": "35º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "23º",
+     "min": "20º",
      "max": "28º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del noreste, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -614,17 +534,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "22º",
-     "max": "33º",
-     "texto": "Caluroso a cálido y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "22º",
+     "min": "20º",
      "max": "28º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -662,17 +574,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "22º",
-     "max": "33º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del noreste, lluvias dispersas con ocasionales tormentas eléctricas, luego mejorando.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "22º",
+     "min": "21º",
      "max": "27º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -710,17 +614,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "25º",
-     "max": "36º",
-     "texto": "Caluroso a cálido y húmedo, cielo mayormente nublado, vientos del noreste, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "24º",
+     "min": "22º",
      "max": "31º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -758,17 +654,9 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "25º",
-     "max": "35º",
-     "texto": "Caluroso a cálido y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "19",
-     "min": "26º",
+     "min": "24º",
      "max": "37º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias con tormentas eléctricas.",
      "icono": "tormenta"
@@ -805,14 +693,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Viernes",
-     "fecha": "18",
-     "min": "26º",
-     "max": "37º",
-     "texto": "Caluroso a cálido y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Sábado",
      "fecha": "19",
