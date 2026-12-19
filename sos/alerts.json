@@ -1,64 +1,46 @@
 [
  {
-  "id": "dmh-20261219101115-alto-parana",
-  "region": "Alto Paraná",
+  "id": "dmh-20261219142055-alto-paraguay",
+  "region": "Alto Paraguay",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T10:11:15-03:00",
+  "desde": "2026-12-19T14:20:55-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261219101115-amambay",
+  "id": "dmh-20261219142055-amambay",
   "region": "Amambay",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T10:11:15-03:00",
+  "desde": "2026-12-19T14:20:55-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261219101115-caaguazu",
-  "region": "Caaguazú",
+  "id": "dmh-20261219142055-boqueron",
+  "region": "Boquerón",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T10:11:15-03:00",
+  "desde": "2026-12-19T14:20:55-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261219101115-canindeyu",
-  "region": "Canindeyú",
-  "hazard": "tormenta",
-  "level": "naranja",
-  "desde": "2026-12-19T10:11:15-03:00",
-  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261219101115-concepcion",
+  "id": "dmh-20261219142055-concepcion",
   "region": "Concepción",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T10:11:15-03:00",
+  "desde": "2026-12-19T14:20:55-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261219101115-cordillera",
-  "region": "Cordillera",
-  "hazard": "tormenta",
-  "level": "naranja",
-  "desde": "2026-12-19T10:11:15-03:00",
-  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261219101115-san-pedro",
+  "id": "dmh-20261219142055-san-pedro",
   "region": "San Pedro",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T10:11:15-03:00",
+  "desde": "2026-12-19T14:20:55-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  }
