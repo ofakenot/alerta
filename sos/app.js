@@ -284,22 +284,26 @@ function climaCard(){
   const c=S.clima; if(!c||!c.ciudades||!c.ciudades.length) return '';
   const i=Math.min(S.ciudad,c.ciudades.length-1), d=c.ciudades[i];
   const vi=d.viento||{};
-  const vt=[vi.vel,vi.unidad].filter(Boolean).join(' ')+(vi.dir?' '+vi.dir:'');
+  const vt=vi.vel?[vi.vel,vi.unidad].filter(Boolean).join(' ')+(vi.dir?' '+vi.dir:''):'';
+  const hoy=(d.dias&&d.dias[0])||null;
   let h='';
   if(c.ciudades.length>1)
-    h+=`<div class="seg ciu">`+c.ciudades.map((x,n)=>
+    h+=`<div class="ciudades" id="ciudades">`+c.ciudades.map((x,n)=>
       `<button type="button" data-ciu="${n}"${n===i?' class="on"':''}>${esc(x.ciudad)}</button>`).join('')+`</div>`;
   h+=`<div class="card clima">`+
      `<div class="chd"><div><div class="cci">${esc(d.ciudad)}</div>`+
-     `<div class="ctp">${esc(d.temp)}<span>°</span></div>`+
-     `<div class="ces">${esc(d.estado||'')}</div></div>`+
-     `<span class="cbg">${climaIcon((d.periodos[0]||{}).icono||'nublado')}</span></div>`+
-     `<div class="cstats">`+
-       (d.presion?stat('baro','Presión',d.presion):'')+
-       (d.sensacion?stat('termo','Sensación',d.sensacion):'')+
-       (d.humedad?stat('gota','Humedad',d.humedad):'')+
-       (vt.trim()?stat('wind','Viento',vt):'')+
-     `</div></div>`;
+     (d.temp
+       ? `<div class="ctp">${esc(d.temp)}<span>°</span></div><div class="ces">${esc(d.estado||'')}</div>`
+       : (hoy?`<div class="ctp">${esc(hoy.max||'')}<span class="mn">${esc(hoy.min||'')}</span></div>`+
+              `<div class="ces">Máxima y mínima de hoy</div>`:''))+
+     `</div><span class="cbg">${climaIcon((d.periodos[0]||hoy||{}).icono||'nublado')}</span></div>`;
+  const st=(d.presion?stat('baro','Presión',d.presion):'')+
+           (d.sensacion?stat('termo','Sensación',d.sensacion):'')+
+           (d.humedad?stat('gota','Humedad',d.humedad):'')+
+           (vt.trim()?stat('wind','Viento',vt):'');
+  if(st) h+=`<div class="cstats">${st}</div>`;
+  else if(hoy&&hoy.texto) h+=`<p class="choy">${esc(hoy.texto)}</p>`;
+  h+=`</div>`;
   if(d.periodos&&d.periodos.length)
     h+=`<div class="card list per">`+d.periodos.map(p=>
       `<div class="al"><span class="hz cli">${climaIcon(p.icono)}</span><div class="bd">`+
@@ -310,7 +314,7 @@ function climaCard(){
       `<div class="dia"><span class="dn">${esc(x.nombre)}${x.fecha?' '+esc(x.fecha):''}</span>`+
       `<span class="di">${climaIcon(x.icono)}</span>`+
       `<span class="dt"><b>${esc(x.max||'')}</b> ${esc(x.min||'')}</span>`+
-      `<span class="dx">${esc(x.texto||'')}</span></div>`).join('')+`</div>`;
+      (x.texto?`<span class="dx">${esc(x.texto)}</span>`:'')+`</div>`).join('')+`</div>`;
   }
   h+=`<p class="fuente">${esc(c.fuente||'Dirección de Meteorología e Hidrología')}`+
      (c.actualizado?` · Actualizado al ${esc(c.actualizado)}`:'')+
@@ -359,6 +363,7 @@ function renderAlertas(){
     `</div>`+
     riosCard();
   $$('[data-ciu]').forEach(b=>b.onclick=()=>{ S.ciudad=+b.dataset.ciu; renderAlertas(); });
+  const chon=$('#ciudades button.on'); if(chon) chon.scrollIntoView({block:'nearest',inline:'center'});
   $$('[data-rio]').forEach(b=>b.onclick=()=>{ S.rioAbierto=S.rioAbierto===b.dataset.rio?'':b.dataset.rio; renderAlertas(); });
   const msg=$('#subMsg');
   if(isIOS()&&!standalone()){
@@ -1089,20 +1094,21 @@ async function installApp(){
 function rerender(){ if(S.tab==='seguridad') renderSeguridad(); else renderAyuda(); }
 function renderPerfil(el){
   const me=store.get('me',{}), au=store.get('auth',null), vol=store.get('vol',null), ss=store.get('session',null);
+  const dentro=!!(au||ss||vol);   // sin login los datos básicos no se guardan en ninguna cuenta
   const P=S.pf||(S.pf=Object.assign({nombre:'',nac:'PY',pais:'PY',doctipo:'ci',ci:'',telIn:'',cc:'595',dep:'',ciu:''},me));
   const sel=(id,opts,v,lab)=>`<label class="fl"><span>${esc(lab)}</span><select class="field" id="${id}">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===v?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
   const inp=(id,v,lab,attr)=>`<label class="fl"><span>${esc(lab)}</span><input class="field" id="${id}" value="${esc(v||'')}" ${attr||''}></label>`;
   const ccs=D.COUNTRIES.filter(c=>c.cc).map(c=>[c.cc,`+${c.cc} ${c.n}`]).concat([['','Otro país']]);
   el.innerHTML=`<div class="head"><button class="back" aria-label="Volver">${icon('back')}</button><h1>Mi perfil</h1></div>`+
-    `<div class="card prof"><div class="ph">${avatar(me,96)}<button class="cam" id="cam" aria-label="Cambiar foto">${icon('camera')}</button>`+
+    `<div class="card prof"><div class="ph">${avatar(me,96)}${dentro?`<button class="cam" id="cam" aria-label="Cambiar foto">${icon('camera')}</button>`:''}`+
       `<input type="file" id="foto" accept="image/*" hidden></div>`+
       `<b class="pn">${esc(me.nombre||'Tu nombre')}</b>`+
       (me.email?`<span class="small">${esc(me.email)}</span>`:'')+
       `<div class="roles">${ss?'<span>Pidió ayuda</span>':''}${vol?'<span class="b">Voluntario</span>':''}</div></div>`+
-    (au?'':`<div class="card glog"><p class="small">Entrá con tu cuenta de Google para no escribir tus datos de nuevo.</p><div id="gbtn">`+
+    (au?'':`<div class="card glog"><p class="small">${dentro?'Entrá con tu cuenta de Google para no escribir tus datos de nuevo.':'Entrá para guardar tus datos. Así no los escribís de nuevo cada vez que pedís ayuda o ayudás a alguien.'}</p><div id="gbtn">`+
       `<button class="gbtn" id="gfake" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>Continuar con Google</button>`+
       `</div><p class="small" id="gmsg"></p></div>`)+
-    `<h2 class="sub">Datos básicos</h2><div class="card form">`+
+    (dentro?`<h2 class="sub">Datos básicos</h2><div class="card form">`+
       inp('pnom',P.nombre,'Nombre y apellido','autocomplete="name" autocapitalize="words"')+
       sel('pnac',[['PY','Paraguaya'],['EX','Extranjera']],P.nac||'PY','Nacionalidad')+
       (P.nac==='EX'?sel('ppais',D.COUNTRIES.filter(c=>c.k!=='PY').map(c=>[c.k,c.n]),P.pais==='PY'?'BR':P.pais,'País')+
@@ -1116,19 +1122,20 @@ function renderPerfil(el){
     `<h2 class="sub">Para ayudar</h2>`+
     (vol?`<div class="card form"><p class="small" style="margin-bottom:10px">Qué podés ofrecer</p><div class="chips sel">${D.RECURSOS.map(r=>`<button type="button" class="${(vol.recursos||[]).includes(r[0])?'on':''}" data-r="${esc(r[0])}">${esc(r[1])}</button>`).join('')}</div>`+
         `<button class="btn ghost" id="vgo" style="margin-top:14px">${icon('hands')}Ver pedidos por región</button></div>`
-      :`<button class="card act" id="vreg"><span class="ic">${icon('hands')}</span><span class="tx"><b>Registrarme como voluntario</b><span>Una sola vez, con documento y WhatsApp</span></span>${icon('chevron','chev')}</button>`)+
+      :`<button class="card act" id="vreg"><span class="ic">${icon('hands')}</span><span class="tx"><b>Registrarme como voluntario</b><span>Una sola vez, con documento y WhatsApp</span></span>${icon('chevron','chev')}</button>`):'')+
     `<div class="card list minor" style="margin-top:14px">`+
       `<button class="li" id="mycase"><span class="mi">${icon('clock')}</span><span class="tx"><span class="nm">${ss?'Mi pedido '+esc(ss.id):'Entrar a un pedido con código'}</span></span>${icon('chevron','chev')}</button>`+
-      `<button class="li" id="pout"><span class="mi">${icon('logout')}</span><span class="tx"><span class="nm">Salir y borrar mis datos de este teléfono</span></span></button>`+
+      (dentro?`<button class="li" id="pout"><span class="mi">${icon('logout')}</span><span class="tx"><span class="nm">Salir y borrar mis datos de este teléfono</span></span></button>`:'')+
     `</div>`+footer();
   bindFooter(el);
   $('.back',el).onclick=()=>{ S.view='home'; S.pf=null; renderAyuda(); };
   // foto
-  const fi=$('#foto'); $('#cam').onclick=()=>fi.click();
+  const fi=$('#foto'), cam=$('#cam'); if(cam) cam.onclick=()=>fi.click();
   fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(f) resizePhoto(f).then(d=>{ const m=store.get('me',{}); m.foto=d; store.set('me',m); renderAcct(); renderPerfil(el); }).catch(()=>{ $('#perr').textContent='No pudimos usar esa foto. Probá con otra.'; }); };
   // form
   const keep=()=>{ P.nombre=$('#pnom').value; P.ci=$('#pci').value; P.telIn=$('#ptel').value; P.cc=$('#pcc').value; P.dep=$('#pdep').value; P.ciu=$('#pciu').value;
     const pp=$('#ppais'), pd=$('#pdoct'); if(pp) P.pais=pp.value; if(pd) P.doctipo=pd.value; };
+  if($('#pnom')){
   $('#pnac').onchange=e=>{ keep(); P.nac=e.target.value; if(P.nac==='PY'){ P.pais='PY'; P.doctipo='ci'; P.cc='595'; } else { P.pais='BR'; P.doctipo='cpf'; P.cc='55'; } P.ci=''; renderPerfil(el); };
   const pp=$('#ppais'); if(pp) pp.onchange=()=>{ keep(); P.doctipo=docOpts(P)[0][0]; P.cc=country(P.pais).cc; P.ci=''; renderPerfil(el); };
   const pd=$('#pdoct'); if(pd) pd.onchange=()=>{ keep(); P.ci=''; renderPerfil(el); };
@@ -1139,6 +1146,7 @@ function renderPerfil(el){
     store.set('me',Object.assign(store.get('me',{}),{nombre:P.nombre.trim(),nac:P.nac,pais:P.pais,doctipo:P.doctipo||'ci',ci:P.ci,telIn:P.telIn,cc:P.cc,telLocal:t.local,dep:P.dep,ciu:P.ciu.trim()}));
     if(API.on()) API.call('save_profile',{p:store.get('me',{})}).catch(()=>{});
     S.pf=null; renderAcct(); renderPerfil(el); const b=$('#psave'); b.innerHTML=icon('check')+'Guardado'; setTimeout(()=>{ if(b.isConnected) b.textContent='Guardar'; },1600); };
+  }
   // voluntario
   $$('.chips.sel [data-r]',el).forEach(b=>b.onclick=()=>{ const v=store.get('vol',{}), r=v.recursos||(v.recursos=[]), i=r.indexOf(b.dataset.r);
     i>=0?r.splice(i,1):r.push(b.dataset.r); b.classList.toggle('on',i<0); store.set('vol',v);
@@ -1146,7 +1154,7 @@ function renderPerfil(el){
   const vg=$('#vgo'); if(vg) vg.onclick=()=>{ S.view='ayudar'; renderAyuda(); window.scrollTo(0,0); };
   const vr=$('#vreg'); if(vr) vr.onclick=()=>{ startFlow('ayudar'); renderAyuda(); window.scrollTo(0,0); };
   $('#mycase').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
-  $('#pout').onclick=()=>{ ['me','auth','vol','session','contacted'].forEach(k=>store.set(k,null));
+  const po=$('#pout'); if(po) po.onclick=()=>{ ['me','auth','vol','session','contacted'].forEach(k=>store.set(k,null));
     if(API.on()) API.call('sign_out').catch(()=>{});
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; renderAcct(); renderPerfil(el); };

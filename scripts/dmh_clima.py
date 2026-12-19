@@ -10,6 +10,7 @@ import html, json, re, sys, unicodedata, urllib.request
 from datetime import datetime, timedelta, timezone
 
 URL = "https://www.meteorologia.gov.py/"
+PRON = "https://www.meteorologia.gov.py/pronostico/"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "sos/clima.json"
 PY = timezone(timedelta(hours=-3))
 UA = {"User-Agent": "Mozilla/5.0 (compatible; rescate-py-bot/1.0)"}
@@ -87,6 +88,34 @@ def dias(block):
     return out
 
 
+def parse_pron(page):
+    """17 ciudades con pronóstico de 3 días (una por departamento y puntos clave)."""
+    out = []
+    bloques = re.split(r'<div id="([a-z0-9_-]+)" class="row">', page)
+    for i in range(1, len(bloques), 2):
+        slug, b = bloques[i], bloques[i + 1]
+        nombre = one(r'class="pronostico--title">\s*([^<]*)<', b)
+        if not nombre:
+            continue
+        dd = []
+        for col in b.split('<div class="col-md-4">')[1:]:
+            fecha = one(r"<h5>(.*?)</h5>", col)
+            if not fecha:
+                continue
+            partes = fecha.split()
+            dd.append({
+                "nombre": partes[0] if partes else fecha,
+                "fecha": partes[1] if len(partes) > 1 else "",
+                "min": (one(r"Mínima\s*</strong>\s*<br\s*/?>\s*([^<]*)", col) or "").replace("℃", "º").strip(),
+                "max": (one(r"Máxima\s*</strong>\s*<br\s*/?>\s*([^<]*)", col) or "").replace("℃", "º").strip(),
+                "texto": one(r'class="pronostico--content">(.*?)</div>', col),
+                "icono": icon_of(one(r"weather-icons/([a-z0-9_.-]+)", col)),
+            })
+        if dd:
+            out.append({"ciudad": nombre, "slug": slug, "actualizado": one(r"<small>(.*?)</small>", b), "dias": dd})
+    return out
+
+
 def parse(page):
     items = re.findall(r'<div class="forecast-owl-item">(.*?)<!-- days end -->', page, re.S)
     ciudades, pron = [], None
@@ -141,6 +170,26 @@ def main():
     req = urllib.request.Request(URL, headers=UA)
     page = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
     data = parse(page)
+    if data:
+        try:
+            pr = urllib.request.urlopen(urllib.request.Request(PRON, headers=UA), timeout=60).read().decode("utf-8", "replace")
+            otras = parse_pron(pr)
+        except Exception as e:  # noqa: BLE001 - la portada ya alcanza para la app
+            print(f"pronostico: {e}", file=sys.stderr)
+            otras = []
+        tengo = {fold(c["ciudad"]) for c in data["ciudades"]}
+        for c in data["ciudades"]:
+            for o in otras:
+                if fold(o["ciudad"]) == fold(c["ciudad"]):
+                    c["dias"] = c["dias"] or o["dias"]
+        for o in otras:
+            if fold(o["ciudad"]) not in tengo:
+                data["ciudades"].append({
+                    "ciudad": o["ciudad"], "temp": "", "estado": "",
+                    "presion": "", "sensacion": "", "humedad": "",
+                    "viento": {"vel": "", "unidad": "Km/h", "dir": ""},
+                    "periodos": [], "dias": o["dias"],
+                })
     if not data:
         print("no se pudo leer el tiempo de la portada de la DMH", file=sys.stderr)
         return 1
