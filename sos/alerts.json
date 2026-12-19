@@ -1,46 +1,46 @@
 [
  {
-  "id": "dmh-20261219142055-alto-paraguay",
+  "id": "dmh-20261219172413-alto-paraguay",
   "region": "Alto Paraguay",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T14:20:55-03:00",
+  "desde": "2026-12-19T17:24:13-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261219142055-amambay",
+  "id": "dmh-20261219172413-amambay",
   "region": "Amambay",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T14:20:55-03:00",
+  "desde": "2026-12-19T17:24:13-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261219142055-boqueron",
+  "id": "dmh-20261219172413-boqueron",
   "region": "Boquerón",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T14:20:55-03:00",
+  "desde": "2026-12-19T17:24:13-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261219142055-concepcion",
+  "id": "dmh-20261219172413-concepcion",
   "region": "Concepción",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T14:20:55-03:00",
+  "desde": "2026-12-19T17:24:13-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261219142055-san-pedro",
+  "id": "dmh-20261219172413-san-pedro",
   "region": "San Pedro",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T14:20:55-03:00",
+  "desde": "2026-12-19T17:24:13-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  }

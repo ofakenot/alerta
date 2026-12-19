@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-19T14:55:10-03:00",
+ "leido": "2026-12-19T17:39:57-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -10,8 +10,8 @@
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
      "fecha": "19-12-2026",
-     "nivel": "0.94 m",
-     "var": "-2 cm",
+     "nivel": "0.95 m",
+     "var": "-1 cm",
      "dir": "baja"
     },
     {
@@ -24,8 +24,8 @@
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
      "fecha": "19-12-2026",
-     "nivel": "0.98 m",
-     "var": "-20 cm",
+     "nivel": "1.02 m",
+     "var": "-16 cm",
      "dir": "baja"
     },
     {
@@ -38,15 +38,15 @@
     {
      "nombre": "Alberdi",
      "fecha": "19-12-2026",
-     "nivel": "8.63 m",
-     "var": "32 cm",
+     "nivel": "8.64 m",
+     "var": "33 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
      "fecha": "06-12-2026",
-     "nivel": "6.17 m",
-     "var": "6 cm",
+     "nivel": "6.18 m",
+     "var": "7 cm",
      "dir": "sube"
     }
    ]
@@ -58,8 +58,8 @@
     {
      "nombre": "Yuty - Río Tebicuary",
      "fecha": "19-12-2026",
-     "nivel": "4.49 m",
-     "var": "12 cm",
+     "nivel": "4.50 m",
+     "var": "13 cm",
      "dir": "sube"
     },
     {
