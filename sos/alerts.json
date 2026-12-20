@@ -1,11 +1,38 @@
 [
  {
-  "id": "dmh-20261220035015-san-pedro",
+  "id": "dmh-20261220083551-amambay",
+  "region": "Amambay",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-20T08:35:51-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de viento moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261220083551-canindeyu",
+  "region": "Canindeyú",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-20T08:35:51-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de viento moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261220083551-cordillera",
+  "region": "Cordillera",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-20T08:35:51-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de viento moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261220083551-san-pedro",
   "region": "San Pedro",
   "hazard": "tormenta",
-  "level": "naranja",
-  "desde": "2026-12-20T03:50:15-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
+  "level": "amarillo",
+  "desde": "2026-12-20T08:35:51-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de viento moderadas a fuertes.",
   "fuente": "DMH"
  }
 ]
