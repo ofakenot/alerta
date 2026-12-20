@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-20T10:51:53-03:00",
+ "leido": "2026-12-20T15:00:05-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -16,8 +16,8 @@
     },
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
-     "fecha": "19-12-2026",
-     "nivel": "2.55 m",
+     "fecha": "20-12-2026",
+     "nivel": "2.78 m",
      "var": "-5 cm",
      "dir": "baja"
     },
@@ -38,15 +38,15 @@
     {
      "nombre": "Alberdi",
      "fecha": "20-12-2026",
-     "nivel": "8.87 m",
-     "var": "21 cm",
+     "nivel": "8.89 m",
+     "var": "23 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
      "fecha": "08-12-2026",
-     "nivel": "6.36 m",
-     "var": "4 cm",
+     "nivel": "6.38 m",
+     "var": "6 cm",
      "dir": "sube"
     }
    ]
@@ -58,8 +58,8 @@
     {
      "nombre": "Yuty - Río Tebicuary",
      "fecha": "20-12-2026",
-     "nivel": "4.65 m",
-     "var": "13 cm",
+     "nivel": "4.66 m",
+     "var": "14 cm",
      "dir": "sube"
     },
     {
