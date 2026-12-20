@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-19T23:04:54-03:00",
+ "leido": "2026-12-20T04:57:14-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -10,8 +10,8 @@
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
      "fecha": "20-12-2026",
-     "nivel": "0.96 m",
-     "var": "1 cm",
+     "nivel": "0.97 m",
+     "var": "2 cm",
      "dir": "sube"
     },
     {
@@ -38,15 +38,15 @@
     {
      "nombre": "Alberdi",
      "fecha": "20-12-2026",
-     "nivel": "8.80 m",
-     "var": "14 cm",
+     "nivel": "8.84 m",
+     "var": "18 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
-     "fecha": "06-12-2026",
-     "nivel": "6.22 m",
-     "var": "11 cm",
+     "fecha": "07-12-2026",
+     "nivel": "6.31 m",
+     "var": "9 cm",
      "dir": "sube"
     }
    ]
@@ -58,8 +58,8 @@
     {
      "nombre": "Yuty - Río Tebicuary",
      "fecha": "20-12-2026",
-     "nivel": "4.63 m",
-     "var": "11 cm",
+     "nivel": "4.64 m",
+     "var": "12 cm",
      "dir": "sube"
     },
     {

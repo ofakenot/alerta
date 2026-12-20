@@ -1,28 +1,10 @@
 [
  {
-  "id": "dmh-20261219222504-alto-paraguay",
-  "region": "Alto Paraguay",
+  "id": "dmh-20261220035015-san-pedro",
+  "region": "San Pedro",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T22:25:04-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261219222504-amambay",
-  "region": "Amambay",
-  "hazard": "tormenta",
-  "level": "naranja",
-  "desde": "2026-12-19T22:25:04-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261219222504-concepcion",
-  "region": "Concepción",
-  "hazard": "tormenta",
-  "level": "naranja",
-  "desde": "2026-12-19T22:25:04-03:00",
+  "desde": "2026-12-20T03:50:15-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  }

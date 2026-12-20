@@ -1,20 +1,20 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "19 de Diciembre, 22:55 h.",
- "leido": "2026-12-19T23:04:50-03:00",
+ "actualizado": "20 de Diciembre, 03:58 h.",
+ "leido": "2026-12-20T04:55:06-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
    "temp": "23.0",
-   "estado": "Nublado",
-   "presion": "998.5 hPa",
+   "estado": "Cubierto",
+   "presion": "998.8 hPa",
    "sensacion": "23.0°C",
-   "humedad": "90 %",
+   "humedad": "96 %",
    "viento": {
-    "vel": "4",
+    "vel": "0",
     "unidad": "Km/h",
-    "dir": "Este"
+    "dir": "Calma"
    },
    "periodos": [
     {
@@ -81,11 +81,11 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "21.0",
+   "temp": "20.4",
    "estado": "Nublado",
-   "presion": "981.8 hPa",
-   "sensacion": "21.0°C",
-   "humedad": "94 %",
+   "presion": "983.0 hPa",
+   "sensacion": "20.4°C",
+   "humedad": "96 %",
    "viento": {
     "vel": "00",
     "unidad": "Km/h",
@@ -134,14 +134,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "22º",
-     "max": "28º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Domingo",
      "fecha": "20",
      "min": "24º",
@@ -181,14 +173,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "22º",
-     "max": "28º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
     {
      "nombre": "Domingo",
      "fecha": "20",
@@ -230,14 +214,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "21º",
-     "max": "27º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas.",
-     "icono": "lluvia"
-    },
-    {
      "nombre": "Domingo",
      "fecha": "20",
      "min": "23º",
@@ -277,14 +253,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "21º",
-     "max": "27º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Domingo",
      "fecha": "20",
@@ -326,14 +294,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "21º",
-     "max": "27º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas.",
-     "icono": "lluvia"
-    },
-    {
      "nombre": "Domingo",
      "fecha": "20",
      "min": "23º",
@@ -373,14 +333,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "21º",
-     "max": "27º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Domingo",
      "fecha": "20",
@@ -422,14 +374,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "20º",
-     "max": "27º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Domingo",
      "fecha": "20",
      "min": "22º",
@@ -469,14 +413,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "21º",
-     "max": "27º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Domingo",
      "fecha": "20",
@@ -518,14 +454,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "22º",
-     "max": "28º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Domingo",
      "fecha": "20",
      "min": "23º",
@@ -565,14 +493,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "21º",
-     "max": "28º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Domingo",
      "fecha": "20",
@@ -614,14 +534,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "20º",
-     "max": "25º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Domingo",
      "fecha": "20",
      "min": "23º",
@@ -661,14 +573,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "20º",
-     "max": "25º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
     {
      "nombre": "Domingo",
      "fecha": "20",
@@ -710,14 +614,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "22º",
-     "max": "30º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Domingo",
      "fecha": "20",
      "min": "25º",
@@ -758,14 +654,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "25º",
-     "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Domingo",
      "fecha": "20",
      "min": "27º",
@@ -805,14 +693,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Sábado",
-     "fecha": "19",
-     "min": "26º",
-     "max": "35º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
     {
      "nombre": "Domingo",
      "fecha": "20",
