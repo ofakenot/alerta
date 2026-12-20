@@ -1,28 +1,22 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "20 de Diciembre, 14:50 h.",
- "leido": "2026-12-20T15:00:00-03:00",
+ "actualizado": "20 de Diciembre, 17:51 h.",
+ "leido": "2026-12-20T18:06:52-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "27.4",
+   "temp": "27.0",
    "estado": "Nublado",
-   "presion": "1001.7 hPa",
-   "sensacion": "30.5°C",
-   "humedad": "79 %",
+   "presion": "1001.1 hPa",
+   "sensacion": "29.8°C",
+   "humedad": "81 %",
    "viento": {
-    "vel": "22",
+    "vel": "18",
     "unidad": "Km/h",
-    "dir": "Noreste"
+    "dir": "Este Noreste"
    },
    "periodos": [
-    {
-     "nombre": "TARDE",
-     "rango": "24 a 28 °C",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte. Lluvias dispersas.",
-     "icono": "lluvia"
-    },
     {
      "nombre": "NOCHE",
      "rango": "28 a 26 °C",
@@ -31,33 +25,31 @@
     },
     {
      "nombre": "MADRUGADA",
-     "rango": "26 a 25 °C",
-     "texto": "Cálido y húmedo, cielo parcialmente nublado a nublado, vientos variables, luego del norte.",
+     "rango": "26 a 24 °C",
+     "texto": "Cálido y húmedo, cielo parcialmente nublado, vientos variables, luego del norte.",
+     "icono": "nublado"
+    },
+    {
+     "nombre": "MAÑANA",
+     "rango": "25 a 31 °C",
+     "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
      "icono": "nublado"
     }
    ],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "max": "28º",
-     "min": "23º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables. Lluvias dispersas.",
-     "icono": "lluvia"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
-     "max": "36º",
-     "min": "25º",
-     "texto": "Muy caluroso y húmedo, cielo mayormente, vientos del norte.",
+     "max": "35º",
+     "min": "24º",
+     "texto": "Caluroso y húmedo, cielo mayormente, vientos del norte.",
      "icono": "nublado"
     },
     {
      "nombre": "Martes",
      "fecha": "22",
-     "max": "37º",
-     "min": "26º",
+     "max": "36º",
+     "min": "27º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
     },
@@ -72,7 +64,15 @@
     {
      "nombre": "Jueves",
      "fecha": "24",
-     "max": "38º",
+     "max": "39º",
+     "min": "28º",
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "25",
+     "max": "39º",
      "min": "28º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
@@ -81,11 +81,11 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "26.8",
+   "temp": "25.8",
    "estado": "Nublado",
-   "presion": "985.4 hPa",
-   "sensacion": "29.1°C",
-   "humedad": "77 %",
+   "presion": "985.0 hPa",
+   "sensacion": "27.3°C",
+   "humedad": "81 %",
    "viento": {
     "vel": "12",
     "unidad": "Km/h",
@@ -96,10 +96,10 @@
     {
      "nombre": "Domingo",
      "fecha": "20",
-     "max": "27º",
+     "max": "28º",
      "min": "22º",
      "texto": "",
-     "icono": "tormenta"
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -137,8 +137,8 @@
      "nombre": "Domingo",
      "fecha": "20",
      "min": "24º",
-     "max": "32º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "max": "33º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -177,9 +177,9 @@
      "nombre": "Domingo",
      "fecha": "20",
      "min": "24º",
-     "max": "26º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "max": "27º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -218,8 +218,8 @@
      "fecha": "20",
      "min": "23º",
      "max": "29º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas.",
-     "icono": "lluvia"
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -257,9 +257,9 @@
      "nombre": "Domingo",
      "fecha": "20",
      "min": "23º",
-     "max": "28º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas.",
-     "icono": "lluvia"
+     "max": "29º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -297,9 +297,9 @@
      "nombre": "Domingo",
      "fecha": "20",
      "min": "23º",
-     "max": "29º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "max": "30º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -338,8 +338,8 @@
      "fecha": "20",
      "min": "23º",
      "max": "31º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas.",
-     "icono": "lluvia"
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -377,9 +377,9 @@
      "nombre": "Domingo",
      "fecha": "20",
      "min": "22º",
-     "max": "29º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas.",
-     "icono": "lluvia"
+     "max": "31º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -418,8 +418,8 @@
      "fecha": "20",
      "min": "23º",
      "max": "31º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas.",
-     "icono": "lluvia"
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -458,8 +458,8 @@
      "fecha": "20",
      "min": "23º",
      "max": "31º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas.",
-     "icono": "lluvia"
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -497,9 +497,9 @@
      "nombre": "Domingo",
      "fecha": "20",
      "min": "23º",
-     "max": "31º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas.",
-     "icono": "lluvia"
+     "max": "32º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -538,7 +538,7 @@
      "fecha": "20",
      "min": "23º",
      "max": "28º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -578,8 +578,8 @@
      "fecha": "20",
      "min": "22º",
      "max": "25º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -617,9 +617,9 @@
      "nombre": "Domingo",
      "fecha": "20",
      "min": "25º",
-     "max": "36º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "max": "37º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -656,10 +656,10 @@
     {
      "nombre": "Domingo",
      "fecha": "20",
-     "min": "27º",
+     "min": "26º",
      "max": "37º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, chaparrones con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
@@ -697,9 +697,9 @@
      "nombre": "Domingo",
      "fecha": "20",
      "min": "26º",
-     "max": "37º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte, luego variables, chaparrones con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "max": "38º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     },
     {
      "nombre": "Lunes",
