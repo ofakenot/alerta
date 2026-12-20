@@ -1,38 +1,29 @@
 [
  {
-  "id": "dmh-20261219192806-alto-paraguay",
+  "id": "dmh-20261219222504-alto-paraguay",
   "region": "Alto Paraguay",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T19:28:06-03:00",
-  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
+  "desde": "2026-12-19T22:25:04-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261219192806-amambay",
+  "id": "dmh-20261219222504-amambay",
   "region": "Amambay",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T19:28:06-03:00",
-  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
+  "desde": "2026-12-19T22:25:04-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261219192806-concepcion",
+  "id": "dmh-20261219222504-concepcion",
   "region": "Concepción",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-19T19:28:06-03:00",
-  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261219192806-san-pedro",
-  "region": "San Pedro",
-  "hazard": "tormenta",
-  "level": "naranja",
-  "desde": "2026-12-19T19:28:06-03:00",
-  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
+  "desde": "2026-12-19T22:25:04-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  }
 ]
