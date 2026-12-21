@@ -1,37 +1,37 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "20 de Diciembre, 21:03 h.",
- "leido": "2026-12-20T21:22:44-03:00",
+ "actualizado": "21 de Diciembre, 01:14 h.",
+ "leido": "2026-12-21T02:57:34-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "25.0",
-   "estado": "Escasamente Nublado",
-   "presion": "1002 hPa",
-   "sensacion": "25.7°C",
-   "humedad": "88 %",
+   "temp": "23.4",
+   "estado": "Despejado",
+   "presion": "1001.5 hPa",
+   "sensacion": "23.4°C",
+   "humedad": "93 %",
    "viento": {
-    "vel": "7",
+    "vel": "0",
     "unidad": "Km/h",
-    "dir": "Noreste"
+    "dir": "Calma"
    },
    "periodos": [
     {
-     "nombre": "NOCHE",
-     "rango": "28 a 26 °C",
-     "texto": "Cálido y húmedo, cielo nublado a parcialmente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "MADRUGADA",
-     "rango": "26 a 24 °C",
+     "rango": "25 a 24 °C",
      "texto": "Cálido y húmedo, cielo parcialmente nublado, vientos variables, luego del norte.",
      "icono": "nublado"
     },
     {
      "nombre": "MAÑANA",
-     "rango": "25 a 31 °C",
+     "rango": "24 a 30 °C",
+     "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
+     "icono": "nublado"
+    },
+    {
+     "nombre": "TARDE",
+     "rango": "32 a 35 °C",
      "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
      "icono": "nublado"
     }
@@ -81,15 +81,15 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "23.0",
-   "estado": "Parcialmente Nublado",
-   "presion": "985.4 hPa",
-   "sensacion": "23.0°C",
-   "humedad": "90 %",
+   "temp": "21.8",
+   "estado": "Escasamente Nublado",
+   "presion": "984.2 hPa",
+   "sensacion": "21.8°C",
+   "humedad": "93 %",
    "viento": {
     "vel": "6",
     "unidad": "Km/h",
-    "dir": "Sureste"
+    "dir": "Este Noreste"
    },
    "periodos": [],
    "dias": [
@@ -106,6 +106,14 @@
      "fecha": "22",
      "max": "34º",
      "min": "24º",
+     "texto": "",
+     "icono": "nublado"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "max": "36º",
+     "min": "26º",
      "texto": "",
      "icono": "nublado"
     }
@@ -126,14 +134,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "24º",
-     "max": "33º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "25º",
@@ -147,6 +147,14 @@
      "min": "27º",
      "max": "38º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "28º",
+     "max": "39º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos del norte.",
      "icono": "parcial"
     }
    ]
@@ -166,14 +174,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "24º",
-     "max": "27º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "24º",
@@ -187,6 +187,14 @@
      "min": "27º",
      "max": "37º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "27º",
+     "max": "38º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos del norte.",
      "icono": "parcial"
     }
    ]
@@ -206,14 +214,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "23º",
-     "max": "29º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "23º",
@@ -227,6 +227,14 @@
      "min": "26º",
      "max": "36º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "27º",
+     "max": "37º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
     }
    ]
@@ -246,14 +254,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "23º",
-     "max": "29º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "23º",
@@ -267,6 +267,14 @@
      "min": "25º",
      "max": "36º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "27º",
+     "max": "37º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
     }
    ]
@@ -286,14 +294,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "23º",
-     "max": "30º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "23º",
@@ -307,6 +307,14 @@
      "min": "26º",
      "max": "37º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "27º",
+     "max": "38º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos del norte.",
      "icono": "parcial"
     }
    ]
@@ -326,14 +334,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "23º",
-     "max": "31º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "24º",
@@ -347,6 +347,14 @@
      "min": "25º",
      "max": "36º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "27º",
+     "max": "38º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
     }
    ]
@@ -366,14 +374,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "22º",
-     "max": "31º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "24º",
@@ -387,6 +387,14 @@
      "min": "25º",
      "max": "36º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "27º",
+     "max": "37º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
     }
    ]
@@ -406,14 +414,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "23º",
-     "max": "31º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "24º",
@@ -428,6 +428,14 @@
      "max": "36º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "27º",
+     "max": "38º",
+     "texto": "Muy caluroso, cielo escasamente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     }
    ]
   },
@@ -446,14 +454,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "23º",
-     "max": "31º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "24º",
@@ -467,6 +467,14 @@
      "min": "27º",
      "max": "36º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "28º",
+     "max": "38º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
     }
    ]
@@ -486,14 +494,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "23º",
-     "max": "32º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "25º",
@@ -508,6 +508,14 @@
      "max": "37º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "27º",
+     "max": "38º",
+     "texto": "Muy caluroso, cielo escasamente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     }
    ]
   },
@@ -526,14 +534,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "23º",
-     "max": "28º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "23º",
@@ -547,6 +547,14 @@
      "min": "24º",
      "max": "34º",
      "texto": "Caluroso y húmedo, cielo parcialmente nublado, vientos del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "25º",
+     "max": "36º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos del norte.",
      "icono": "parcial"
     }
    ]
@@ -566,14 +574,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "22º",
-     "max": "25º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "22º",
@@ -587,6 +587,14 @@
      "min": "24º",
      "max": "34º",
      "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte.",
+     "icono": "nublado"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "25º",
+     "max": "34º",
+     "texto": "Muy caluroso, cielo parcialmente nublado a nublado, vientos del noreste.",
      "icono": "nublado"
     }
    ]
@@ -606,14 +614,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "25º",
-     "max": "37º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "27º",
@@ -627,6 +627,14 @@
      "min": "28º",
      "max": "38º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "28º",
+     "max": "40º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
     }
    ]
@@ -646,14 +654,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "26º",
-     "max": "37º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "27º",
@@ -668,6 +668,14 @@
      "max": "40º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "28º",
+     "max": "41º",
+     "texto": "Muy caluroso, cielo parcialmente nublado a nublado, vientos moderados del norte.",
+     "icono": "nublado"
     }
    ]
   },
@@ -686,14 +694,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "min": "26º",
-     "max": "38º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Lunes",
      "fecha": "21",
      "min": "27º",
@@ -707,6 +707,14 @@
      "min": "28º",
      "max": "41º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
+     "icono": "parcial"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "23",
+     "min": "29º",
+     "max": "42º",
+     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
     }
    ]
