@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-21T10:55:14-03:00",
+ "leido": "2026-12-21T18:56:07-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -17,8 +17,8 @@
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
      "fecha": "21-12-2026",
-     "nivel": "2.63 m",
-     "var": "-15 cm",
+     "nivel": "2.61 m",
+     "var": "-17 cm",
      "dir": "baja"
     },
     {
@@ -38,15 +38,15 @@
     {
      "nombre": "Alberdi",
      "fecha": "21-12-2026",
-     "nivel": "9.13 m",
-     "var": "20 cm",
+     "nivel": "9.18 m",
+     "var": "25 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
-     "fecha": "10-12-2026",
-     "nivel": "6.54 m",
-     "var": "7 cm",
+     "fecha": "12-12-2026",
+     "nivel": "6.67 m",
+     "var": "5 cm",
      "dir": "sube"
     }
    ]
@@ -78,8 +78,8 @@
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
      "fecha": "21-12-2026",
-     "nivel": "1.33 m",
-     "var": "-2 cm",
+     "nivel": "1.32 m",
+     "var": "-3 cm",
      "dir": "baja"
     }
    ]
