@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-20T18:07:19-03:00",
+ "leido": "2026-12-20T21:24:48-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -9,10 +9,10 @@
    "estaciones": [
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
-     "fecha": "20-12-2026",
-     "nivel": "0.96 m",
-     "var": "1 cm",
-     "dir": "sube"
+     "fecha": "21-12-2026",
+     "nivel": "0.92 m",
+     "var": "-4 cm",
+     "dir": "baja"
     },
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
@@ -23,9 +23,9 @@
     },
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
-     "fecha": "20-12-2026",
-     "nivel": "1.33 m",
-     "var": "26 cm",
+     "fecha": "21-12-2026",
+     "nivel": "1.36 m",
+     "var": "2 cm",
      "dir": "sube"
     },
     {
@@ -37,16 +37,16 @@
     },
     {
      "nombre": "Alberdi",
-     "fecha": "20-12-2026",
-     "nivel": "8.91 m",
-     "var": "25 cm",
+     "fecha": "21-12-2026",
+     "nivel": "9.06 m",
+     "var": "13 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
      "fecha": "09-12-2026",
-     "nivel": "6.43 m",
-     "var": "5 cm",
+     "nivel": "6.45 m",
+     "var": "7 cm",
      "dir": "sube"
     }
    ]
@@ -57,17 +57,17 @@
    "estaciones": [
     {
      "nombre": "Yuty - Río Tebicuary",
-     "fecha": "20-12-2026",
-     "nivel": "4.67 m",
-     "var": "15 cm",
+     "fecha": "21-12-2026",
+     "nivel": "4.72 m",
+     "var": "5 cm",
      "dir": "sube"
     },
     {
      "nombre": "Villa Florida - Río Tebicuary",
-     "fecha": "20-12-2026",
+     "fecha": "21-12-2026",
      "nivel": "5.79 m",
-     "var": "-2 cm",
-     "dir": "baja"
+     "var": "0 cm",
+     "dir": "igual"
     }
    ]
   },
@@ -77,10 +77,10 @@
    "estaciones": [
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
-     "fecha": "20-12-2026",
-     "nivel": "1.35 m",
-     "var": "1 cm",
-     "dir": "sube"
+     "fecha": "21-12-2026",
+     "nivel": "1.34 m",
+     "var": "-1 cm",
+     "dir": "baja"
     }
    ]
   },

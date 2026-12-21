@@ -1,20 +1,20 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "20 de Diciembre, 17:51 h.",
- "leido": "2026-12-20T18:06:52-03:00",
+ "actualizado": "20 de Diciembre, 21:03 h.",
+ "leido": "2026-12-20T21:22:44-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "27.0",
-   "estado": "Nublado",
-   "presion": "1001.1 hPa",
-   "sensacion": "29.8°C",
-   "humedad": "81 %",
+   "temp": "25.0",
+   "estado": "Escasamente Nublado",
+   "presion": "1002 hPa",
+   "sensacion": "25.7°C",
+   "humedad": "88 %",
    "viento": {
-    "vel": "18",
+    "vel": "7",
     "unidad": "Km/h",
-    "dir": "Este Noreste"
+    "dir": "Noreste"
    },
    "periodos": [
     {
@@ -81,26 +81,18 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "25.8",
-   "estado": "Nublado",
-   "presion": "985.0 hPa",
-   "sensacion": "27.3°C",
-   "humedad": "81 %",
+   "temp": "23.0",
+   "estado": "Parcialmente Nublado",
+   "presion": "985.4 hPa",
+   "sensacion": "23.0°C",
+   "humedad": "90 %",
    "viento": {
-    "vel": "12",
+    "vel": "6",
     "unidad": "Km/h",
-    "dir": "Noroeste"
+    "dir": "Sureste"
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Domingo",
-     "fecha": "20",
-     "max": "28º",
-     "min": "22º",
-     "texto": "",
-     "icono": "nublado"
-    },
     {
      "nombre": "Lunes",
      "fecha": "21",

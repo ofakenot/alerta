@@ -1,19 +1,19 @@
 [
  {
-  "id": "dmh-20261220170805-amambay",
-  "region": "Amambay",
+  "id": "dmh-20261220211957-alto-paraguay",
+  "region": "Alto Paraguay",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-20T17:08:05-03:00",
+  "desde": "2026-12-20T21:19:57-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de viento moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261220170805-concepcion",
-  "region": "Concepción",
+  "id": "dmh-20261220211957-boqueron",
+  "region": "Boquerón",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-20T17:08:05-03:00",
+  "desde": "2026-12-20T21:19:57-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de viento moderadas a fuertes.",
   "fuente": "DMH"
  }
