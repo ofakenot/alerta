@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-21T02:59:39-03:00",
+ "leido": "2026-12-21T10:55:14-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -10,15 +10,15 @@
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
      "fecha": "21-12-2026",
-     "nivel": "0.96 m",
-     "var": "0 cm",
-     "dir": "igual"
+     "nivel": "0.97 m",
+     "var": "1 cm",
+     "dir": "sube"
     },
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
-     "fecha": "20-12-2026",
-     "nivel": "2.78 m",
-     "var": "-5 cm",
+     "fecha": "21-12-2026",
+     "nivel": "2.63 m",
+     "var": "-15 cm",
      "dir": "baja"
     },
     {
@@ -38,15 +38,15 @@
     {
      "nombre": "Alberdi",
      "fecha": "21-12-2026",
-     "nivel": "9.09 m",
-     "var": "16 cm",
+     "nivel": "9.13 m",
+     "var": "20 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
      "fecha": "10-12-2026",
-     "nivel": "6.51 m",
-     "var": "4 cm",
+     "nivel": "6.54 m",
+     "var": "7 cm",
      "dir": "sube"
     }
    ]
@@ -103,7 +103,7 @@
    "estaciones": [
     {
      "nombre": "Puerto Ladario - Brasil",
-     "fecha": "19-12-2026",
+     "fecha": "20-12-2026",
      "nivel": "1.54 m",
      "var": "0 cm",
      "dir": "igual",
@@ -118,9 +118,9 @@
     },
     {
      "nombre": "Puerto Murtinho - Brasil",
-     "fecha": "19-12-2026",
-     "nivel": "7.20 m",
-     "var": "27 cm",
+     "fecha": "20-12-2026",
+     "nivel": "7.32 m",
+     "var": "12 cm",
      "dir": "sube",
      "min": {
       "nivel": "0.53 m",
@@ -133,9 +133,9 @@
     },
     {
      "nombre": "Cáceres - Brasil",
-     "fecha": "19-12-2026",
-     "nivel": "2.50 m",
-     "var": "36 cm",
+     "fecha": "20-12-2026",
+     "nivel": "2.59 m",
+     "var": "9 cm",
      "dir": "sube",
      "min": {
       "nivel": "0.26 m",
@@ -148,9 +148,9 @@
     },
     {
      "nombre": "Isla Margarita",
-     "fecha": "20-12-2026",
-     "nivel": "7.32 m",
-     "var": "13 cm",
+     "fecha": "21-12-2026",
+     "nivel": "7.37 m",
+     "var": "5 cm",
      "dir": "sube",
      "min": {
       "nivel": "0.54 m",
@@ -163,9 +163,9 @@
     },
     {
      "nombre": "Fuerte Olimpo",
-     "fecha": "20-12-2026",
-     "nivel": "6.72 m",
-     "var": "12 cm",
+     "fecha": "21-12-2026",
+     "nivel": "6.76 m",
+     "var": "4 cm",
      "dir": "sube",
      "min": {
       "nivel": "-1.58 m",
@@ -178,9 +178,9 @@
     },
     {
      "nombre": "Bahía Negra",
-     "fecha": "20-12-2026",
-     "nivel": "4.40 m",
-     "var": "5 cm",
+     "fecha": "21-12-2026",
+     "nivel": "4.44 m",
+     "var": "4 cm",
      "dir": "sube",
      "min": {
       "nivel": "-1.32 m",
@@ -193,9 +193,9 @@
     },
     {
      "nombre": "Vallemi",
-     "fecha": "20-12-2026",
-     "nivel": "7.81 m",
-     "var": "11 cm",
+     "fecha": "21-12-2026",
+     "nivel": "7.84 m",
+     "var": "3 cm",
      "dir": "sube",
      "min": {
       "nivel": "0.42 m",
@@ -208,54 +208,54 @@
     },
     {
      "nombre": "Concepción",
-     "fecha": "20-12-2026",
-     "nivel": "9.04 m",
-     "var": "36 cm",
+     "fecha": "21-12-2026",
+     "nivel": "9.30 m",
+     "var": "26 cm",
      "dir": "sube",
      "min": {
       "nivel": "0.34 m",
       "fecha": "07-01-1968"
      },
      "max": {
-      "nivel": "9.04 m",
-      "fecha": "20-12-2026"
+      "nivel": "9.30 m",
+      "fecha": "21-12-2026"
      }
     },
     {
      "nombre": "Rosario",
-     "fecha": "20-12-2026",
-     "nivel": "8.75 m",
-     "var": "23 cm",
+     "fecha": "21-12-2026",
+     "nivel": "8.90 m",
+     "var": "15 cm",
      "dir": "sube",
      "min": {
       "nivel": "-0.62 m",
       "fecha": "30-10-2024"
      },
      "max": {
-      "nivel": "8.75 m",
-      "fecha": "20-12-2026"
+      "nivel": "8.90 m",
+      "fecha": "21-12-2026"
      }
     },
     {
      "nombre": "Puerto Antequera",
-     "fecha": "20-12-2026",
-     "nivel": "8.45 m",
-     "var": "24 cm",
+     "fecha": "21-12-2026",
+     "nivel": "8.57 m",
+     "var": "12 cm",
      "dir": "sube",
      "min": {
       "nivel": "-0.49 m",
       "fecha": "31-10-2024"
      },
      "max": {
-      "nivel": "8.45 m",
-      "fecha": "20-12-2026"
+      "nivel": "8.57 m",
+      "fecha": "21-12-2026"
      }
     },
     {
      "nombre": "Villeta",
-     "fecha": "20-12-2026",
-     "nivel": "8.15 m",
-     "var": "19 cm",
+     "fecha": "21-12-2026",
+     "nivel": "8.36 m",
+     "var": "21 cm",
      "dir": "sube",
      "min": {
       "nivel": "-1.21 m",
@@ -268,9 +268,9 @@
     },
     {
      "nombre": "Asunción",
-     "fecha": "20-12-2026",
-     "nivel": "8.26 m",
-     "var": "19 cm",
+     "fecha": "21-12-2026",
+     "nivel": "8.50 m",
+     "var": "24 cm",
      "dir": "sube",
      "min": {
       "nivel": "-1.61 m",
@@ -283,39 +283,39 @@
     },
     {
      "nombre": "Ita Enramada",
-     "fecha": "20-12-2026",
-     "nivel": "8.47 m",
-     "var": "18 cm",
+     "fecha": "21-12-2026",
+     "nivel": "8.68 m",
+     "var": "21 cm",
      "dir": "sube",
      "min": {
       "nivel": "-1.04 m",
       "fecha": "01-11-2024"
      },
      "max": {
-      "nivel": "8.47 m",
-      "fecha": "20-12-2026"
+      "nivel": "8.68 m",
+      "fecha": "21-12-2026"
      }
     },
     {
      "nombre": "Humaitá",
-     "fecha": "20-12-2026",
-     "nivel": "7.55 m",
-     "var": "30 cm",
+     "fecha": "21-12-2026",
+     "nivel": "7.80 m",
+     "var": "25 cm",
      "dir": "sube",
      "min": {
       "nivel": "-0.25 m",
       "fecha": "02-10-2021"
      },
      "max": {
-      "nivel": "7.74 m",
-      "fecha": "07-06-2019"
+      "nivel": "7.80 m",
+      "fecha": "21-12-2026"
      }
     },
     {
      "nombre": "Alberdi",
-     "fecha": "20-12-2026",
-     "nivel": "8.83 m",
-     "var": "23 cm",
+     "fecha": "21-12-2026",
+     "nivel": "9.10 m",
+     "var": "27 cm",
      "dir": "sube",
      "min": {
       "nivel": "-0.77 m",
@@ -328,9 +328,9 @@
     },
     {
      "nombre": "Pilar",
-     "fecha": "20-12-2026",
-     "nivel": "8.28 m",
-     "var": "24 cm",
+     "fecha": "21-12-2026",
+     "nivel": "8.47 m",
+     "var": "19 cm",
      "dir": "sube",
      "min": {
       "nivel": "-0.49 m",
@@ -349,9 +349,9 @@
    "estaciones": [
     {
      "nombre": "Puerto Tigre",
-     "fecha": "20-12-2026",
-     "nivel": "6.94 m",
-     "var": "8 cm",
+     "fecha": "21-12-2026",
+     "nivel": "7.00 m",
+     "var": "6 cm",
      "dir": "sube",
      "min": {
       "nivel": "2.01 m",
@@ -364,9 +364,9 @@
     },
     {
      "nombre": "Salto del Guairá",
-     "fecha": "20-12-2026",
-     "nivel": "7.82 m",
-     "var": "12 cm",
+     "fecha": "21-12-2026",
+     "nivel": "7.88 m",
+     "var": "6 cm",
      "dir": "sube",
      "min": {
       "nivel": "3.16 m",
@@ -379,9 +379,9 @@
     },
     {
      "nombre": "Ciudad del Este",
-     "fecha": "17-12-2026",
-     "nivel": "30.16 m",
-     "var": "179 cm",
+     "fecha": "19-12-2026",
+     "nivel": "31.84 m",
+     "var": "28 cm",
      "dir": "sube",
      "min": {
       "nivel": "2.71 m",
@@ -394,10 +394,10 @@
     },
     {
      "nombre": "Cerrito",
-     "fecha": "20-12-2026",
+     "fecha": "21-12-2026",
      "nivel": "7.35 m",
-     "var": "5 cm",
-     "dir": "sube",
+     "var": "0 cm",
+     "dir": "igual",
      "min": {
       "nivel": "-0.40 m",
       "fecha": "29-12-2021"
@@ -409,9 +409,9 @@
     },
     {
      "nombre": "Ita Pirú",
-     "fecha": "20-12-2026",
-     "nivel": "9.58 m",
-     "var": "30 cm",
+     "fecha": "21-12-2026",
+     "nivel": "9.70 m",
+     "var": "12 cm",
      "dir": "sube",
      "min": {
       "nivel": "0.02 m",
@@ -424,9 +424,9 @@
     },
     {
      "nombre": "Paso de Patria",
-     "fecha": "20-12-2026",
-     "nivel": "8.50 m",
-     "var": "30 cm",
+     "fecha": "21-12-2026",
+     "nivel": "8.62 m",
+     "var": "12 cm",
      "dir": "sube",
      "min": {
       "nivel": "0.01 m",
@@ -439,10 +439,10 @@
     },
     {
      "nombre": "Ayolas",
-     "fecha": "20-12-2026",
-     "nivel": "6.49 m",
-     "var": "-3 cm",
-     "dir": "baja",
+     "fecha": "21-12-2026",
+     "nivel": "6.54 m",
+     "var": "5 cm",
+     "dir": "sube",
      "min": {
       "nivel": "0.00 m",
       "fecha": "13-09-2007"
@@ -454,9 +454,9 @@
     },
     {
      "nombre": "Panchito López",
-     "fecha": "20-12-2026",
-     "nivel": "7.58 m",
-     "var": "-5 cm",
+     "fecha": "21-12-2026",
+     "nivel": "7.56 m",
+     "var": "-2 cm",
      "dir": "baja",
      "min": {
       "nivel": "0.10 m",
@@ -469,10 +469,10 @@
     },
     {
      "nombre": "Coratei",
-     "fecha": "20-12-2026",
-     "nivel": "6.47 m",
-     "var": "-3 cm",
-     "dir": "baja",
+     "fecha": "21-12-2026",
+     "nivel": "6.50 m",
+     "var": "3 cm",
+     "dir": "sube",
      "min": {
       "nivel": "-0.29 m",
       "fecha": "22-02-2022"
@@ -484,10 +484,10 @@
     },
     {
      "nombre": "Ita Corá",
-     "fecha": "20-12-2026",
+     "fecha": "21-12-2026",
      "nivel": "9.00 m",
-     "var": "25 cm",
-     "dir": "sube",
+     "var": "0 cm",
+     "dir": "igual",
      "min": {
       "nivel": "0.60 m",
       "fecha": "24-05-2021"
@@ -499,10 +499,10 @@
     },
     {
      "nombre": "San Cosme y San Damían",
-     "fecha": "20-12-2026",
-     "nivel": "9.12 m",
-     "var": "-18 cm",
-     "dir": "baja",
+     "fecha": "21-12-2026",
+     "nivel": "9.15 m",
+     "var": "3 cm",
+     "dir": "sube",
      "min": {
       "nivel": "0.75 m",
       "fecha": "28-03-2025"
@@ -514,10 +514,10 @@
     },
     {
      "nombre": "Encarnación",
-     "fecha": "20-12-2026",
-     "nivel": "9.74 m",
-     "var": "-6 cm",
-     "dir": "baja",
+     "fecha": "21-12-2026",
+     "nivel": "9.80 m",
+     "var": "6 cm",
+     "dir": "sube",
      "min": {
       "nivel": "3.10 m",
       "fecha": "11-04-2026"
@@ -535,10 +535,10 @@
    "estaciones": [
     {
      "nombre": "Pozo Hondo",
-     "fecha": "19-12-2026",
-     "nivel": "3.51 m",
-     "var": "2 cm",
-     "dir": "sube",
+     "fecha": "21-12-2026",
+     "nivel": "3.29 m",
+     "var": "-22 cm",
+     "dir": "baja",
      "min": {
       "nivel": "0.00 m",
       "fecha": "10-12-2024"
@@ -577,9 +577,9 @@
    "estaciones": [
     {
      "nombre": "Estación Arirai",
-     "fecha": "20-12-2026",
-     "nivel": "5.54 m",
-     "var": "6 cm",
+     "fecha": "21-12-2026",
+     "nivel": "5.58 m",
+     "var": "4 cm",
      "dir": "sube",
      "min": {
       "nivel": "2.06 m",

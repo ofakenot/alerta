@@ -1,38 +1,38 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "21 de Diciembre, 01:14 h.",
- "leido": "2026-12-21T02:57:34-03:00",
+ "actualizado": "21 de Diciembre, 10:14 h.",
+ "leido": "2026-12-21T10:53:09-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "23.4",
-   "estado": "Despejado",
-   "presion": "1001.5 hPa",
-   "sensacion": "23.4°C",
-   "humedad": "93 %",
+   "temp": "29.0",
+   "estado": "Nublado",
+   "presion": "1003.3 hPa",
+   "sensacion": "31.7°C",
+   "humedad": "64 %",
    "viento": {
-    "vel": "0",
+    "vel": "18",
     "unidad": "Km/h",
-    "dir": "Calma"
+    "dir": "Noreste"
    },
    "periodos": [
     {
-     "nombre": "MADRUGADA",
-     "rango": "25 a 24 °C",
-     "texto": "Cálido y húmedo, cielo parcialmente nublado, vientos variables, luego del norte.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "MAÑANA",
-     "rango": "24 a 30 °C",
-     "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
+     "rango": "24 a 32 °C",
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte.",
+     "icono": "parcial"
     },
     {
      "nombre": "TARDE",
      "rango": "32 a 35 °C",
-     "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte. Chaparrones.",
+     "icono": "lluvia"
+    },
+    {
+     "nombre": "NOCHE",
+     "rango": "31 a 28 °C",
+     "texto": "Caluroso a cálido y húmedo, cielo nublado a parcialmente nublado, vientos del norte.",
      "icono": "nublado"
     }
    ],
@@ -41,9 +41,9 @@
      "nombre": "Lunes",
      "fecha": "21",
      "max": "35º",
-     "min": "24º",
-     "texto": "Caluroso y húmedo, cielo mayormente, vientos del norte.",
-     "icono": "nublado"
+     "min": "23º",
+     "texto": "Caluroso y húmedo, cielo mayormente, vientos del norte. Chaparrones.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Martes",
@@ -57,7 +57,7 @@
      "nombre": "Miércoles",
      "fecha": "23",
      "max": "38º",
-     "min": "28º",
+     "min": "27º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
     },
@@ -81,23 +81,23 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "21.8",
+   "temp": "29.0",
    "estado": "Escasamente Nublado",
-   "presion": "984.2 hPa",
-   "sensacion": "21.8°C",
-   "humedad": "93 %",
+   "presion": "987.0 hPa",
+   "sensacion": "33.7°C",
+   "humedad": "75 %",
    "viento": {
-    "vel": "6",
+    "vel": "17",
     "unidad": "Km/h",
-    "dir": "Este Noreste"
+    "dir": "Nor Noreste"
    },
    "periodos": [],
    "dias": [
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "max": "32º",
-     "min": "22º",
+     "max": "33º",
+     "min": "21º",
      "texto": "",
      "icono": "lluvia"
     },
@@ -136,8 +136,8 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "25º",
-     "max": "36º",
+     "min": "24º",
+     "max": "37º",
      "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos del norte, chaparrones.",
      "icono": "lluvia"
     },
@@ -176,7 +176,7 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "24º",
+     "min": "23º",
      "max": "36º",
      "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos del norte, chaparrones.",
      "icono": "lluvia"
@@ -216,10 +216,10 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "23º",
+     "min": "22º",
      "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte, chaparrones.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Martes",
@@ -256,10 +256,10 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "23º",
+     "min": "22º",
      "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte, chaparrones.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Martes",
@@ -296,7 +296,7 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "23º",
+     "min": "22º",
      "max": "34º",
      "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos del norte, chaparrones.",
      "icono": "lluvia"
@@ -336,10 +336,10 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "24º",
-     "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
+     "min": "22º",
+     "max": "33º",
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte, chaparrones con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
     },
     {
      "nombre": "Martes",
@@ -376,18 +376,18 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "24º",
+     "min": "23º",
      "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte, chaparrones con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
     },
     {
      "nombre": "Martes",
      "fecha": "22",
      "min": "25º",
      "max": "36º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos del norte, chaparrones.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Miércoles",
@@ -416,18 +416,18 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "24º",
+     "min": "23º",
      "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte, chaparrones con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
     },
     {
      "nombre": "Martes",
      "fecha": "22",
      "min": "26º",
      "max": "36º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte, chaparrones.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Miércoles",
@@ -456,10 +456,10 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "24º",
+     "min": "22º",
      "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte, chaparrones.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Martes",
@@ -497,9 +497,9 @@
      "nombre": "Lunes",
      "fecha": "21",
      "min": "25º",
-     "max": "35º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
+     "max": "36º",
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte, chaparrones con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
     },
     {
      "nombre": "Martes",
@@ -537,7 +537,7 @@
      "nombre": "Lunes",
      "fecha": "21",
      "min": "23º",
-     "max": "32º",
+     "max": "33º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, chaparrones.",
      "icono": "lluvia"
     },
@@ -576,7 +576,7 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "22º",
+     "min": "19º",
      "max": "33º",
      "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos del norte, chaparrones.",
      "icono": "lluvia"
@@ -616,10 +616,10 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "27º",
-     "max": "37º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte.",
-     "icono": "nublado"
+     "min": "26º",
+     "max": "38º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, chaparrones.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Martes",
@@ -696,7 +696,7 @@
     {
      "nombre": "Lunes",
      "fecha": "21",
-     "min": "27º",
+     "min": "26º",
      "max": "39º",
      "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte.",
      "icono": "nublado"
