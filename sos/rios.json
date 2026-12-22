@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-21T23:57:15-03:00",
+ "leido": "2026-12-22T06:41:11-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -10,15 +10,15 @@
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
      "fecha": "22-12-2026",
-     "nivel": "0.95 m",
-     "var": "-2 cm",
+     "nivel": "0.96 m",
+     "var": "-1 cm",
      "dir": "baja"
     },
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
-     "fecha": "21-12-2026",
-     "nivel": "2.60 m",
-     "var": "-18 cm",
+     "fecha": "22-12-2026",
+     "nivel": "2.54 m",
+     "var": "-6 cm",
      "dir": "baja"
     },
     {
@@ -38,15 +38,15 @@
     {
      "nombre": "Alberdi",
      "fecha": "22-12-2026",
-     "nivel": "9.33 m",
-     "var": "14 cm",
+     "nivel": "9.37 m",
+     "var": "18 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
-     "fecha": "12-12-2026",
-     "nivel": "6.71 m",
-     "var": "9 cm",
+     "fecha": "13-12-2026",
+     "nivel": "6.80 m",
+     "var": "8 cm",
      "dir": "sube"
     }
    ]
@@ -58,8 +58,8 @@
     {
      "nombre": "Yuty - Río Tebicuary",
      "fecha": "22-12-2026",
-     "nivel": "4.71 m",
-     "var": "-2 cm",
+     "nivel": "4.70 m",
+     "var": "-3 cm",
      "dir": "baja"
     },
     {
@@ -78,8 +78,8 @@
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
      "fecha": "22-12-2026",
-     "nivel": "1.29 m",
-     "var": "-3 cm",
+     "nivel": "1.28 m",
+     "var": "-4 cm",
      "dir": "baja"
     }
    ]
