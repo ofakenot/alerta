@@ -1,38 +1,38 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "22 de Diciembre, 05:52 h.",
- "leido": "2026-12-22T06:40:06-03:00",
+ "actualizado": "22 de Diciembre, 13:53 h.",
+ "leido": "2026-12-22T14:12:39-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "28.0",
+   "temp": "34.0",
    "estado": "Nublado",
-   "presion": "997.3 hPa",
-   "sensacion": "33.1°C",
-   "humedad": "86 %",
+   "presion": "998.1 hPa",
+   "sensacion": "42.6°C",
+   "humedad": "61 %",
    "viento": {
-    "vel": "7",
+    "vel": "20",
     "unidad": "Km/h",
-    "dir": "Este Noreste"
+    "dir": "Nor Noreste"
    },
    "periodos": [
     {
-     "nombre": "MAÑANA",
-     "rango": "26 a 35 °C",
-     "texto": "Caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "nombre": "TARDE",
+     "rango": "33 a 38 °C",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte.",
      "icono": "nublado"
     },
     {
-     "nombre": "TARDE",
-     "rango": "35 a 38 °C",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "nombre": "NOCHE",
+     "rango": "34 a 30 °C",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
-     "nombre": "NOCHE",
-     "rango": "35 a 31 °C",
-     "texto": "Caluroso y húmedo, cielo parcialmente nublado, vientos del norte.",
+     "nombre": "MADRUGADA",
+     "rango": "30 a 27 °C",
+     "texto": "Caluroso a cálido y húmedo, cielo parcialmente nublado, vientos del norte.",
      "icono": "nublado"
     }
    ],
@@ -72,7 +72,7 @@
     {
      "nombre": "Sábado",
      "fecha": "26",
-     "max": "38º",
+     "max": "37º",
      "min": "28º",
      "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte, luego variables. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -81,15 +81,15 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "24.0",
-   "estado": "Despejado",
-   "presion": "983.0 hPa",
-   "sensacion": "24.0°C",
-   "humedad": "88 %",
+   "temp": "29.0",
+   "estado": "Nublado",
+   "presion": "984.0 hPa",
+   "sensacion": "32.5°C",
+   "humedad": "69 %",
    "viento": {
-    "vel": "5",
+    "vel": "20",
     "unidad": "Km/h",
-    "dir": "Este"
+    "dir": "Sureste"
    },
    "periodos": [],
    "dias": [
@@ -352,7 +352,7 @@
     {
      "nombre": "Jueves",
      "fecha": "24",
-     "min": "27º",
+     "min": "28º",
      "max": "38º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
@@ -378,8 +378,8 @@
      "fecha": "22",
      "min": "25º",
      "max": "36º",
-     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
-     "icono": "nublado"
+     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
     },
     {
      "nombre": "Miércoles",
@@ -418,8 +418,8 @@
      "fecha": "22",
      "min": "26º",
      "max": "36º",
-     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
-     "icono": "nublado"
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
     },
     {
      "nombre": "Miércoles",
@@ -513,7 +513,7 @@
      "nombre": "Jueves",
      "fecha": "24",
      "min": "28º",
-     "max": "38º",
+     "max": "39º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
     }
