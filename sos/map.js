@@ -41,7 +41,7 @@ function SOSMap(root, opts){
   root.innerHTML=
     `<canvas class="m-under"></canvas>`+
     `<svg class="m-base" preserveAspectRatio="none"><defs><linearGradient id="mland" x1="0" y1="0" x2="0" y2="1">`+
-    `<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eaeef4"/></linearGradient></defs><g></g></svg>`+
+    `<stop offset="0" stop-color="#1a2c44"/><stop offset="1" stop-color="#122033"/></linearGradient></defs><g></g></svg>`+
     `<canvas class="m-over"></canvas>`+
     `<svg class="m-lines" preserveAspectRatio="none"><g></g></svg>`+
     `<svg class="m-alerts" preserveAspectRatio="none"><g></g></svg>`+

@@ -248,7 +248,7 @@ function renderRegions(){
   const qb=$('#quietBtn'), q=$('#quiet');
   qb.hidden=!quiet.length;
   qb.innerHTML=(q.hidden?`${t('Ver las')} ${quiet.length} ${t('regiones sin aviso')}`:t('Ocultar regiones sin aviso'))+icon('chevron');
-  q.innerHTML=quiet.map(d=>`<div class="li"><i class="dot" style="background:#d1d1d6"></i><span class="tx"><span class="nm">${esc(d.n)}</span></span><span class="lv muted">${t('Sin aviso')}</span></div>`).join('');
+  q.innerHTML=quiet.map(d=>`<div class="li"><i class="dot" style="background:#4a5563"></i><span class="tx"><span class="nm">${esc(d.n)}</span></span><span class="lv muted">${t('Sin aviso')}</span></div>`).join('');
   $$('.li[data-k]',rl).forEach(b=>b.onclick=()=>openRegion(b.dataset.k));
 }
 function openRegion(k){
@@ -271,8 +271,8 @@ function openRegion(k){
    ============================================================ */
 function alertRow(a){
   const h=hz(a), L=D.LEVELS[a.level];
-  return `<div class="al"><span class="hz" style="background:${L.c}22;color:${L.c==='#f5c400'?'#9a7b00':L.c}">${icon(h.ic)}</span>`+
-    `<div class="bd"><div class="tt"><b>${esc(h.t)}</b><span class="pill" style="background:${L.c}26;color:${L.c==='#f5c400'?'#7a6100':L.c}">${esc(t(L.t))}</span></div>`+
+  return `<div class="al"><span class="hz" style="background:${L.c}22;color:${L.c}">${icon(h.ic)}</span>`+
+    `<div class="bd"><div class="tt"><b>${esc(h.t)}</b><span class="pill" style="background:${L.c}26;color:${L.c}">${esc(t(L.t))}</span></div>`+
     `<div class="rg">${esc(a.region)}</div>`+(a.texto?`<div class="tx">${esc(a.texto)}</div>`:'')+
     (a.desde?`<div class="ag">${esc(ago(a.desde))}</div>`:'')+`</div></div>`;
 }
@@ -951,7 +951,7 @@ function bindGoogle(el){
   const gf=$('#gfake',el); if(!gf) return;
   if(S.gReady&&window.google){
     const box=$('#gbtn',el); box.innerHTML='';
-    try{ google.accounts.id.renderButton(box,{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:I.lang(),width:Math.min(320,el.clientWidth-60)}); }
+    try{ google.accounts.id.renderButton(box,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:I.lang(),width:Math.min(320,el.clientWidth-60)}); }
     catch(_){ box.innerHTML=gButton(); }
     return;
   }
@@ -1057,7 +1057,7 @@ function personRow(p){
   return `<div class="li"><span class="tx"><span class="nm">${esc(p.nombre)}</span>`+
     `<span class="sb">${t('Pidió ayuda')}${p.situacion?': '+esc(p.situacion):''} · ${esc(ago(p.ts))}${p.dep?' · '+esc(p.dep):''}</span>`+
     (p.organismo?`<span class="sb">${t('Derivado a')} ${esc(p.organismo)}</span>`:'')+`</span>`+
-    `<span class="pill" style="background:${ok?'rgba(52,199,89,.16);color:#1b7a34':'rgba(255,149,0,.18);color:#8a4b00'}">${esc(t(E.t))}</span></div>`;
+    `<span class="pill" style="background:${ok?'rgba(95,208,138,.15);color:#8ee0ac':'rgba(232,176,74,.16);color:#f0c777'}">${esc(t(E.t))}</span></div>`;
 }
 
 /* ============================================================
@@ -1454,7 +1454,7 @@ async function eliminarCuenta(){
     if(!S.gReady||!window.google){ msg.textContent=t('Google todavía no cargó. Esperá unos segundos y tocá de nuevo.'); return; }
     dz.innerHTML='<div id="gdel"></div>'; msg.textContent=t('Para confirmar, entrá otra vez con la misma cuenta.');
     S.gConfirma=r=>{ if(dz.isConnected) hacer(r.credential); };
-    google.accounts.id.renderButton($('#gdel'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:I.lang(),width:Math.min(300,dz.clientWidth)});
+    google.accounts.id.renderButton($('#gdel'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:I.lang(),width:Math.min(300,dz.clientWidth)});
   };
 }
 function resizePhoto(file){
