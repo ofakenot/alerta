@@ -68,10 +68,20 @@ esa misma cuenta, así no pierde lo ya enviado.
 
 La ubicación exacta y el documento **nunca** salen de `pedidos/`.
 
+Cada pedido y cada voluntario llevan además `_ficha`, un mapa con los datos ya
+formateados (Persona, Contacto, Lugar…), que queda primero en la consola de Firestore.
+Lo arma `sos/ficha.js`, el mismo código que usa el panel.
+
+`red` guarda la IP de quien envió y la zona aproximada del proveedor. La da
+[GeoJS](https://www.geojs.io/) (datos GeoLite de MaxMind), sólo para quien aceptó los
+términos que lo explican (`terminos`). Es mejor esfuerzo: si no responde en 1,5 s el
+pedido sale igual, con `red: null`. **No sirve para ubicar a una persona.**
+
 ### Panel del equipo — `sos/admin.html`
 
-Pedidos con todos los datos y cambio de estado, reportes de seguridad con moderación,
-voluntarios y un resumen. Entra con usuario y contraseña (Firebase Auth; el usuario
+**Piden ayuda** (por urgencia y estado, con ficha y cambio de estado) y **Quieren ayudar**
+(voluntarios, qué ofrecen y a quién contactaron) van separados; aparte, los reportes de
+seguridad con moderación. Se actualiza solo cada minuto y trae sólo lo que cambió. Entra con usuario y contraseña (Firebase Auth; el usuario
 `opro` es `opro@rescate.py`).
 
 Para habilitar a alguien: crear el usuario en **Authentication > Users > Add user**,

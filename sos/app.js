@@ -634,7 +634,8 @@ function renderStep(el){
     foot=`<button class="btn" id="go">${t('Siguiente')}</button>`;
   }else if(s.t==='review'){
     body=`<div class="card rv">${reviewRows(F)}</div>`+
-      `<label class="agree"><input type="checkbox" id="agree"${F.agree?' checked':''}><span>${t('Declaro que la información es verdadera y acepto los')} <button type="button" class="tl" data-terms>${t('términos de uso y privacidad')}</button>.</span></label>`;
+      `<label class="agree"><input type="checkbox" id="agree"${F.agree?' checked':''}><span>${t('Declaro que la información es verdadera y acepto los')} <button type="button" class="tl" data-terms>${t('términos de uso y privacidad')}</button>.</span></label>`+
+      (S.flow==='pedido'||S.flow==='ayudar'?`<p class="small" style="margin:8px 4px 0">${t('Al enviar también guardamos tu dirección IP y la zona aproximada, para detectar pedidos falsos.')}</p>`:'');
     foot=`<button class="btn" id="send">${t(S.flow==='pedido'?'Enviar pedido':S.flow==='reporte'?'Enviar reporte':S.flow==='registro'?'Guardar':'Registrarme como voluntario')}</button>`;
   }
 
@@ -680,7 +681,7 @@ function renderStep(el){
     $('#go').onclick=next;
   }else if(s.t==='review'){
     const send=$('#send'), ag=$('#agree');
-    const upd=()=>{ F.agree=ag.checked; send.disabled=!ag.checked; }; ag.onchange=upd; upd();
+    const upd=()=>{ F.agree=ag.checked; send.disabled=!ag.checked; if(ag.checked&&(S.flow==='pedido'||S.flow==='ayudar')) API.red(); }; ag.onchange=upd; upd();
     bindFooter(el);
     send.onclick=()=>{ if(!F.agree) return; ({pedido:submitPedido,ayudar:submitAyudar,reporte:submitReporte,registro:submitRegistro})[S.flow](); };
   }
@@ -735,14 +736,15 @@ function submitPedido(){
     dep:depName(F.dep), ciu:F.ciu, ref:F.ref.trim(), coords:F.coords,
     nombre:F.nombre.trim(), ...idPayload(F), tel:t.tel, telLocal:t.local,
     ppl:F.ppl, vuln:F.vuln.slice(), donde:F.donde||null, visibleVoluntarios:F.visible==='si'&&priority(F)>1,
-    smsStatus:'pendiente', consentimiento:true, sent:false },chosen.map(s=>s.t).join(', '));
+    consentimiento:true, terminos:D.TERMS_DATE, sent:false },chosen.map(s=>s.t).join(', '));
 }
 function idPayload(F){ const t=F.doctipo||'ci';
   return { nacionalidad:F.nac==='EX'?'extranjera':'paraguaya', pais:F.pais||'PY', docTipo:t,
     doc:NUMERIC_DOCS.includes(t)?digits(F.ci):String(F.ci).trim().toUpperCase(), ci:t==='ci'||t==='ci_py'?digits(F.ci):null }; }
 async function submitAyudar(){ const F=S.F, tl=normTel(F.tel,F.cc), btn=$('#t-ayuda #send');
   const vol={ id:caseId().replace('PY-','VO-'), type:'voluntario', ts:new Date().toISOString(), nombre:F.nombre.trim(), ...idPayload(F),
-    tel:tl.tel, telLocal:tl.local, recursos:F.recursos.slice(), consentimiento:true };
+    tel:tl.tel, telLocal:tl.local, recursos:F.recursos.slice(), consentimiento:true, terminos:D.TERMS_DATE,
+    dep:depName(store.get('volDep','')||store.get('me',{}).dep||'')||null, ciu:store.get('me',{}).ciu||null };
   saveMe(F,tl);
   if(API.on()){ btn.disabled=true; btn.textContent=t('Registrando…');
     try{ const r=await API.call('register_volunteer',{p:vol}); vol.token=r&&r.token; }

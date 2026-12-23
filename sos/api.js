@@ -93,6 +93,28 @@ async function run(parent,collection,filters,lim){
   return (out||[]).filter(x=>x.document).map(x=>Object.assign({_id:x.document.name.split('/').pop()},obj(x.document.fields)));
 }
 const stateKey=(id,tel)=>sha(`${id}:${tel}`);
+/* IP y zona aproximada de quien envía. Una página estática no conoce su propia IP:
+   se consulta a GeoJS (sólo ve la IP). Mejor esfuerzo: nunca frena ni impide un pedido. */
+let _red=null;
+function red(){
+  if(!_red) _red=(async()=>{
+    const c=new AbortController(), to=setTimeout(()=>c.abort(),8000);
+    try{
+      const r=await fetch('https://get.geojs.io/v1/ip/geo.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const j=await r.json(), s=(v,n)=>v&&!/^(unknown|nil)$/i.test(v)?String(v).slice(0,n||80):null, num=v=>v!=null&&v!==''&&isFinite(v)?+v:null;
+      if(!s(j.ip)) throw new Error('sin ip');
+      let pais=s(j.country); try{ pais=new Intl.DisplayNames(['es'],{type:'region'}).of(j.country_code)||pais; }catch(_){}
+      return {ip:s(j.ip,45),pais,paisCod:s(j.country_code,2),region:s(j.region),ciudad:s(j.city),
+        lat:num(j.latitude),lon:num(j.longitude),radioKm:num(j.accuracy),proveedor:s(j.organization_name),ts:now()};
+    }catch(_){ _red=null; return null; }
+    finally{ clearTimeout(to); }
+  })();
+  return _red;
+}
+/* sólo si aceptó los términos que lo explican (p.terminos); espera 1,5 s como mucho */
+const redDe=p=>p.terminos?Promise.race([red(),new Promise(r=>setTimeout(()=>r(null),1500))]):Promise.resolve(null);
+const conFicha=(p,tipo)=>self.FICHA?Object.assign(p,{_ficha:FICHA.guardar(FICHA[tipo](p))}):p;
 const firstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
 
 /* ---------- funciones ---------- */
@@ -104,12 +126,13 @@ const FN={
       const kn=await sha('n:'+normName(p.nombre)), kt=await sha('t:'+p.tel);
       const est={uid,estado:'recibido',actualizado:ts,sector:p.sector,situacion:p.sitLabel,ts};
       const busc={uid,nombre:p.nombre,estado:'recibido',ts,dep:p.dep,organismo:p.sectorNombre,situacion:p.sitLabel,actualizado:ts};
-      const w=[W.create(`pedidos/${p.id}`,Object.assign({},p,{uid,estado:'recibido',actualizado:ts,sent:true})),
+      const lleg=now();   // el panel pide lo nuevo por "actualizado": un pedido de la fila puede llegar horas después de ts
+      const w=[W.create(`pedidos/${p.id}`,conFicha(Object.assign({},p,{uid,estado:'recibido',actualizado:lleg,sent:true,red:await redDe(p)}),'pedido')),
         W.create(`estados/${key}`,est),
         W.set(`busqueda/${kn}/casos/${p.id}`,busc), W.set(`busqueda/${kt}/casos/${p.id}`,busc)];
       if(p.visibleVoluntarios){
         w.push(W.create(`publico/${p.id}`,{uid,id:p.id,nombre:firstName(p.nombre),ciu:p.ciu||'',dep:p.dep,ppl:p.ppl,needs:p.needs,sits:p.sits,vuln:p.vuln,
-          ts,estado:'recibido',actualizado:ts,bk:[kn,kt]}));
+          ts,estado:'recibido',actualizado:lleg,bk:[kn,kt]}));
         w.push(W.create(`contacto/${p.id}`,{uid,tel:p.tel}));
       }
       try{ await commit(w); }catch(e){ if(e.status!==409) throw e; }   // 409: ya estaba enviado
@@ -155,7 +178,7 @@ const FN={
   },
   async register_volunteer({p}){
     const a=await token();
-    await commit([W.set(`voluntarios/${a.uid}`,Object.assign({},p,{uid:a.uid,actualizado:now()}))]);
+    await commit([W.set(`voluntarios/${a.uid}`,conFicha(Object.assign({},p,{uid:a.uid,actualizado:now(),red:await redDe(p)}),'voluntario'))]);
     return {token:a.uid};
   },
   async region_cases({dep}){
@@ -226,6 +249,13 @@ const FN={
     if(col==='seguridad'&&estado==null&&!dep) f.length=0;
     return run('',col,f,lim||100);
   },
+  /* lo más reciente primero; con "desde" trae sólo lo que cambió (cuida la cuota de lecturas) */
+  async admin_sync({col,campo,desde,lim}){
+    const f=campo||'actualizado', q={from:[{collectionId:col}],orderBy:[{field:{fieldPath:f},direction:'DESCENDING'}],limit:lim||500};
+    if(desde) q.where={fieldFilter:{field:{fieldPath:f},op:'GREATER_THAN',value:enc(desde)}};
+    const out=await req('POST',`${BASE}:runQuery`,{structuredQuery:q});
+    return (out||[]).filter(x=>x.document).map(x=>Object.assign({_id:x.document.name.split('/').pop()},obj(x.document.fields)));
+  },
   async admin_case({id}){ return getDoc(`pedidos/${id}`); },
   async admin_update({id,estado}){
     const t=now(), ped=await getDoc(`pedidos/${id}`);
@@ -234,6 +264,7 @@ const FN={
     const w=[W.patch(`pedidos/${id}`,{estado,actualizado:t}),W.patch(`estados/${key}`,{estado,actualizado:t,por:'organismo'}),
       W.patch(`busqueda/${kn}/casos/${id}`,{estado,actualizado:t}),W.patch(`busqueda/${kt}/casos/${id}`,{estado,actualizado:t})];
     if(ped.visibleVoluntarios) w.push(W.patch(`publico/${id}`,{estado,actualizado:t,por:'organismo'}));
+    await commit([w.shift()]);                                  // si el pedido no se guarda, el panel lo tiene que saber
     for(const x of w){ try{ await commit([x]); }catch(_){} }
     return {ok:true};
   },
@@ -251,6 +282,7 @@ self.API={
     if(!FN[fn]) throw new Error('función desconocida: '+fn);
     return FN[fn](args||{});
   },
+  red(){ if(this.on()) red(); },
   _sha:sha, _norm:normName
 };
 })();

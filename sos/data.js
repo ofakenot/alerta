@@ -206,10 +206,11 @@ const COUNTRIES = [
 ];
 const DOC_NAMES = Object.fromEntries(COUNTRIES.flatMap(c=>c.docs).concat(FOREIGN_DOCS));
 
-const TERMS_DATE = '18 de diciembre de 2026';
+const TERMS_DATE = '23 de diciembre de 2026';
 const TERMS = [
   ['Qué es Rescate Paraguay', 'Rescate Paraguay no es un servicio del gobierno. Es una institución de ayuda en emergencias, interconectada con los servicios públicos: recibe pedidos de ayuda, los ordena por prioridad y los entrega a los organismos públicos responsables. No responde pedidos, no envía rescates y no reemplaza al 911. Si hay peligro de vida, llamá al 911.'],
   ['Qué datos pedimos', 'Nombre, nacionalidad, documento de identidad (cédula, CPF, DNI, pasaporte u otro), número de WhatsApp, ubicación (GPS o la que elijas), la situación que estás viviendo y lo que necesitás. Nunca pedimos datos bancarios, contraseñas ni pagos.'],
+  ['Dirección IP', 'Cuando enviás un pedido de ayuda o te registrás como voluntario guardamos la dirección IP de tu conexión, tu proveedor de internet y la zona aproximada que les corresponde. Sirve para detectar pedidos falsos y como pista si no compartís tu ubicación. Para obtener esa zona, tu teléfono consulta un servicio externo (GeoJS), que recibe únicamente la dirección IP. La ve sólo el equipo que atiende los pedidos.'],
   ['Para qué se usan', 'Exclusivamente para que los organismos públicos del Estado paraguayo (Secretaría de Emergencia Nacional, Sistema 911, Bomberos, ANDE, ESSAP y Ministerio de Salud) puedan asistirte. No se usan para ningún otro fin: no se venden, no se comparten con empresas, partidos políticos ni terceros, y no se usan para publicidad.'],
   ['Quién ve tu ubicación', 'Tu ubicación exacta sólo la reciben los organismos públicos que atienden tu pedido. Nunca se muestra en el mapa público ni en la búsqueda de personas. El mapa sólo muestra avisos agrupados por departamento.'],
   ['Búsqueda de personas', 'Quien te busque por tu nombre o tu número puede ver únicamente si pediste ayuda, si ya te ayudaron, cuándo y en qué departamento. Nunca ve tu dirección, tu ubicación ni tu documento.'],
