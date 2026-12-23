@@ -1,20 +1,20 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "22 de Diciembre, 18:57 h.",
- "leido": "2026-12-22T18:58:44-03:00",
+ "actualizado": "22 de Diciembre, 22:53 h.",
+ "leido": "2026-12-22T22:56:51-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "33.2",
+   "temp": "29.4",
    "estado": "Nublado",
-   "presion": "996.1 hPa",
-   "sensacion": "42.4°C",
-   "humedad": "66 %",
+   "presion": "997.1 hPa",
+   "sensacion": "36.1°C",
+   "humedad": "81 %",
    "viento": {
-    "vel": "15",
+    "vel": "17",
     "unidad": "Km/h",
-    "dir": "Noreste"
+    "dir": "Este"
    },
    "periodos": [
     {
@@ -81,26 +81,18 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "29.0",
-   "estado": "Nublado",
+   "temp": "26.0",
+   "estado": "Parcialmente Nublado",
    "presion": "982.4 hPa",
-   "sensacion": "32.9°C",
-   "humedad": "71 %",
+   "sensacion": "27.8°C",
+   "humedad": "84 %",
    "viento": {
-    "vel": "12",
+    "vel": "11",
     "unidad": "Km/h",
-    "dir": "Este"
+    "dir": "Este Sureste"
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Martes",
-     "fecha": "22",
-     "max": "34º",
-     "min": "24º",
-     "texto": "",
-     "icono": "lluvia"
-    },
     {
      "nombre": "Miércoles",
      "fecha": "23",
