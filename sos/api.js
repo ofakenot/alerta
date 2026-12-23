@@ -258,11 +258,14 @@ const FN={
   /* Google: la credencial de Google Identity Services se cambia por una sesión de Firebase.
      Si había sesión anónima, se vincula para no perder lo ya enviado. */
   async google_login({credential}){
-    const a=S.get(), antes=a&&(a.anon?a.refreshToken:a.antes), previo=a&&a.uid, body={postBody:`id_token=${credential}&providerId=google.com`,requestUri:location.origin,returnSecureToken:true,returnIdpCredential:true};
+    const a=S.get(), antes=a&&(a.anon?a.refreshToken:a.antes), previo=a&&a.uid, body={postBody:`id_token=${credential}&providerId=google.com`,requestUri:location.origin,returnSecureToken:true};
     const url=`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${KEY}`;
-    let j;
-    try{ j=await post(url,Object.assign({},body,a&&a.anon&&a.idToken&&a.exp>Date.now()?{idToken:a.idToken}:{})); }
-    catch(e){ if(!/FEDERATED_USER_ID_ALREADY_LINKED|CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(e.code||'')) throw e; j=await post(url,body); }
+    /* vincular es un extra: si no se puede (la cuenta ya existía, la sesión anónima venció o se borró)
+       se entra igual. Firebase a veces avisa el conflicto con un 200 sin idToken. */
+    let j=null;
+    if(a&&a.anon&&a.idToken&&a.exp>Date.now()) j=await post(url,Object.assign({idToken:a.idToken},body)).catch(e=>{ if(!e.code) throw e; return null; });
+    if(!j||!j.idToken) j=await post(url,body);
+    if(!j.idToken) throw Object.assign(new Error('sin sesión'),{code:j.errorMessage||'SIN_SESION'});
     const s=keep(j,{anon:false,email:j.email||'',name:j.displayName||j.fullName||'',photo:j.photoUrl||'',antes:a&&a.anon&&previo===j.localId?undefined:antes||undefined});
     return {token:s.uid,uid:s.uid,email:s.email,name:s.name,photo:s.photo};
   },

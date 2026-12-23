@@ -1433,25 +1433,24 @@ function initGoogle(){
   document.head.appendChild(sc);
 }
 async function onGoogle(resp){
-  const msg=$('#gmsg');
-  try{
-    if(msg) msg.textContent=t('Entrando…');
-    const r=await API.call('google_login',{credential:resp.credential});   // Firebase verifica la credencial
-    const me=store.get('me',{});
-    if(!me.nombre&&r.name) me.nombre=r.name;
-    me.email=r.email||me.email||''; if(!me.foto&&r.photo) me.foto=r.photo;
-    store.set('me',me);
-    store.set('auth',{provider:'google',uid:r.uid,email:r.email,at:new Date().toISOString(),token:r.token});
-    try{ const perf=await API.call('load_profile');
-      if(perf) store.set('me',Object.assign(store.get('me',{}),perf,{foto:perf.foto||store.get('me',{}).foto}));
-      const vol=await API.call('load_volunteer'), mio=store.get('vol',null); if(vol) store.set('vol',vol);
-      else if(mio) await API.call('register_volunteer',{p:mio});   // se registró antes de entrar con esta cuenta
-    }catch(_){}
-    await buscarAbierto();
-    S.pf=null; renderAcct();
-    if(S.gateNext||S.view==='login') afterLogin();
-    else if(S.view==='perfil') renderAyuda();
-  }catch(e){ if(msg) msg.textContent=t('No pudimos entrar con Google. Probá de nuevo.'); }
+  const msg=$('#gmsg'); let r;
+  if(msg) msg.textContent=t('Entrando…');
+  try{ r=await API.call('google_login',{credential:resp.credential}); }   // Firebase verifica la credencial
+  catch(e){ if(msg) msg.textContent=t('No pudimos entrar con Google. Probá de nuevo.')+(e.code?` (${String(e.code).split(/[ :]/)[0]})`:''); return; }
+  const me=store.get('me',{});
+  if(!me.nombre&&r.name) me.nombre=r.name;
+  me.email=r.email||me.email||''; if(!me.foto&&r.photo) me.foto=r.photo;
+  store.set('me',me);
+  store.set('auth',{provider:'google',uid:r.uid,email:r.email,at:new Date().toISOString(),token:r.token});
+  try{ const perf=await API.call('load_profile');
+    if(perf) store.set('me',Object.assign(store.get('me',{}),perf,{foto:perf.foto||store.get('me',{}).foto}));
+    const vol=await API.call('load_volunteer'), mio=store.get('vol',null); if(vol) store.set('vol',vol);
+    else if(mio) await API.call('register_volunteer',{p:mio});   // se registró antes de entrar con esta cuenta
+  }catch(_){}
+  await buscarAbierto();
+  S.pf=null; renderAcct();
+  if(S.gateNext||S.view==='login') afterLogin();
+  else if(S.view==='perfil') renderAyuda();
 }
 
 /* ============================================================
