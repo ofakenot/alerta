@@ -645,6 +645,15 @@ main{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
 <nav id="tabs" aria-label="Secciones"></nav>
 
 <noscript><p style="padding:90px 20px">Activá JavaScript para usar Rescate Paraguay. Si es una emergencia de vida, llamá al 911.</p></noscript>
+<script>
+/* Versión nueva: se instala entera y la página se recarga una vez, salvo que la persona ya esté usando la app. */
+if('serviceWorker' in navigator){ (function(){
+  var sw=navigator.serviceWorker, habia=!!sw.controller, tocado=false;
+  ['pointerdown','keydown'].forEach(function(e){ addEventListener(e,function(){ tocado=true; },{once:true,capture:true}); });
+  sw.addEventListener('controllerchange',function(){ if(habia&&!tocado) location.reload(); habia=true; });
+  sw.register('sw.js',{updateViaCache:'none'}).catch(function(){});
+})(); }
+</script>
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script src="i18n.js"></script>

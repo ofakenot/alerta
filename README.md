@@ -90,6 +90,17 @@ ubicarse (`gpsFalla`) se elige de la lista. La persona confirma el punto en un d
 Paraguay (`geo.js`, sin red) y, si quiere, lo corrige sobre las calles de OpenStreetMap, que
 se cargan sólo cuando lo pide. `sectores` lista todos los servicios que corresponden al pedido.
 
+### Registro de personas y eliminar cuenta
+
+`opro.database/{uid}` guarda una ficha corta por cuenta que aceptó los términos: nombre, número,
+dirección, ciudad, departamento y si pidió ayuda o es voluntaria. Sólo la leen la propia persona y
+el equipo. "Eliminar mi cuenta" (Mi perfil) borra esa ficha, el perfil, el registro de voluntario,
+los reportes y el usuario de Firebase Auth; los pedidos quedan sin datos personales.
+
+### Publicar una versión
+
+Subir `VERSION` en `sos/sw.js`. El teléfono baja todos los archivos juntos y la página se recarga sola.
+
 ### Panel del equipo — `sos/admin.html`
 
 **Piden ayuda** (por urgencia y estado, con ficha y cambio de estado) y **Quieren ayudar**

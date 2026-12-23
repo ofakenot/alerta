@@ -34,7 +34,7 @@ const PRIO={1:'Máxima',2:'Alta'};
 const limpio=g=>g.map(([t,f])=>[t,f.filter(x=>x[1])]).filter(x=>x[1].length);
 
 const persona=p=>['Persona',[['Nombre',nombre(p.nombre)],['Documento',documento(p)],['Nacionalidad',pais(p)]]];
-const contacto=p=>['Contacto',[['WhatsApp',tel(p.tel)]]];
+const contacto=p=>['Contacto',[['WhatsApp',tel(p.tel)],['Dirección',p.dir]]];
 /* La IP da la zona del proveedor de internet, no el lugar de la persona. */
 const conexion=p=>{ const r=p.red; return ['Conexión',r?[['IP',r.ip],['Zona aproximada',zonaIp(r)],
   ['Margen',r.radioKm?`± ${r.radioKm} km`:''],['Proveedor',r.proveedor]]:[]]; };

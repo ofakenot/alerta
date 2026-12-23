@@ -1,13 +1,15 @@
 /* Rescate Paraguay — service worker.
-   Documento: network-first con caché de respaldo. Assets propios: cache-first.
+   Documento y archivos salen de la misma caché: nunca se mezcla una página nueva con código viejo.
+   Al publicar hay que subir VERSION; el teléfono baja todo junto y la página se recarga sola (index.html).
+   El panel (admin.html) va siempre directo a la red.
    Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
 importScripts('config.js');
-const VERSION='rescatepy-v17';
+const VERSION='rescatepy-v18';
 const SHELL=['./','index.html','app.js','map.js','data.js','ficha.js','geo.js','config.js','manifest.json',
   'tabbar.js','api.js','i18n.js','icons/logo.png','icons/org/policia.png','icons/org/bomberos.png','icons/org/gobierno.png','icons/org/ande.png','icons/org/essap.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
 
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k))))
@@ -22,11 +24,12 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(r.mode==='navigate'){
-    e.respondWith(fetch(r).then(res=>{ const cp=res.clone(); caches.open(VERSION).then(c=>c.put('index.html',cp)); return res; })
-      .catch(()=>caches.match('index.html')));
+    if(!/\/(index\.html)?$/.test(u.pathname)) return;
+    e.respondWith(caches.open(VERSION).then(c=>c.match('index.html')).then(hit=>hit||fetch(r)));
     return;
   }
-  e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>hit||fetch(r).then(res=>{
+  if(/\/admin\.html/.test(r.referrer)){ e.respondWith(fetch(r,{cache:'no-cache'})); return; }
+  e.respondWith(caches.open(VERSION).then(c=>c.match(r,{ignoreSearch:true})).then(hit=>hit||fetch(r).then(res=>{
     if(res.ok){ const cp=res.clone(); caches.open(VERSION).then(c=>c.put(r,cp)); } return res; })));
 });
 

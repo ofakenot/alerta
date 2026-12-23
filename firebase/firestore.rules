@@ -21,7 +21,16 @@ service cloud.firestore {
 
     match /perfiles/{uid} {
       allow read: if signed() && (uid == me() || staff());
-      allow write: if signed() && uid == me() && small();
+      allow create, update: if signed() && uid == me() && small();
+      allow delete: if signed() && uid == me();
+    }
+
+    // Registro de personas: una ficha corta por cuenta (nombre, número y dirección).
+    match /opro.database/{uid} {
+      allow read: if signed() && (uid == me() || staff());
+      allow create, update: if signed() && uid == me() && mine() && request.resource.size() < 4000
+        && request.resource.data.keys().hasOnly(['uid','nombre','numero','direccion','ciudad','departamento','pidioAyuda','voluntario','terminos','primeraVez','actualizado']);
+      allow delete: if signed() && uid == me();
     }
 
     match /voluntarios/{uid} {
@@ -34,7 +43,13 @@ service cloud.firestore {
     match /pedidos/{id} {
       allow create: if mine() && request.resource.data.id == id && small() && abierto(id);
       allow read: if owner() || staff();
-      allow update: if staff() || (owner() && only(['estado','actualizado']) && request.resource.data.estado == 'ayudado');
+      allow update: if staff() || (owner() && only(['estado','actualizado']) && request.resource.data.estado == 'ayudado') || anonimo();
+      // Al eliminar la cuenta el pedido queda sin datos de la persona: sólo sirve para las cuentas del equipo.
+      function anonimo() {
+        return owner() && request.resource.data.cuentaEliminada == true && request.resource.data.estado == 'ayudado'
+          && !exists(/databases/$(database)/documents/activos/$(me()))
+          && request.resource.data.keys().hasOnly(['id','type','estado','ts','actualizado','dep','prio','sits','sitLabel','sitLabels','needs','ppl','sector','sectorNombre','sectores','cuentaEliminada']);
+      }
     }
 
     // Un pedido abierto por cuenta: existe mientras el pedido no figure como ayudado.
@@ -51,6 +66,7 @@ service cloud.firestore {
       allow create: if mine();
       allow update: if staff() || (signed() && only(['estado','actualizado','por'])
                       && (request.resource.data.estado in ['en_atencion','ayudado'] || (owner() && request.resource.data.estado == 'recibido')));
+      allow delete: if owner();
     }
 
     // Vista para voluntarios: sin ubicación ni documento. Sólo pedidos que lo aceptaron.
@@ -75,13 +91,15 @@ service cloud.firestore {
     match /busqueda/{key}/casos/{id} {
       allow read: if signed();
       allow create, update: if mine() && small();
+      allow delete: if owner();
     }
 
     // Seguridad: se publica sólo lo aprobado por el equipo
     match /seguridad/{id} {
       allow create: if mine() && request.resource.data.aprobado == false && small();
       allow read: if signed() && (resource.data.aprobado == true || resource.data.uid == me() || staff());
-      allow update, delete: if staff();
+      allow update: if staff();
+      allow delete: if staff() || owner();
     }
 
     // Suscripciones de alertas (las lee sólo el robot con la cuenta de servicio)

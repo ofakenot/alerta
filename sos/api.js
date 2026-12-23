@@ -160,6 +160,39 @@ async function cerrar(ped,uid,key){
   if(w.length) await commit(w);
 }
 
+/* ---------- opro.database: una ficha corta por persona ----------
+   Mejor esfuerzo: nunca frena un pedido. Sólo de quien aceptó los términos. */
+async function anotar(d){
+  try{
+    const a=await token(), p=`opro.database/${a.uid}`, o={uid:a.uid,actualizado:now()};
+    for(const k in d) if(d[k]!=null&&d[k]!=='') o[k]=typeof d[k]==='string'?d[k].slice(0,300):d[k];
+    if(!await getDoc(p)) o.primeraVez=o.actualizado;
+    await commit([{update:{name:`${ROOT}/${p}`,fields:fields(o)},updateMask:{fieldPaths:Object.keys(o)}}]);
+  }catch(_){}
+}
+
+/* ---------- eliminar la cuenta ---------- */
+const QUEDA=['id','type','ts','dep','prio','sits','sitLabel','sitLabels','needs','ppl','sector','sectorNombre','sectores'];
+async function misPedidos(){ const a=await token(); return run('','pedidos',[eq('uid',a.uid)],100); }
+async function borrarDatos(){
+  const a=await token();
+  for(const p of await misPedidos()){
+    const key=await stateKey(p.id,p.tel);
+    if(p.estado!=='ayudado') await cerrar(p,a.uid,key);              // sale de las listas y se borra el teléfono compartido
+  }
+  if(await getDoc(`activos/${a.uid}`)) await commit([W.del(`activos/${a.uid}`)]);
+  for(const p of await misPedidos()){
+    const w=[W.set(`pedidos/${p.id}`,Object.assign(Object.fromEntries(QUEDA.filter(k=>p[k]!==undefined).map(k=>[k,p[k]])),{estado:'ayudado',cuentaEliminada:true,actualizado:now()}))];
+    for(const d of [`estados/${await stateKey(p.id,p.tel)}`,...(await clavesBusqueda(p)).map(k=>`busqueda/${k}/casos/${p.id}`)])
+      if(await getDoc(d)) w.push(W.del(d));
+    await commit(w);
+  }
+  for(const s of await run('','seguridad',[eq('uid',a.uid)],100)) await commit([W.del(`seguridad/${s._id}`)]);
+  await commit(['opro.database','voluntarios','perfiles'].map(c=>W.del(`${c}/${a.uid}`)));
+  return a;
+}
+const borrarUsuario=idToken=>post(`https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${KEY}`,{idToken});
+
 /* ---------- funciones ---------- */
 const FN={
   async submit_record({p}){
@@ -180,6 +213,7 @@ const FN={
       }
       w.push(W.create(`activos/${uid}`,{uid,id:p.id,ts:lleg}));
       await enviarPedido(p,w);
+      if(p.terminos) await anotar({nombre:p.nombre,numero:p.tel,direccion:p.ref,ciudad:p.ciu,departamento:p.dep,pidioAyuda:true,terminos:p.terminos});
       return {token:key};
     }
     if(p.type==='seguridad'){
@@ -214,6 +248,7 @@ const FN={
   async register_volunteer({p}){
     const a=await token();
     await commit([W.set(`voluntarios/${a.uid}`,conFicha(Object.assign({},p,{uid:a.uid,actualizado:now(),red:await redDe(p)}),'voluntario'))]);
+    if(p.terminos) await anotar({nombre:p.nombre,numero:p.tel,direccion:p.dir,ciudad:p.ciu,departamento:p.dep,voluntario:true,terminos:p.terminos});
     return {token:a.uid};
   },
   async region_cases({dep}){
@@ -241,7 +276,29 @@ const FN={
   async save_profile({p}){
     const a=await token(); const d=Object.assign({},p); delete d.auth;
     await commit([W.set(`perfiles/${a.uid}`,Object.assign(d,{uid:a.uid,actualizado:now()}))]);
+    if(p.terminos) await anotar({nombre:p.nombre,numero:p.tel,direccion:p.dir,ciudad:p.ciu,departamento:p.depNombre,terminos:p.terminos});
     return {ok:true};
+  },
+  /* Con Google, Firebase pide haber entrado hace poco: "credential" es una confirmación recién hecha.
+     Primero se borran los datos y al final la cuenta; si algo falla se puede repetir. */
+  async delete_account({credential}){
+    let a=S.get();
+    if(credential){
+      const j=await post(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${KEY}`,
+        {postBody:`id_token=${credential}&providerId=google.com`,requestUri:location.origin,returnSecureToken:true});
+      if(a&&!a.anon&&a.uid!==j.localId){
+        if(j.isNewUser) await borrarUsuario(j.idToken).catch(()=>{});
+        throw Object.assign(new Error('otra cuenta'),{code:'OTRA_CUENTA'});
+      }
+      a=keep(j,{anon:false,antes:a&&(a.anon?a.refreshToken:a.antes)||undefined});
+    }
+    if((S.get()||{}).antes) await comoAntes(async()=>{ await borrarDatos(); await borrarUsuario(otra.idToken).catch(()=>{}); })
+      .catch(e=>{ if(e.status!==400) throw e; });                   // esa sesión vieja ya no existe
+    if(a){
+      const u=await borrarDatos();
+      await borrarUsuario(u.idToken).catch(e=>{ if(!u.anon) throw e; });
+    }
+    S.set(null); return {ok:true};
   },
   async load_profile(){ const a=await token(); return getDoc(`perfiles/${a.uid}`); },
   async load_volunteer(){ const a=await token(); return getDoc(`voluntarios/${a.uid}`); },

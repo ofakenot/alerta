@@ -222,11 +222,11 @@ function match(o){
 }
 function cardPedido(p){
   const c=quienesContactaron(p._id);
-  return `<button class="per" data-ped="${esc(p._id)}"><div class="top"><div><b>${esc(F.nombre(p.nombre)||'Sin nombre')}</b><br><small>${esc([p.ciu,p.dep].filter(Boolean).join(', ')||'Sin lugar')} · ${esc(ago(p.ts))}</small></div>${prio(p.prio)}</div>`+
+  return `<button class="per" data-ped="${esc(p._id)}"><div class="top"><div><b>${esc(F.nombre(p.nombre)||(p.cuentaEliminada?'Cuenta eliminada':'Sin nombre'))}</b><br><small>${esc([p.ciu,p.dep].filter(Boolean).join(', ')||'Sin lugar')} · ${esc(ago(p.ts))}</small></div>${prio(p.prio)}</div>`+
     `<p class="lead">${esc((p.sitLabels||[p.sitLabel]).filter(Boolean).join(', '))}</p>`+
     `<p class="gente">${plural(p.ppl||1,'persona','personas')}${(p.vuln||[]).length?' · '+esc(F.lista(D.VULN,p.vuln)):''}</p>`+
     chips((p.needs||[]).map(n=>F.lista(D.NEEDS,[n])))+
-    `<div class="pie">${estadoPill(p.estado,p.dudoso)}<small>${c.length?'Lo contactó '+esc(c.map(v=>F.nombre(v.nombre)).join(', ')):p.coords?'':'Sin GPS'}</small></div></button>`;
+    `<div class="pie">${estadoPill(p.estado,p.dudoso)}<small>${c.length?'Lo contactó '+esc(c.map(v=>F.nombre(v.nombre)).join(', ')):p.coords||p.cuentaEliminada?'':'Sin GPS'}</small></div></button>`;
 }
 function cardVol(v){
   const n=casosDe(v._id).length;
@@ -280,7 +280,7 @@ const nota=x=>`<p class="nota">${esc(x)}</p>`;
 function ficha(o,cab,cuerpo,acts,mapa){
   $$('.det').forEach(x=>x.remove());
   const tel=String(o.tel||'').replace(/\D/g,''), volver=document.activeElement, d=document.createElement('div'); d.className='det';
-  d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Ficha" tabindex="-1"><button class="cx" id="cerrar" aria-label="Cerrar">✕</button><h2>${esc(F.nombre(o.nombre)||'Sin nombre')}</h2><p class="sub">${cab}</p>`+
+  d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Ficha" tabindex="-1"><button class="cx" id="cerrar" aria-label="Cerrar">✕</button><h2>${esc(F.nombre(o.nombre)||(o.cuentaEliminada?'Cuenta eliminada':'Sin nombre'))}</h2><p class="sub">${cab}</p>`+
     `<div class="acts">`+(tel?`<a class="btn g" href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp</a><a class="btn o" href="tel:+${tel}">Llamar</a>`:'')+
       (mapa?`<a class="btn o" href="${esc(mapa)}" target="_blank" rel="noopener">Ver en el mapa</a>`:'')+`</div>`+
     cuerpo+(acts?`<section><h3>Cambiar estado</h3><p class="warn" id="ferr" hidden></p><div class="acts">${acts}</div></section>`:'')+`</div>`;
@@ -320,7 +320,7 @@ function verVoluntario(uid){
   const v=(S.data.voluntarios||{})[uid]; if(!v) return; const ps=pedidos(), cs=casosDe(uid), g=grupos(F.voluntario(v),[]);
   ficha(v,`Quiere ayudar · se registró ${esc(ago(v.ts||v.actualizado))}`,
     sec('Qué ofrece',[],chips((v.recursos||[]).length?v.recursos.map(r=>F.lista(D.RECURSOS,[r])):['Su tiempo']))+
-    sec('Dónde puede ayudar',[['Departamento',v.dep||'Sin indicar'],['Ciudad',v.ciu]])+
+    sec('Dónde puede ayudar',[['Departamento',v.dep||'Sin indicar'],['Ciudad',v.ciu],['Dirección',v.dir]])+
     sec('A quién contactó',[],cs.length?cs.map(c=>{ const p=ps.find(x=>x._id===c);
       return p?persona('data-ped',c,`${F.nombre(p.nombre)} · ${[p.ciu,p.dep].filter(Boolean).join(', ')}`,estadoPill(p.estado,p.dudoso)):`<p class="nota">${esc(c)}</p>`; }).join(''):nota('A nadie todavía.'))+
     conex(v,g),'');
