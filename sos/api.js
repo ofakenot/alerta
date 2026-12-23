@@ -7,7 +7,7 @@ const C=self.CONFIG||{}, F=C.firebase||{};
 const PID=F.projectId, KEY=F.apiKey;
 const ROOT=`projects/${PID}/databases/(default)/documents`;
 const BASE=`https://firestore.googleapis.com/v1/${ROOT}`;
-const LS='sospy.fb';
+const LS=self.SESION||'sospy.fb';   // el panel usa otra, para no pisar la sesión de la app en el mismo navegador
 const now=()=>new Date().toISOString();
 
 /* ---------- utilidades ---------- */

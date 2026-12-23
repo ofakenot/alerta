@@ -553,17 +553,19 @@ function renderAyuda(){
    una sola vez, después de elegir qué querés hacer.
    ------------------------------------------------------------ */
 const logged=()=>!!(store.get('auth',null)||profileOk(store.get('me',null)));
+/* Quien ayuda ve el teléfono de otras personas: tiene que entrar con Google. */
+const conGoogle=()=>!!store.get('auth',null);
 function runAction(f){
   if(f==='pedido'&&S.gatePre){ const pre=S.gatePre; S.gatePre=null; startFlow('pedido',pre); S.view='flow'; renderAyuda(); window.scrollTo(0,0); return; }
   if(f==='buscar'){ S.F={q:''}; S.view='buscar'; }
-  else if(f==='ayudar'){ if(store.get('vol',null)) S.view='ayudar'; else startFlow('ayudar'); }
+  else if(f==='ayudar'){ if(store.get('vol',null)){ S.view='ayudar'; const id=S.pendingContact; S.pendingContact=null; if(id) contactCase(id); } else startFlow('ayudar'); }
   else if(f==='reporte'){ startFlow('reporte',S.gatePre||null); S.segView='flow'; if(S.gatePre&&S.gatePre.tipo) S.qi=1; S.gatePre=null; rerender(); window.scrollTo(0,0); return; }
   else startFlow(f);
   S.tab==='seguridad'?rerender():renderAyuda();
   window.scrollTo(0,0);
 }
 function gate(f,pre){
-  if(logged()){ S.gatePre=pre||null; runAction(f); return; }
+  if(f==='ayudar'?conGoogle():logged()){ S.gatePre=pre||null; runAction(f); return; }
   S.gateNext=f; S.gatePre=pre||null; S.view='login'; go('ayuda'); renderAyuda(); window.scrollTo(0,0);
 }
 function afterLogin(){
@@ -571,17 +573,18 @@ function afterLogin(){
   if(f) runAction(f); else { S.view='home'; renderAyuda(); }
 }
 function renderLogin(el){
+  const ayuda=S.gateNext==='ayudar';
   el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div>`+
     `<div class="q"><div class="say"><div><h1>${t('Entrá para continuar')}</h1>`+
-    `<p class="small">${t('Para pedir ayuda o para ayudar a alguien necesitamos saber quién sos. Es una sola vez.')}</p></div></div>`+
+    `<p class="small">${t(ayuda?'Quien ayuda ve el teléfono de otras personas. Por eso hay que entrar con una cuenta de Google.':'Necesitamos saber quién sos. Es una sola vez.')}</p></div></div>`+
     `<div class="card glog" style="margin-top:4px"><div id="gbtn">`+gButton()+`</div><p class="small" id="gmsg"></p></div>`+
-    `<button class="btn" id="lreg">${t('Registrarme con mi WhatsApp')}</button>`+
-    `<button class="lnk" id="lcode" style="margin:10px auto 0;display:flex">${t('Entrar a un pedido con código')}</button>`+
+    (ayuda?'':`<button class="btn ghost" id="lreg">${t('Continuar sin Google')}</button>`+
+    `<button class="lnk" id="lcode" style="margin:10px auto 0;display:flex">${t('Entrar a un pedido con código')}</button>`)+
     `<div class="sos" style="margin-top:18px">${t('Si hay peligro de vida, no esperes: llamá al')} <a href="tel:${esc(C.emergencyTel)}">${esc(C.emergencyTel)}</a></div>`+
     `</div></div>`;
-  $('.back',el).onclick=()=>{ S.gateNext=null; S.view='home'; renderAyuda(); };
-  $('#lreg').onclick=()=>{ startFlow('registro'); renderAyuda(); window.scrollTo(0,0); };
-  $('#lcode').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
+  $('.back',el).onclick=()=>{ S.gateNext=null; S.pendingContact=null; S.view='home'; renderAyuda(); };
+  if(!ayuda) $('#lreg').onclick=()=>{ startFlow('registro'); renderAyuda(); window.scrollTo(0,0); };
+  if(!ayuda) $('#lcode').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
   bindGoogle(el);
 }
 
@@ -771,6 +774,11 @@ async function finish(p,label){
   const state=await flush(p.id);
   S.last={p,state}; S.view='confirm'; renderAyuda(); window.scrollTo(0,0);
 }
+/* Abre WhatsApp con el código ya escrito; la persona elige a quién mandarlo. */
+function waCodigo(id){
+  const x=`${t('Mi pedido de rescate en Rescate Paraguay:')} ${id}\n${t('Para ver cómo va, tocá "Entrar a un pedido con código" y poné mi número de WhatsApp y ese código.')}\n${location.origin+location.pathname}`;
+  return `<a class="btn ghost" style="margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x)}">${t('Guardar mi código en WhatsApp')}</a>`;
+}
 function renderConfirm(el){
   const {p,state}=S.last;
   // Nunca decimos que un organismo ya lo tiene: eso sólo lo confirma el equipo al cambiar el estado.
@@ -783,7 +791,8 @@ function renderConfirm(el){
   if(p.type==='pedido'){
     main=`<div class="eyebrow">${t('Pedido de rescate')}</div><div class="code">${esc(p.id)}</div>`+st+
       `<p class="small" style="margin:14px 0">${t('Registrarlo no reemplaza la llamada. Si es urgente, llamá ahora.')}</p>`+callButtons(p.sector)+
-      `<button class="btn ghost" id="seeCase" style="margin-top:12px">${t('Ver mi pedido de rescate')}</button>`+
+      waCodigo(p.id)+
+      `<button class="btn ghost" id="seeCase" style="margin-top:8px">${t('Ver mi pedido de rescate')}</button>`+
       `<p class="small" style="margin-top:8px">${t('Desde otro teléfono entrás con tu WhatsApp y este código.')}</p>`;
   }else{
     main=`<div class="okc">${icon('check')}</div><h1 style="font-size:28px;margin-bottom:6px">${t('Gracias por ayudar')}</h1>`+
@@ -1082,6 +1091,7 @@ function renderCuenta(el){
       (ss.ppl?row(t('Personas'),String(ss.ppl)):'')+(ss.ts?row(t('Registrado'),cuando(ss.ts)):'')+`</div>`+
     (fin||!agua?'':`<h2 class="sub">${t('Mientras esperás')}</h2><div class="card"><ul class="tips">`+
       D.GUIDE.find(g=>g.k==='durante').items.slice(0,4).map(x=>`<li>${esc(t(x))}</li>`).join('')+`</ul></div>`)+
+    (fin?'':waCodigo(ss.id))+
     (fin?'':`<button class="btn ghost" id="helped" style="margin-top:14px">${t('Ya estoy a salvo')}</button>`)+
     `<button class="lnk" id="out" style="margin:12px auto 0;display:flex">${t('Salir de este teléfono')}</button></div></div>`;
   $('.back',el).onclick=()=>{ stopPoll(); S.view='home'; renderAyuda(); };
@@ -1160,7 +1170,7 @@ function caseCard(c){
 }
 async function contactCase(id){
   const vol=store.get('vol',null);
-  if(!vol){ S.pendingContact=id; startFlow('ayudar'); renderAyuda(); window.scrollTo(0,0); return; }
+  if(!vol||!conGoogle()){ S.pendingContact=id; gate('ayudar'); return; }
   if(!API.on()) return;
   try{ const r=await API.call('volunteer_contact',{id,vol:vol.tel,token:vol.token});
     if(!r||!r.tel) throw 0;
@@ -1304,8 +1314,8 @@ function renderPerfil(el){
   $$('.chips.sel [data-r]',el).forEach(b=>b.onclick=()=>{ const v=store.get('vol',{}), r=v.recursos||(v.recursos=[]), i=r.indexOf(b.dataset.r);
     i>=0?r.splice(i,1):r.push(b.dataset.r); b.classList.toggle('on',i<0); store.set('vol',v);
     if(API.on()) API.call('register_volunteer',{p:v}).catch(()=>{}); });
-  const vg=$('#vgo'); if(vg) vg.onclick=()=>{ S.view='ayudar'; renderAyuda(); window.scrollTo(0,0); };
-  const vr=$('#vreg'); if(vr) vr.onclick=()=>{ startFlow('ayudar'); renderAyuda(); window.scrollTo(0,0); };
+  const vg=$('#vgo'); if(vg) vg.onclick=()=>gate('ayudar');
+  const vr=$('#vreg'); if(vr) vr.onclick=()=>gate('ayudar');
   $('#mycase').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
   const po=$('#pout'); if(po) po.onclick=()=>{ ['me','auth','vol','session','contacted'].forEach(k=>store.set(k,null));
     if(API.on()) API.call('sign_out').catch(()=>{});
@@ -1339,7 +1349,8 @@ async function onGoogle(resp){
     store.set('auth',{provider:'google',uid:r.uid,email:r.email,at:new Date().toISOString(),token:r.token});
     try{ const perf=await API.call('load_profile');
       if(perf) store.set('me',Object.assign(store.get('me',{}),perf,{foto:perf.foto||store.get('me',{}).foto}));
-      const vol=await API.call('load_volunteer'); if(vol) store.set('vol',vol);
+      const vol=await API.call('load_volunteer'), mio=store.get('vol',null); if(vol) store.set('vol',vol);
+      else if(mio) await API.call('register_volunteer',{p:mio});   // se registró antes de entrar con esta cuenta
     }catch(_){}
     S.pf=null; renderAcct();
     if(S.gateNext||S.view==='login') afterLogin();
@@ -1451,6 +1462,9 @@ if('serviceWorker' in navigator){
 }
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); S.bip=e; $$('.inst').forEach(x=>x.hidden=false); });
 window.addEventListener('appinstalled',()=>{ S.bip=null; $$('.inst').forEach(x=>x.hidden=true); });
+{ // si la sesión guardada ya no es la de esa cuenta de Google, hay que volver a entrar
+  const u=API.user(), au=store.get('auth',null);
+  if(au&&au.uid&&u&&u.uid!==au.uid){ store.set('auth',null); API.call('sign_out').catch(()=>{}); } }
 renderAcct();
 initTabs();
 initGoogle();

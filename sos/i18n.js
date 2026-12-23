@@ -13,6 +13,12 @@ const LANGS = [['es','Español'],['pt','Português'],['en','English']];
 const HTML_LANG = { es:'es-PY', pt:'pt-BR', en:'en' };
 
 const PT = {
+'Quien ayuda ve el teléfono de otras personas. Por eso hay que entrar con una cuenta de Google.':'Quem ajuda vê o telefone de outras pessoas. Por isso é preciso entrar com uma conta Google.',
+'Necesitamos saber quién sos. Es una sola vez.':'Precisamos saber quem você é. É uma única vez.',
+'Continuar sin Google':'Continuar sem Google',
+'Guardar mi código en WhatsApp':'Guardar meu código no WhatsApp',
+'Mi pedido de rescate en Rescate Paraguay:':'Meu pedido de resgate no Rescate Paraguay:',
+'Para ver cómo va, tocá "Entrar a un pedido con código" y poné mi número de WhatsApp y ese código.':'Para ver como está, toque em "Entrar em um pedido com código" e coloque meu número de WhatsApp e esse código.',
 /* ---- chrome, navegación ---- */
 'Ayuda':'Ajuda','Mapa':'Mapa','Seguridad':'Segurança','Clima':'Clima','Guía':'Guia',
 'Entrar':'Entrar','Mi perfil':'Meu perfil','Volver':'Voltar','Cerrar':'Fechar','Siguiente':'Próximo',
@@ -36,9 +42,7 @@ const PT = {
 
 /* ---- login ---- */
 'Entrá para continuar':'Entre para continuar',
-'Para pedir ayuda o para ayudar a alguien necesitamos saber quién sos. Es una sola vez.':'Para pedir ajuda ou ajudar alguém precisamos saber quem você é. É uma única vez.',
 'Continuar con Google':'Continuar com o Google',
-'Registrarme con mi WhatsApp':'Cadastrar com meu WhatsApp',
 'Entrar a un pedido con código':'Entrar em um pedido com código',
 'Si hay peligro de vida, no esperes: llamá al':'Se houver perigo de vida, não espere: ligue para',
 'Entrá para guardar tus datos. Así no los escribís de nuevo cada vez que pedís ayuda o ayudás a alguien.':'Entre para salvar seus dados. Assim você não escreve tudo de novo cada vez que pede ajuda ou ajuda alguém.',
@@ -388,6 +392,12 @@ const PT = {
 };
 
 const EN = {
+'Quien ayuda ve el teléfono de otras personas. Por eso hay que entrar con una cuenta de Google.':'Helpers can see other people’s phone numbers. That is why you need to sign in with a Google account.',
+'Necesitamos saber quién sos. Es una sola vez.':'We need to know who you are. Just once.',
+'Continuar sin Google':'Continue without Google',
+'Guardar mi código en WhatsApp':'Save my code on WhatsApp',
+'Mi pedido de rescate en Rescate Paraguay:':'My rescue request on Rescate Paraguay:',
+'Para ver cómo va, tocá "Entrar a un pedido con código" y poné mi número de WhatsApp y ese código.':'To check on it, tap "Open a request with a code" and enter my WhatsApp number and that code.',
 'Ayuda':'Help','Mapa':'Map','Seguridad':'Safety','Clima':'Weather','Guía':'Guide',
 'Entrar':'Sign in','Mi perfil':'My profile','Volver':'Back','Cerrar':'Close','Siguiente':'Next',
 'Guardar':'Save','Guardado':'Saved','Buscar':'Search','Menú':'Menu','Idioma':'Language',
@@ -407,9 +417,7 @@ const EN = {
 'Llamá al':'Call','Tu pedido':'Your request',
 
 'Entrá para continuar':'Sign in to continue',
-'Para pedir ayuda o para ayudar a alguien necesitamos saber quién sos. Es una sola vez.':'To ask for help or to help someone we need to know who you are. Just once.',
 'Continuar con Google':'Continue with Google',
-'Registrarme con mi WhatsApp':'Register with my WhatsApp',
 'Entrar a un pedido con código':'Open a request with a code',
 'Si hay peligro de vida, no esperes: llamá al':'If a life is in danger, do not wait: call',
 'Entrá para guardar tus datos. Así no los escribís de nuevo cada vez que pedís ayuda o ayudás a alguien.':'Sign in to save your details, so you do not type them again every time you ask for or offer help.',
