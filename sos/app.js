@@ -91,8 +91,8 @@ const store={
   set(k,v){ try{ localStorage.setItem('sospy.'+k,JSON.stringify(v)); }catch(_){} }
 };
 function ago(ts){
-  const t=Date.parse(ts); if(!t) return '';
-  const m=Math.max(0,Math.round((Date.now()-t)/60000));
+  const ms=Date.parse(ts); if(!ms) return '';
+  const m=Math.max(0,Math.round((Date.now()-ms)/60000));
   const en=I.lang()==='en';
   if(m<1) return t('recién');
   const unit=(n,k)=>en?`${n} ${t(k)}`:`${t('hace')} ${n} ${t(k)}`;
@@ -481,7 +481,7 @@ const FLOWS={
     {k:'ref',t:'text',q:'¿Alguna referencia para llegar?',p:'Por ejemplo: frente a la capilla, casa de rejas verdes.',optional:true},
     {k:'nombre',t:'text',q:'¿Cómo te llamás?',p:'Nombre y apellido.',ac:'name',check:nameOk},
     ...ID_STEPS,
-    {k:'tel',t:'tel',q:'¿Cuál es tu WhatsApp?',p:'El organismo te responde por SMS a este número.',check:telOk},
+    {k:'tel',t:'tel',q:'¿Cuál es tu WhatsApp?',p:'Es el número al que te van a llamar o escribir.',check:telOk},
     {k:'ppl',t:'stepper',q:'¿Cuántas personas son?',p:'Contando con vos.'},
     {k:'vuln',t:'multi',q:'¿Quiénes están con vos?',p:'Marcá todas las que correspondan.',opts:()=>D.VULN,optional:true,none:'Ninguna de estas'},
     {k:'donde',t:'single',q:'¿Dónde están ahora?',opts:()=>D.DONDE},
@@ -740,13 +740,13 @@ function submitPedido(){
 function idPayload(F){ const t=F.doctipo||'ci';
   return { nacionalidad:F.nac==='EX'?'extranjera':'paraguaya', pais:F.pais||'PY', docTipo:t,
     doc:NUMERIC_DOCS.includes(t)?digits(F.ci):String(F.ci).trim().toUpperCase(), ci:t==='ci'||t==='ci_py'?digits(F.ci):null }; }
-async function submitAyudar(){ const F=S.F, t=normTel(F.tel,F.cc), btn=$('#t-ayuda #send');
+async function submitAyudar(){ const F=S.F, tl=normTel(F.tel,F.cc), btn=$('#t-ayuda #send');
   const vol={ id:caseId().replace('PY-','VO-'), type:'voluntario', ts:new Date().toISOString(), nombre:F.nombre.trim(), ...idPayload(F),
-    tel:t.tel, telLocal:t.local, recursos:F.recursos.slice(), consentimiento:true };
-  saveMe(F,t);
-  if(API.on()){ btn.disabled=true; btn.textContent='Registrando…';
+    tel:tl.tel, telLocal:tl.local, recursos:F.recursos.slice(), consentimiento:true };
+  saveMe(F,tl);
+  if(API.on()){ btn.disabled=true; btn.textContent=t('Registrando…');
     try{ const r=await API.call('register_volunteer',{p:vol}); vol.token=r&&r.token; }
-    catch(_){ btn.disabled=false; btn.textContent='Registrarme como voluntario'; $('.err')||btn.insertAdjacentHTML('beforebegin','<div class="err">No pudimos registrarte. Probá de nuevo.</div>'); return; } }
+    catch(_){ btn.disabled=false; btn.textContent=t('Registrarme como voluntario'); $('.err')||btn.insertAdjacentHTML('beforebegin',`<div class="err">${t('No pudimos registrarte. Probá de nuevo.')}</div>`); return; } }
   store.set('vol',vol); S.view='ayudar'; S.F=null; renderAyuda(); window.scrollTo(0,0);
   if(S.pendingContact){ const id=S.pendingContact; S.pendingContact=null; contactCase(id); } }
 function submitRegistro(){
@@ -760,9 +760,9 @@ function saveMe(F,t){ store.set('me',Object.assign(store.get('me',{}),{nombre:F.
 
 /* ---------- registro, fila y confirmación ---------- */
 async function finish(p,label){
-  const btn=$('#t-ayuda #send'); if(btn){ btn.disabled=true; btn.textContent='Enviando…'; }
+  const btn=$('#t-ayuda #send'); if(btn){ btn.disabled=true; btn.textContent=t('Enviando…'); }
   if(S.F) saveMe(S.F,{local:p.telLocal});
-  if(p.type==='pedido') store.set('session',{id:p.id,tel:p.tel,token:null,label,ts:p.ts,sector:p.sector});
+  if(p.type==='pedido') store.set('session',{id:p.id,tel:p.tel,token:null,label,ts:p.ts,sector:p.sector,sits:p.sits,lugar:[p.ciu,p.dep].filter(Boolean).join(', '),ref:p.ref,ppl:p.ppl});
   renderAcct();
   const hist=store.get('hist',[]); hist.unshift({id:p.id,type:p.type,ts:p.ts,label,sent:false}); store.set('hist',hist.slice(0,30));
   await qPut(p);                        // siempre se graba local primero
@@ -771,28 +771,25 @@ async function finish(p,label){
 }
 function renderConfirm(el){
   const {p,state}=S.last;
+  // Nunca decimos que un organismo ya lo tiene: eso sólo lo confirma el equipo al cambiar el estado.
   const st=state==='sent'
-    ? `<div class="state ok">${icon('check-circle')}<span>Entregado al organismo.</span></div>`
+    ? `<div class="state ok">${icon('check-circle')}<span>${t(p.type==='pedido'?'Tu pedido quedó registrado en Rescate Paraguay.':'Enviado.')}</span></div>`
     : state==='queued'
-    ? `<div class="state q">${icon('hourglass')}<span>Sin conexión. Quedó guardado y se envía solo cuando vuelva la señal.</span></div>`
-    : `<div class="state q">${icon('info')}<span>Modo de prueba: quedó guardado sólo en este teléfono.</span></div>`;
+    ? `<div class="state q">${icon('hourglass')}<span>${t(navigator.onLine?'Todavía no pudimos enviarlo. Quedó guardado y seguimos intentando.':'Sin conexión. Quedó guardado y se envía solo cuando vuelva la señal.')}</span></div>`
+    : `<div class="state q">${icon('info')}<span>${t('Modo de prueba: quedó guardado sólo en este teléfono.')}</span></div>`;
   let main='';
   if(p.type==='pedido'){
-    const sec=D.SECTORS[p.sector];
-    main=`<div class="okc">${icon('check')}</div><div class="eyebrow">Tu código</div><div class="code">${esc(p.id)}</div>`+
-      `<div class="deriv"><b>Derivado a ${esc(sec.ab)}</b>Vas a recibir un SMS de ${esc(sec.ab)} al ${esc(fmtLocal(p.telLocal))}. Rescate Paraguay no responde pedidos: sólo los ordena y los entrega al organismo.</div>`+
-      st+(p.prio===1
-        ?`<a class="btn red" href="tel:${esc(C.emergencyTel)}" style="margin-top:16px">${icon('phone')}Llamá al ${esc(C.emergencyTel)} ahora</a><p class="small" style="margin-top:8px">Prioridad máxima. No esperes el SMS.</p>`
-        :(sec.tel&&sec.tel!==C.emergencyTel?`<a class="lnk" href="tel:${esc(sec.tel)}" style="margin-top:8px">${icon('phone')}Línea de ${esc(sec.ab)}: ${esc(sec.tel)}</a>`:''));
+    main=`<div class="eyebrow">${t('Pedido de rescate')}</div><div class="code">${esc(p.id)}</div>`+st+
+      `<p class="small" style="margin:14px 0">${t('Registrarlo no reemplaza la llamada. Si es urgente, llamá ahora.')}</p>`+callButtons(p.sector)+
+      `<button class="btn ghost" id="seeCase" style="margin-top:12px">${t('Ver mi pedido de rescate')}</button>`+
+      `<p class="small" style="margin-top:8px">${t('Desde otro teléfono entrás con tu WhatsApp y este código.')}</p>`;
   }else{
-    main=`<div class="okc">${icon('check')}</div><h1 style="font-size:28px;margin-bottom:6px">Gracias por ayudar</h1>`+
-      `<p class="small" style="margin-bottom:16px">Código ${esc(p.id)}</p>`+st;
+    main=`<div class="okc">${icon('check')}</div><h1 style="font-size:28px;margin-bottom:6px">${t('Gracias por ayudar')}</h1>`+
+      `<p class="small" style="margin-bottom:16px">${t('Código')} ${esc(p.id)}</p>`+st;
   }
-  if(p.type==='pedido') main+=`<button class="btn ghost" id="seeCase" style="margin-top:12px">${icon('clock')}Ver cómo va mi pedido</button>`+
-    `<p class="small" style="margin-top:8px">Ya quedaste conectado en este teléfono. Desde otro, entrás con tu WhatsApp y el código ${esc(p.id)}.</p>`;
   el.innerHTML=`<div class="card done" style="margin-top:12px">${main}</div>`+
-    `<h2 class="sub">Contacto directo</h2>`+contactsHtml()+
-    `<button class="btn ghost" id="home" style="margin-top:6px">Volver al inicio</button>`+footer();
+    `<h2 class="sub">${t('Contacto directo')}</h2>`+contactsHtml()+
+    `<button class="btn ghost" id="home" style="margin-top:6px">${t('Volver al inicio')}</button>`+footer();
   bindFooter(el);
   $('#home').onclick=()=>{ S.view='home'; S.F=null; renderAyuda(); window.scrollTo(0,0); };
   const sc=$('#seeCase'); if(sc) sc.onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
@@ -872,7 +869,9 @@ function contactsHtml(list){
 }
 
 /* ---------- botón de Google (portón y perfil) ---------- */
+const gOrigin=()=>(C.googleOrigins||[]).includes(location.origin);
 function gButton(){
+  if(!gOrigin()) return `<p class="small">${t('El acceso con Google sólo funciona en el sitio oficial.')} <a class="tl" href="${esc((C.googleOrigins||[])[0]||'')}/alerta/sos/">${t('Abrir el sitio oficial')}</a></p>`;
   return `<button class="gbtn" id="gfake" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>${t('Continuar con Google')}</button>`;
 }
 function bindGoogle(el){
@@ -920,7 +919,7 @@ function openMenu(){
       `<div class="card list minor" style="margin-top:16px">`+
         `<button class="li" data-m="perfil"><span class="tx"><span class="nm">${dentro?t('Mi perfil'):t('Entrar')}</span>`+
           (dentro&&me.nombre?`<span class="sb">${esc(me.nombre)}</span>`:'')+`</span>${icon('chevron','chev')}</button>`+
-        `<button class="li" data-m="pedido"><span class="tx"><span class="nm">${t('Mi pedido')}</span></span>${icon('chevron','chev')}</button>`+
+        `<button class="li" data-m="pedido"><span class="tx"><span class="nm">${t('Mi pedido de rescate')}</span></span>${icon('chevron','chev')}</button>`+
         (standalone()?'':`<button class="li" data-m="install"><span class="tx"><span class="nm">${t('Descargar la app')}</span></span>${icon('chevron','chev')}</button>`)+
         `<button class="li" data-m="terms"><span class="tx"><span class="nm">${t('Términos y privacidad')}</span></span>${icon('chevron','chev')}</button>`+
       `</div>`+
@@ -992,8 +991,19 @@ function personRow(p){
    MI PEDIDO — sesión y estado en tiempo real
    ============================================================ */
 const ESTADOS={
-  recibido:{t:'Recibido',n:0}, derivado:{t:'Derivado',n:1}, en_atencion:{t:'En atención',n:2}, ayudado:{t:'Ayudado',n:3}
+  recibido:{t:'Registrado',n:0,h:'Tu pedido está registrado',p:'Todavía no hay nadie asignado. Si es urgente, no esperes: llamá.'},
+  derivado:{t:'Avisado a un organismo',n:1,h:'Ya avisamos a un organismo',p:'Mantené el teléfono libre y con batería: te pueden llamar.'},
+  en_atencion:{t:'Con alguien a cargo',n:2,h:'Alguien ya se ocupa de tu pedido',p:'Un organismo o un voluntario tomó tu caso y te va a contactar.'},
+  ayudado:{t:'A salvo',n:3,h:'Marcado como a salvo',p:'El pedido está cerrado. Si volvés a necesitar ayuda, hacé uno nuevo.'}
 };
+/* pedido hecho en este teléfono que todavía no llegó al servidor */
+const unsent=id=>{ const h=store.get('hist',[]).find(x=>x.id===id); return !!(h&&!h.sent); };
+/* llamar siempre está primero: 911 y, si corresponde, el organismo del caso */
+function callButtons(sector){
+  const E=esc(C.emergencyTel), sec=D.SECTORS[sector];
+  return `<a class="btn red" href="tel:${E}">${t('Llamar al')} ${E}</a>`+
+    (sec&&sec.tel&&sec.tel!==C.emergencyTel?`<a class="btn ghost" href="tel:${esc(sec.tel)}" style="margin-top:10px">${t('Llamar a')} ${esc(sec.ab)} · ${esc(sec.tel)}</a>`:'');
+}
 const fmtCPF=v=>{ const d=digits(v).slice(0,11);
   return d.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2'); };
 function stopPoll(){ if(S.poll){ clearInterval(S.poll); S.poll=null; } }
@@ -1014,7 +1024,7 @@ function sessionCard(){
   const ss=store.get('session',null); if(!ss) return '';
   const E=ESTADOS[ss.estado]||ESTADOS.recibido;
   return `<button class="card act mine" data-f="cuenta">`+
-    `<span class="tx"><b>${t('Tu pedido')} ${esc(ss.id)}</b><span>${esc(t(E.t))}${ss.at?' · '+esc(ago(ss.at)):''}</span></span>${icon('chevron','chev')}</button>`;
+    `<span class="tx"><b>${t('Tu pedido de rescate')}</b><span>${esc(ss.id)} · ${esc(t(unsent(ss.id)?'Todavía sin enviar':E.t))}${ss.at?' · '+esc(ago(ss.at)):''}</span></span>${icon('chevron','chev')}</button>`;
 }
 async function fetchStatus(ss){
   if(!API.on()) return null;
@@ -1056,33 +1066,44 @@ function renderCuenta(el){
     };
     return;
   }
-  const E=ESTADOS[ss.estado]||ESTADOS.recibido, sec=ss.sector&&D.SECTORS[ss.sector];
-  const line=[['recibido','Recibido','Tu pedido llegó a Rescate Paraguay.'],
-    ['derivado','Derivado',sec?t('Lo recibió')+' '+sec.ab+'.':'Lo recibió el organismo responsable.'],
-    ['en_atencion','En atención','Un organismo o voluntario está en camino o en contacto.'],
-    ['ayudado','Ayudado','La ayuda llegó.']];
-  el.innerHTML=top+`<div class="say"><div><h1>${t('Mi pedido')}</h1>`+
-    `<p class="small">${t('Código')} ${esc(ss.id)}${ss.label?' · '+esc(ss.label):''}</p></div></div>`+
-    `<div class="card tl-card"><ol class="steps">${line.map(([k,nm,d])=>{ const n=ESTADOS[k].n, on=n<=E.n;
-      return `<li class="${on?'on':''}${n===E.n?' cur':''}"><i>${on?icon('check'):''}</i><div><b>${esc(t(nm))}</b><span>${esc(t(d))}</span></div></li>`; }).join('')}</ol>`+
-    `<p class="small" id="live" style="margin-top:10px"></p></div>`+
-    (E.n<3?`<button class="btn green" id="helped" style="margin-top:14px">${t('Ya me ayudaron')}</button>`:'')+
-    `<button class="btn ghost" id="out" style="margin-top:10px">${t('Salir de este teléfono')}</button></div></div>`;
+  const off=unsent(ss.id), E=ESTADOS[ss.estado]||ESTADOS.recibido, fin=E.n===3;
+  const sits=(ss.sits||[]).map(k=>{ const f=D.SITS.find(x=>x.k===k); return f?t(f.t):''; }).filter(Boolean).join(', ')||ss.label;
+  const agua=(ss.sits||[]).some(k=>k==='inundada');
+  const cuando=d=>new Date(d).toLocaleString({es:'es-PY',pt:'pt-BR',en:'en-GB'}[I.lang()],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  el.innerHTML=top+
+    `<div class="resc ${fin?'fin':off?'off':'n'+E.n}"><div class="rk">${t('Pedido de rescate')} · ${esc(ss.id)}</div>`+
+      `<h1>${t(off?'Tu pedido todavía no se envió':E.h)}</h1><p>${t(off?'Está guardado en este teléfono y se envía solo. Mientras tanto, llamá.':E.p)}</p>`+
+      `<p class="rl" id="live" role="status"></p></div>`+
+    (fin?'':callButtons(ss.sector))+
+    `<h2 class="sub">${t('Lo que informaste')}</h2><div class="card rv">`+
+      (sits?row(t('Situación'),sits):'')+(ss.lugar?row(t('Lugar'),ss.lugar):'')+(ss.ref?row(t('Referencia'),ss.ref):'')+
+      (ss.ppl?row(t('Personas'),String(ss.ppl)):'')+(ss.ts?row(t('Registrado'),cuando(ss.ts)):'')+`</div>`+
+    (fin||!agua?'':`<h2 class="sub">${t('Mientras esperás')}</h2><div class="card"><ul class="tips">`+
+      D.GUIDE.find(g=>g.k==='durante').items.slice(0,4).map(x=>`<li>${esc(t(x))}</li>`).join('')+`</ul></div>`)+
+    (fin?'':`<button class="btn ghost" id="helped" style="margin-top:14px">${t('Ya estoy a salvo')}</button>`)+
+    `<button class="lnk" id="out" style="margin:12px auto 0;display:flex">${t('Salir de este teléfono')}</button></div></div>`;
   $('.back',el).onclick=()=>{ stopPoll(); S.view='home'; renderAyuda(); };
   const live=$('#live');
   const tick=async()=>{
     if(!API.on()){ const h=store.get('hist',[]).find(x=>x.id===ss.id);
       live.textContent=t(h&&!h.sent?'Guardado en este teléfono. Se actualiza cuando la app esté conectada al sistema de los organismos.':'Se actualiza cuando la app esté conectada al sistema de los organismos.'); return; }
     if(!navigator.onLine){ live.textContent=t('Sin conexión. Mostramos el último estado.'); return; }
-    try{ const r=await fetchStatus(ss); if(!r) return;
+    if(unsent(ss.id)){ await flush(ss.id); if(!unsent(ss.id)&&el.contains(live)){ renderCuenta(el); return; } if(unsent(ss.id)) return; }
+    try{ const r=await fetchStatus(ss);
+      if(!r){ live.textContent=t('No encontramos este pedido en el sistema. Si seguís en peligro, llamá al 911.'); return; }
       const cur=store.get('session',null); if(!cur||cur.id!==ss.id) return;
-      const changed=r.estado!==cur.estado; Object.assign(cur,{estado:r.estado,at:r.actualizado||new Date().toISOString(),sector:r.sector||cur.sector});
+      const changed=r.estado!==(cur.estado||'recibido'); Object.assign(cur,{estado:r.estado,at:r.actualizado||new Date().toISOString(),sector:r.sector||cur.sector});
       store.set('session',cur); if(changed){ renderCuenta(el); return; }
-      live.innerHTML=`<span class="dotlive"></span>${t('En vivo · actualizado')} ${esc(ago(cur.at))}`;
+      live.innerHTML=`<span class="dotlive"></span>${t('Último cambio:')} ${esc(ago(cur.at))}`;
     }catch(_){ live.textContent=t('No pudimos actualizar. Reintentamos en unos segundos.'); }
   };
   stopPoll(); tick(); S.poll=setInterval(tick,20000);
-  const h=$('#helped'); if(h) h.onclick=async()=>{
+  const h=$('#helped'); if(h) h.onclick=()=>{
+    // cerrar un rescate no se puede deshacer: se confirma
+    const close=openSheet(`<div class="cf911"><h2>${t('¿Ya estás a salvo?')}</h2><p class="small">${t('Cerramos el pedido y dejan de buscarte. Confirmá sólo si todos están bien.')}</p>`+
+      `<button class="btn" id="safeY">${t('Sí, estamos a salvo')}</button><button class="btn ghost" id="safeN" style="margin-top:10px">${t('No, todavía necesito ayuda')}</button></div>`);
+    $('#safeN').onclick=close; $('#safeY').onclick=()=>{ close(); safe(); }; };
+  const safe=async()=>{
     const cur=store.get('session',null);
     if(API.on()){ try{ await API.call('mark_helped',{id:cur.id,tel:cur.tel,token:cur.token,por:'persona'}); }catch(_){ live.textContent=t('No pudimos avisar ahora. Probá de nuevo.'); return; } }
     cur.estado='ayudado'; cur.at=new Date().toISOString(); store.set('session',cur); renderCuenta(el); };
@@ -1254,7 +1275,7 @@ function renderPerfil(el){
         `<button class="btn ghost" id="vgo" style="margin-top:14px">${t('Ver pedidos por región')}</button></div>`
       :`<button class="card act" id="vreg"><span class="tx"><b>${t('Registrarme como voluntario')}</b><span>${t('Una sola vez, con documento y WhatsApp')}</span></span>${icon('chevron','chev')}</button>`):'')+
     `<div class="card list minor" style="margin-top:14px">`+
-      `<button class="li" id="mycase"><span class="tx"><span class="nm">${ss?t('Mi pedido')+' '+esc(ss.id):t('Entrar a un pedido con código')}</span></span>${icon('chevron','chev')}</button>`+
+      `<button class="li" id="mycase"><span class="tx"><span class="nm">${ss?t('Mi pedido de rescate')+' '+esc(ss.id):t('Entrar a un pedido con código')}</span></span>${icon('chevron','chev')}</button>`+
       (dentro?`<button class="li" id="pout"><span class="tx"><span class="nm">${t('Salir y borrar mis datos de este teléfono')}</span></span></button>`:'')+
     `</div>`+footer();
   bindFooter(el);
@@ -1298,7 +1319,7 @@ function resizePhoto(file){
     r.readAsDataURL(file); });
 }
 function initGoogle(){
-  if(!C.googleClientId||!navigator.onLine) return;
+  if(!C.googleClientId||!navigator.onLine||!gOrigin()) return;
   const sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true;
   sc.onload=()=>{ try{ google.accounts.id.initialize({client_id:C.googleClientId,callback:onGoogle,auto_select:false,ux_mode:'popup'}); S.gReady=true;
     if(S.tab==='ayuda'&&(S.view==='perfil'||S.view==='login')) renderAyuda(); }catch(_){} };

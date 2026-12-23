@@ -111,9 +111,9 @@ cuando la app esté conectada al sistema de los organismos. El público sólo ve
 
 - Términos y privacidad en `sos/data.js` (`TERMS`). **Deben pasar por revisión
   legal** antes del lanzamiento.
-- Contactos (`CONTACTS`): se muestran con sigla de color. Para usar el logo de un
-  organismo, agregá `logo: 'icons/org/xxx.png'` **sólo con autorización** del
-  organismo, para no aparentar ser un canal oficial.
+- Contactos (`CONTACTS`): `logo` apunta a `sos/icons/org/`; el origen de cada archivo está en
+  `sos/icons/org/FUENTES.md`. **Conviene pedir autorización** a cada organismo: el logo no debe
+  aparentar que la app es un canal oficial.
 - Guía: tarjetas plegables; cada item admite `img`, `alt` y `credit` (licencia).
   PDF descargable en `sos/guia-rescate-paraguay.pdf`.
 

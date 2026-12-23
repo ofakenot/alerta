@@ -169,17 +169,18 @@ const KIT = ['Agua potable, 4 litros por persona por día','Comida que no necesi
   'Repelente y protector solar','Comida y correa para tus animales'];
 
 
-/* Teléfonos públicos (verificados en dic. 2026). logo: ruta opcional a sos/icons/org/*.png
-   sólo con autorización del organismo; sin logo se muestra la sigla. */
+/* Teléfonos públicos (verificados en dic. 2026). logo: sos/icons/org/*.png (origen de cada
+   uno en sos/icons/org/FUENTES.md); sin logo se muestra la sigla. SEN, SEME (Ministerio de Salud), SOS Mujer
+   (Ministerio de la Mujer) y Fono Ayuda (MINNA) usan el emblema del Gobierno, común a todos los ministerios. */
 const CONTACTS = [
-  { g:'emerg', ab:'911',   n:'Sistema 911 · Policía Nacional',      d:'Emergencias de vida y seguridad',    tel:'911',        c:'#ff3b30' },
-  { g:'emerg', ab:'132',   n:'Bomberos Voluntarios',                d:'Rescate, incendios, árboles caídos', tel:'132',        c:'#ff6a00' },
-  { g:'salud', ab:'141',   n:'SEME · Ambulancias',                  d:'Emergencias médicas',                tel:'141',        c:'#34c759' },
-  { g:'emerg', ab:'SEN',   n:'SEN · Emergencia Nacional',   d:'Inundaciones, albergues, asistencia',tel:'0986111001', show:'0986 111 001', c:'#0071e3' },
-  { g:'energia', ab:'ANDE',  n:'ANDE',                                d:'Cortes de luz y cables caídos',      tel:'160',        c:'#d9a400' },
-  { g:'agua', ab:'ESSAP', n:'ESSAP',                               d:'Agua potable y desagüe',             tel:'162',        c:'#32ade6' },
-  { g:'proteccion', ab:'137',   n:'SOS Mujer',                           d:'Violencia contra la mujer',          tel:'137',        c:'#af52de' },
-  { g:'proteccion', ab:'147',   n:'Fono Ayuda',                          d:'Niños y adolescentes en riesgo',     tel:'147',        c:'#5856d6' }
+  { g:'emerg', ab:'911',   n:'Sistema 911 · Policía Nacional',      d:'Emergencias de vida y seguridad',    tel:'911',        c:'#ff3b30', logo:'icons/org/policia.png' },
+  { g:'emerg', ab:'132',   n:'Bomberos Voluntarios',                d:'Rescate, incendios, árboles caídos', tel:'132',        c:'#ff6a00', logo:'icons/org/bomberos.png' },
+  { g:'salud', ab:'141',   n:'SEME · Ambulancias',                  d:'Emergencias médicas',                tel:'141',        c:'#34c759', logo:'icons/org/gobierno.png' },
+  { g:'emerg', ab:'SEN',   n:'SEN · Emergencia Nacional',   d:'Inundaciones, albergues, asistencia',tel:'0986111001', show:'0986 111 001', c:'#0071e3', logo:'icons/org/gobierno.png' },
+  { g:'energia', ab:'ANDE',  n:'ANDE',                                d:'Cortes de luz y cables caídos',      tel:'160',        c:'#d9a400', logo:'icons/org/ande.png' },
+  { g:'agua', ab:'ESSAP', n:'ESSAP',                               d:'Agua potable y desagüe',             tel:'162',        c:'#32ade6', logo:'icons/org/essap.png' },
+  { g:'proteccion', ab:'137',   n:'SOS Mujer',                           d:'Violencia contra la mujer',          tel:'137',        c:'#af52de', logo:'icons/org/gobierno.png' },
+  { g:'proteccion', ab:'147',   n:'Fono Ayuda',                          d:'Niños y adolescentes en riesgo',     tel:'147',        c:'#5856d6', logo:'icons/org/gobierno.png' }
 ];
 
 /* Grupos de servicios públicos (pestaña 911). */
