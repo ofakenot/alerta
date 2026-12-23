@@ -1,39 +1,39 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "23 de Diciembre, 04:57 h.",
- "leido": "2026-12-23T04:58:27-03:00",
+ "actualizado": "23 de Diciembre, 12:00 h.",
+ "leido": "2026-12-23T12:29:35-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "29.0",
+   "temp": "34.8",
    "estado": "Nublado",
-   "presion": "996.1 hPa",
-   "sensacion": "35.9°C",
-   "humedad": "85 %",
+   "presion": "996.9 hPa",
+   "sensacion": "44.5°C",
+   "humedad": "60 %",
    "viento": {
-    "vel": "15",
+    "vel": "28",
     "unidad": "Km/h",
-    "dir": "Noreste"
+    "dir": "Nor Noreste"
    },
    "periodos": [
     {
-     "nombre": "MADRUGADA",
-     "rango": "29 a 27 °C",
-     "texto": "Cálido, cielo nublado a parcialmente nublado, vientos del norte.",
+     "nombre": "MAÑANA",
+     "rango": "29 a 34 °C",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte.",
      "icono": "nublado"
     },
     {
-     "nombre": "MAÑANA",
-     "rango": "27 a 34 °C",
-     "texto": "Cálido a caluroso, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "nombre": "TARDE",
+     "rango": "34 a 38 °C",
+     "texto": "Caluroso, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
-     "nombre": "Tarde",
-     "rango": "34 a 38 °C",
+     "nombre": "NOCHE",
+     "rango": "34 a 30 °C",
      "texto": "Caluroso, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "icono": "nublado"
     }
    ],
    "dias": [
@@ -41,9 +41,9 @@
      "nombre": "Miércoles",
      "fecha": "23",
      "max": "38º",
-     "min": "27º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "min": "28º",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Jueves",
@@ -66,7 +66,7 @@
      "fecha": "26",
      "max": "37º",
      "min": "28º",
-     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte, luego variables. Lluvias dispersas con ocasionales tormentas eléctricas.",
+     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte, luego variables. Lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -74,20 +74,20 @@
      "fecha": "27",
      "max": "29º",
      "min": "24º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur. Lluvias dispersas con ocasionales tormentas eléctricas.",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sur. Lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "24.8",
-   "estado": "Parcialmente Nublado",
-   "presion": "981.0 hPa",
-   "sensacion": "24.8°C",
-   "humedad": "93 %",
+   "temp": "34.0",
+   "estado": "Escasamente Nublado",
+   "presion": "982.4 hPa",
+   "sensacion": "43.9°C",
+   "humedad": "64 %",
    "viento": {
-    "vel": "5",
+    "vel": "20",
     "unidad": "Km/h",
     "dir": "Norte"
    },
@@ -138,24 +138,24 @@
      "fecha": "23",
      "min": "28º",
      "max": "39º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Jueves",
      "fecha": "24",
      "min": "28º",
      "max": "39º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
      "fecha": "25",
      "min": "28º",
      "max": "39º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
-     "icono": "nublado"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte, chaparrones.",
+     "icono": "lluvia"
     }
    ]
   },
@@ -177,17 +177,17 @@
      "nombre": "Miércoles",
      "fecha": "23",
      "min": "27º",
-     "max": "38º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos del norte.",
-     "icono": "parcial"
+     "max": "39º",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Jueves",
      "fecha": "24",
      "min": "28º",
      "max": "39º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
@@ -216,10 +216,10 @@
     {
      "nombre": "Miércoles",
      "fecha": "23",
-     "min": "27º",
+     "min": "28º",
      "max": "37º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Jueves",
@@ -233,7 +233,7 @@
      "nombre": "Viernes",
      "fecha": "25",
      "min": "28º",
-     "max": "36º",
+     "max": "37º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
      "icono": "nublado"
     }
@@ -258,8 +258,8 @@
      "fecha": "23",
      "min": "27º",
      "max": "37º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Jueves",
@@ -298,16 +298,16 @@
      "fecha": "23",
      "min": "26º",
      "max": "38º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Jueves",
      "fecha": "24",
      "min": "27º",
      "max": "38º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
@@ -337,8 +337,8 @@
      "nombre": "Miércoles",
      "fecha": "23",
      "min": "27º",
-     "max": "38º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte, chaparrones.",
+     "max": "37º",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -346,8 +346,8 @@
      "fecha": "24",
      "min": "28º",
      "max": "38º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
@@ -377,8 +377,8 @@
      "nombre": "Miércoles",
      "fecha": "23",
      "min": "26º",
-     "max": "37º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte, chaparrones.",
+     "max": "38º",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -386,16 +386,16 @@
      "fecha": "24",
      "min": "27º",
      "max": "37º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
      "fecha": "25",
      "min": "28º",
      "max": "38º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
-     "icono": "nublado"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte, chaparrones.",
+     "icono": "lluvia"
     }
    ]
   },
@@ -418,7 +418,7 @@
      "fecha": "23",
      "min": "26º",
      "max": "38º",
-     "texto": "Muy caluroso, cielo escasamente nublado, vientos moderados del norte.",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
      "icono": "nublado"
     },
     {
@@ -457,9 +457,9 @@
      "nombre": "Miércoles",
      "fecha": "23",
      "min": "28º",
-     "max": "38º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "max": "37º",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Jueves",
@@ -498,7 +498,7 @@
      "fecha": "23",
      "min": "27º",
      "max": "38º",
-     "texto": "Muy caluroso, cielo escasamente nublado, vientos moderados del norte.",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
      "icono": "nublado"
     },
     {
@@ -514,8 +514,8 @@
      "fecha": "25",
      "min": "27º",
      "max": "38º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
-     "icono": "nublado"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte, chaparrones.",
+     "icono": "lluvia"
     }
    ]
   },
@@ -537,8 +537,8 @@
      "nombre": "Miércoles",
      "fecha": "23",
      "min": "24º",
-     "max": "35º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos del norte, chaparrones.",
+     "max": "37º",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -546,14 +546,14 @@
      "fecha": "24",
      "min": "25º",
      "max": "36º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte, chaparrones.",
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte, chaparrones.",
      "icono": "lluvia"
     },
     {
      "nombre": "Viernes",
      "fecha": "25",
      "min": "26º",
-     "max": "35º",
+     "max": "36º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte, chaparrones.",
      "icono": "lluvia"
     }
@@ -577,8 +577,8 @@
      "nombre": "Miércoles",
      "fecha": "23",
      "min": "25º",
-     "max": "36º",
-     "texto": "Muy caluroso, cielo parcialmente nublado a nublado, vientos del noreste, chaparrones.",
+     "max": "37º",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -586,7 +586,7 @@
      "fecha": "24",
      "min": "25º",
      "max": "36º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte, chaparrones.",
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -617,9 +617,9 @@
      "nombre": "Miércoles",
      "fecha": "23",
      "min": "28º",
-     "max": "41º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados a fuertes del norte.",
-     "icono": "parcial"
+     "max": "40º",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Jueves",
@@ -657,8 +657,8 @@
      "nombre": "Miércoles",
      "fecha": "23",
      "min": "28º",
-     "max": "41º",
-     "texto": "Muy caluroso, cielo parcialmente nublado a nublado, vientos moderados del norte.",
+     "max": "39º",
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
      "icono": "nublado"
     },
     {
@@ -666,16 +666,16 @@
      "fecha": "24",
      "min": "28º",
      "max": "42º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
      "fecha": "25",
      "min": "29º",
      "max": "41º",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
-     "icono": "nublado"
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte, chaparrones.",
+     "icono": "lluvia"
     }
    ]
   },
@@ -698,8 +698,8 @@
      "fecha": "23",
      "min": "29º",
      "max": "42º",
-     "texto": "Muy caluroso, cielo parcialmente nublado, vientos moderados del norte.",
-     "icono": "parcial"
+     "texto": "Muy caluroso y húmedo, cielo nublado a parcialmente nublado, vientos moderados del norte.",
+     "icono": "nublado"
     },
     {
      "nombre": "Jueves",
