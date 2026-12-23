@@ -11,15 +11,16 @@ self.CONFIG = {
   googleOrigins  : ['https://ofakenot.github.io'], // deben figurar en Google Cloud > Clientes > Orígenes de JavaScript
   vapidKey       : 'BN9YcgvRL8u1KVuHMKjA4QiijDqk8J8cmQz1SjgreZkzWBxyB5KS5a5orcyJiyBkE8BDZEM6HCOBZRvAsjori3E',
   emergencyTel   : '911',
-  /* Colecta. La app no recibe dinero: sólo muestra adónde donar. La opción "Ayudar con dinero"
-     aparece cuando hay un enlace https o un alias con titular; si están vacíos no se ve nada. */
+  /* Colecta. La app no recibe dinero: sólo muestra adónde donar, sin pedir cuenta.
+     Mientras no haya cuentas ni enlaces, #donar muestra la pantalla de prueba (no se puede donar) y la
+     opción no aparece en el inicio. Con el primer enlace o cuenta completa, la prueba desaparece sola. */
   donacion : {
-    titulo      : '',   // nombre de la campaña
-    enlaces     : [],   // [{ nombre:'Donar con tarjeta o QR', url:'https://…' }]
-    alias       : '',   // alias para transferencias bancarias en Paraguay
-    titular     : '',   // a nombre de quién está la cuenta: la persona lo tiene que ver igual en su banco
+    titulo      : 'Ayuda Paraguay',
+    destino     : 'Para familias afectadas por las inundaciones en Paraguay.',
+    foto        : 'img/colecta.jpg',
+    enlaces     : [],   // [{ nombre:'Donar con tarjeta', url:'https://…' }]
+    cuentas     : [],   // [{ nombre:'Transferencia en Paraguay', titular:'…', datos:[['Banco','…'],['Alias','…']], copiar:'…' }]
     responsable : '',   // quién administra el dinero
-    destino     : '',   // en qué se usa
     rendicion   : ''    // enlace https a las cuentas: cuánto entró y en qué se gastó
   }
 };
