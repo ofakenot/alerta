@@ -150,7 +150,11 @@ function LiquidGlassTabBar(host,opts){
       if(!P.initialized) return sync();
       P.targetX=center(i); P.targetLift=1; clearTimeout(settle);
       settle=setTimeout(()=>{ P.targetLift=0; loop(); },210); loop(); },
-    badge(id,n){ counts[id]=n; placeBadges(); }
+    badge(id,n){ counts[id]=n; placeBadges(); },
+    relabel(labels){ if(!labels||!labels.length) return;
+      items.forEach((it,i)=>{ if(labels[i]!=null) it.label=labels[i]; });
+      host.querySelectorAll('.lg-lb').forEach((n,i)=>{ if(labels[i%labels.length]!=null) n.textContent=labels[i%labels.length]; });
+      aria(); sync(); }
   };
 }
 self.LiquidGlassTabBar=LiquidGlassTabBar;

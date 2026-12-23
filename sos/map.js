@@ -34,6 +34,8 @@ function SOSMap(root, opts){
   const GEO=self.GEO, DEPS=GEO.deps, PTS=GEO.pts, BB=GEO.bbox, NGRID=PTS.length-DEPS.length;
   const slug=self.SOS.slug, LEVELS=self.SOS.LEVELS;
   const icon=opts.icon||(()=> '');
+  const t=opts.t||(x=>x);
+  const FIXED=!!opts.fixed;   // vista fija: sólo satélite, todo el Paraguay, sin zoom ni arrastre
   const FW=Math.min(window.innerWidth||640,900)<700?420:560;
 
   root.innerHTML=
@@ -45,16 +47,14 @@ function SOSMap(root, opts){
     `<svg class="m-alerts" preserveAspectRatio="none"><g></g></svg>`+
     `<div class="m-labels"></div>`+
     `<div class="m-tools glass">`+
-      `<div class="seg" role="group" aria-label="Capa de pronóstico">`+
-        `<button data-f="none">Avisos</button><button data-f="rain">Lluvia</button><button data-f="gust">Ráfagas</button></div>`+
-      `<span class="vr"></span>`+
-      `<button class="tgl" data-t="sat" aria-pressed="false" aria-label="Satélite">${icon('satellite')}<span>Satélite</span></button>`+
+      `<div class="seg" role="group" aria-label="${t('Capa de pronóstico')}">`+
+        `<button data-f="none">${t('Avisos')}</button><button data-f="rain">${t('Lluvia')}</button><button data-f="gust">${t('Ráfagas')}</button></div>`+
     `</div>`+
-    `<div class="m-zoom glass">`+
-      `<button data-z="in" aria-label="Acercar">${icon('plus')}</button>`+
-      `<button data-z="out" aria-label="Alejar">${icon('minus')}</button>`+
-      `<button data-z="fit" aria-label="Ver todo el país">${icon('expand')}</button>`+
-    `</div>`+
+    (FIXED?'':`<div class="m-zoom glass">`+
+      `<button data-z="in" aria-label="+">${icon('plus')}</button>`+
+      `<button data-z="out" aria-label="-">${icon('minus')}</button>`+
+      `<button data-z="fit" aria-label="${t('Satélite en vivo · todo el Paraguay')}">${icon('expand')}</button>`+
+    `</div>`)+
     `<div class="m-legend glass" hidden><div class="lt"></div><div class="lb"></div><div class="lk"></div></div>`+
     `<div class="m-stamp"></div>`+
     `<div class="m-pop glass" hidden></div>`;
@@ -70,7 +70,7 @@ function SOSMap(root, opts){
   let fw=FW,fh=1,wtIdx=null,wtW=null,landPath=null,imgBuf=null;
   let X0=0,X1=0,Y0=0,Y1=0;
   let T=[],nowI=0,V=null,loading=false,lastLoad=0;
-  let field='none',showSat=false,alerts={},popKey=null;
+  let field='none',showSat=FIXED,alerts={},popKey=null;
 
   /* ---------- geometría, una sola vez, en espacio S0 ---------- */
   function buildGeometry(){
@@ -134,7 +134,7 @@ function SOSMap(root, opts){
     DPR=Math.min(Math.max(window.devicePixelRatio||1,1),2);
     sizeCanvas(under,uctx); sizeCanvas(over,octx);
     for(const s of [baseSvg,lineSvg,alSvg]) s.setAttribute('viewBox',`0 0 ${W} ${H}`);
-    if(first||changed) fitView(); else clampView();
+    if(FIXED||first||changed) fitView(); else clampView();
     invalidate();
   }
 
@@ -308,7 +308,7 @@ function SOSMap(root, opts){
     try{ root.setPointerCapture(e.pointerId); }catch(_){}
   });
   root.addEventListener('pointermove',e=>{
-    if(!ptrs.has(e.pointerId)) return;
+    if(FIXED||!ptrs.has(e.pointerId)) return;
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(ptrs.size===1){ const dx=e.clientX-last.x, dy=e.clientY-last.y; moved+=Math.abs(dx)+Math.abs(dy);
       if(moved>5){ panning=true; root.classList.add('drag'); }
@@ -329,18 +329,20 @@ function SOSMap(root, opts){
       panning=false; root.classList.remove('drag'); }
   }
   root.addEventListener('pointerup',endPtr); root.addEventListener('pointercancel',endPtr);
-  root.addEventListener('wheel',e=>{ if(e.target.closest('.glass')) return; e.preventDefault();
+  root.addEventListener('wheel',e=>{ if(FIXED||e.target.closest('.glass')) return; e.preventDefault();
     const r=root.getBoundingClientRect(); zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*.0022)); },{passive:false});
-  root.addEventListener('dblclick',e=>{ if(e.target.closest('.glass')) return;
+  root.addEventListener('dblclick',e=>{ if(FIXED||e.target.closest('.glass')) return;
     const r=root.getBoundingClientRect(); zoomAt(e.clientX-r.left,e.clientY-r.top,1.8); });
 
   root.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setField(b.dataset.f));
   const satB=root.querySelector('[data-t="sat"]');
-  satB.onclick=()=>{ showSat=!showSat; satB.classList.toggle('on',showSat); satB.setAttribute('aria-pressed',showSat);
+  if(satB) satB.onclick=()=>{ showSat=!showSat; satB.classList.toggle('on',showSat); satB.setAttribute('aria-pressed',showSat);
     root.classList.toggle('sat',showSat); invalidate(); };
-  root.querySelector('[data-z="in"]').onclick=()=>zoomAt(W/2,H/2,1.6);
-  root.querySelector('[data-z="out"]').onclick=()=>zoomAt(W/2,H/2,1/1.6);
-  root.querySelector('[data-z="fit"]').onclick=()=>{ fitView(); invalidate(); };
+  const zin=root.querySelector('[data-z="in"]');
+  if(zin){ zin.onclick=()=>zoomAt(W/2,H/2,1.6);
+    root.querySelector('[data-z="out"]').onclick=()=>zoomAt(W/2,H/2,1/1.6);
+    root.querySelector('[data-z="fit"]').onclick=()=>{ fitView(); invalidate(); }; }
+  if(FIXED) root.classList.add('sat');
 
   if('ResizeObserver' in window) new ResizeObserver(()=>layout(false)).observe(root);
   else window.addEventListener('resize',()=>layout(false));
@@ -356,6 +358,9 @@ function SOSMap(root, opts){
     setAlerts(a){ alerts=a||{}; if(popKey&&!alerts[popKey]) closePop(); invalidate(); },
     open: openPop,
     relayout(){ layout(false); },
+    relabel(tr){ const l=[[ 'none','Avisos'],['rain','Lluvia'],['gust','Ráfagas']];
+      root.querySelectorAll('.seg button').forEach(b=>{ const f=l.find(x=>x[0]===b.dataset.f); if(f) b.textContent=tr(f[1]); });
+      stamp.textContent=stamp.textContent; },
     depAt(lon,lat){   // departamento que contiene el punto (para el GPS del pedido)
       const pip=(x,y,r)=>{ let o=false; for(let i=0,j=r.length-1;i<r.length;j=i++){
         const a=r[i],b=r[j]; if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])) o=!o; } return o; };

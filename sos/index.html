@@ -508,6 +508,92 @@ img{-webkit-user-drag:none}
 .sr .mi{color:var(--red);background:rgba(227,16,27,.08)}
 @media (min-width:700px){ .opts.grid{grid-template-columns:1fr 1fr 1fr} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+
+/* ============================================================
+   RONDA 6 — vidrio Apple con los colores de la bandera (rojo, blanco, azul)
+   El tricolor va en el borde superior de cada tarjeta, muy tenue:
+   da identidad sin convertir la app en un sitio infantil.
+   ============================================================ */
+:root{
+  --flag:linear-gradient(90deg,var(--red) 0%,#e8606a 28%,#c9ced9 50%,#4d79e8 72%,var(--blue) 100%);
+  --glass:linear-gradient(180deg,rgba(255,255,255,.74) 0%,rgba(255,255,255,.56) 55%,rgba(255,255,255,.64) 100%);
+  --gsh:0 18px 40px -14px rgba(10,20,45,.22),0 2px 8px rgba(0,0,0,.055),
+        inset 0 1.5px 1.5px rgba(255,255,255,.96),inset 0 -1.5px 2px rgba(255,255,255,.62),
+        0 0 0 1px rgba(10,20,45,.055);
+}
+.glass,.card{border-radius:26px}
+.card{overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:2.5px;background:var(--flag);opacity:.85;
+  border-radius:26px 26px 0 0;pointer-events:none}
+.card.act::before,.card.vc::before,.card.pcard::before,#sheet .card::before,.card.prof::before{opacity:.65}
+.card.list::before,.card.gd::before,.card.form::before,.card.rio::before{opacity:.38}
+.card.done::before,.card.clima::before{opacity:.8;height:3px}
+/* el mapa y la barra de pestañas no llevan tricolor */
+#map::before,#tabs::before,.m-pop::before,.m-tools::before,.m-legend::before{display:none}
+
+/* ---------- menú hamburguesa ---------- */
+.burger{width:34px;height:34px;margin-left:-6px;border-radius:12px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;background:none;border:0;cursor:pointer}
+.burger i{display:block;width:19px;height:1.8px;border-radius:2px;background:var(--ink);transition:transform .22s ease}
+.burger[aria-expanded="true"] i:first-child{transform:translateY(3.4px) rotate(45deg)}
+.burger[aria-expanded="true"] i:last-child{transform:translateY(-3.4px) rotate(-45deg)}
+.menu h2{font-size:22px;letter-spacing:-.022em;margin:2px 0 14px}
+.menu .eyebrow{margin-top:18px}
+.langs{display:flex;gap:7px;margin-bottom:4px}
+.langs button{flex:1;min-height:42px;border-radius:14px;font-size:15px;font-weight:600;color:var(--ink2);
+  background:rgba(0,0,0,.05);border:0;cursor:pointer}
+.langs button.on{background:var(--blue);color:#fff;box-shadow:0 6px 16px -8px rgba(11,69,217,.7)}
+
+/* ---------- rodapé ---------- */
+.foot{margin:26px 0 8px;padding:18px 16px 4px;text-align:center;font-size:13px;color:var(--ink3);line-height:1.5}
+.foot .fbar{height:3px;width:72px;margin:0 auto 14px;border-radius:3px;background:var(--flag);opacity:.9}
+.foot .disc{font-size:13px;color:var(--ink2);margin-bottom:12px}
+.flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-bottom:10px}
+.flinks .lnk{font-size:13.5px;font-weight:600;color:var(--blue);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:none}
+
+/* ---------- filtros y selectores (aba Clima, Seguridad, Quiero ayudar) ---------- */
+.fl.pick{margin-bottom:14px}
+.seg.tabs3,.seg.pills{display:flex;gap:4px;padding:4px;margin-bottom:16px;border-radius:16px;
+  background:rgba(118,118,128,.10)}
+.seg.tabs3 button,.seg.pills button{flex:1;min-height:38px;padding:0 10px;border-radius:12px;border:0;cursor:pointer;
+  font-size:14.5px;font-weight:500;color:var(--ink2);background:none;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.seg.tabs3 button.on,.seg.pills button.on{background:#fff;color:var(--ink);font-weight:600;
+  box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.seg.pills{max-width:360px}
+
+/* ---------- mapa fijo en satélite ---------- */
+#map.fixed{cursor:default;touch-action:auto}
+/* fondo oscuro mientras llega la imagen del satélite: las etiquetas son claras */
+#map.sat{background:linear-gradient(168deg,#0e1a2b,#1b2b40)}
+#map.sat .m-legend .lt,#map.sat .m-legend .lk span{color:#c9d3e2}
+#map.fixed .m-zoom{display:none}
+#map.fixed .m-tools{max-width:calc(100% - 20px)}
+
+/* ---------- menos dibujos: números y texto en su lugar ---------- */
+.big911{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.big911 em{font-style:normal;font-size:68px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.big911 b{font-size:17px;font-weight:600;letter-spacing:-.01em;opacity:.92}
+.segtypes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.st{min-height:52px;padding:0 14px;border-radius:16px;border:0;cursor:pointer;text-align:left;
+  font-size:15px;font-weight:600;color:var(--ink);background:var(--glass);box-shadow:var(--gsh);
+  display:flex;align-items:center}
+.pdf{display:flex;align-items:center;gap:14px}
+.pdf .tx{flex:1}
+.pdf>.i{width:22px;height:22px;flex:0 0 auto;padding:0;background:none;color:var(--ink3)}
+.pdf b{display:block;font-size:17px;font-weight:600}
+.pdf span{display:block;font-size:14px;color:var(--ink2)}
+.gd .hd{display:flex;align-items:center;gap:10px}
+.gd .hd h3{flex:1}
+.howto li{padding-left:0}
+
+/* los dos botones de la portada: sin el recuadro del icono, el alto lo da el texto */
+.big{min-height:0;gap:6px;padding:26px 24px 28px;justify-content:center}
+.big .bi{display:none}
+.big b{margin-top:0}
+/* el rodapé no se esconde detrás de la barra de pestañas */
+.foot{padding-bottom:18px}
+main{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -515,7 +601,7 @@ img{-webkit-user-drag:none}
   <div class="brand"><img src="icons/logo.png" alt=""><i class="bar"></i><div class="w"><b>RESCATE</b><span>PARAGUAY</span></div></div>
 </div>
 
-<header id="top"><div class="in"><img src="icons/logo.png" alt=""><b>rescate.py</b><button id="acct" class="acct" type="button"></button></div></header>
+<header id="top"><div class="in"><button id="burger" class="burger" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i></button><img src="icons/logo.png" alt=""><b>rescate.py</b><button id="acct" class="acct" type="button"></button></div></header>
 <div id="offline" hidden></div>
 
 <main>
@@ -533,6 +619,7 @@ img{-webkit-user-drag:none}
 <noscript><p style="padding:90px 20px">Activá JavaScript para usar Rescate Paraguay. Si es una emergencia de vida, llamá al 911.</p></noscript>
 <script src="config.js"></script>
 <script src="api.js"></script>
+<script src="i18n.js"></script>
 <script src="data.js"></script>
 <script src="geo.js"></script>
 <script src="map.js"></script>

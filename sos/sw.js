@@ -2,9 +2,9 @@
    Documento: network-first con caché de respaldo. Assets propios: cache-first.
    Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
 importScripts('config.js');
-const VERSION='rescatepy-v10';
+const VERSION='rescatepy-v11';
 const SHELL=['./','index.html','app.js','map.js','data.js','geo.js','config.js','manifest.json',
-  'tabbar.js','api.js','icons/logo.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
+  'tabbar.js','api.js','i18n.js','icons/logo.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
