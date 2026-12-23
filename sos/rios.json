@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-23T12:29:39-03:00",
+ "leido": "2026-12-23T17:52:41-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -17,8 +17,8 @@
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
      "fecha": "23-12-2026",
-     "nivel": "2.68 m",
-     "var": "22 cm",
+     "nivel": "2.71 m",
+     "var": "25 cm",
      "dir": "sube"
     },
     {
@@ -38,15 +38,15 @@
     {
      "nombre": "Alberdi",
      "fecha": "23-12-2026",
-     "nivel": "9.64 m",
-     "var": "20 cm",
+     "nivel": "9.67 m",
+     "var": "23 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
      "fecha": "17-12-2026",
-     "nivel": "7.53 m",
-     "var": "11 cm",
+     "nivel": "7.58 m",
+     "var": "16 cm",
      "dir": "sube"
     }
    ]
@@ -58,16 +58,16 @@
     {
      "nombre": "Yuty - Río Tebicuary",
      "fecha": "23-12-2026",
-     "nivel": "4.61 m",
-     "var": "-6 cm",
+     "nivel": "4.60 m",
+     "var": "-7 cm",
      "dir": "baja"
     },
     {
      "nombre": "Villa Florida - Río Tebicuary",
      "fecha": "23-12-2026",
-     "nivel": "5.83 m",
-     "var": "1 cm",
-     "dir": "sube"
+     "nivel": "5.82 m",
+     "var": "0 cm",
+     "dir": "igual"
     }
    ]
   },
@@ -78,8 +78,8 @@
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
      "fecha": "23-12-2026",
-     "nivel": "1.23 m",
-     "var": "-4 cm",
+     "nivel": "1.22 m",
+     "var": "-5 cm",
      "dir": "baja"
     }
    ]
