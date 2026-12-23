@@ -87,8 +87,8 @@ const depName=k=>DEP[k]?DEP[k].n:'';
 const lbl=(list,k)=>{ const f=list.find(x=>x[0]===k); return f?t(f[1]):''; };
 const digits=s=>String(s||'').replace(/\D+/g,'');
 const store={
-  get(k,d){ try{ const v=localStorage.getItem('sospy.'+k); return v==null?d:JSON.parse(v); }catch(_){ return d; } },
-  set(k,v){ try{ localStorage.setItem('sospy.'+k,JSON.stringify(v)); }catch(_){} }
+  get(k,d){ try{ const v=JSON.parse(localStorage.getItem('sospy.'+k)); return v==null?d:v; }catch(_){ return d; } },
+  set(k,v){ try{ v==null?localStorage.removeItem('sospy.'+k):localStorage.setItem('sospy.'+k,JSON.stringify(v)); }catch(_){} }   // null borra: al leer vuelve el valor por defecto
 };
 function ago(ts){
   const ms=Date.parse(ts); if(!ms) return '';
@@ -1482,24 +1482,25 @@ function initGoogle(){
   document.head.appendChild(sc);
 }
 window.addEventListener('online',initGoogle);
+const conTope=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error('demora'),{code:'DEMORA'})),ms))]);
 async function onGoogle(resp){
   const cf=S.gConfirma; S.gConfirma=null; if(cf&&$('#gdel')){ cf(resp); return; }   // está confirmando que elimina la cuenta
   const msg=$('#gmsg'); let r;
   if(msg) msg.textContent=t('Entrando…');
-  try{ r=await API.call('google_login',{credential:resp.credential}); }   // Firebase verifica la credencial
+  try{ r=await conTope(API.call('google_login',{credential:resp.credential}),20000); }   // Firebase verifica la credencial
   catch(e){ if(msg) msg.textContent=t('No pudimos entrar con Google. Probá de nuevo.')+(e.code?` (${String(e.code).split(/[ :]/)[0]})`:''); return; }
   const me=store.get('me',{});
   if(!me.nombre&&r.name) me.nombre=r.name;
   me.email=r.email||me.email||''; if(!me.foto&&r.photo) me.foto=r.photo;
   me.terminos=D.TERMS_DATE; store.set('me',me);
   store.set('auth',{provider:'google',uid:r.uid,email:r.email,at:new Date().toISOString(),token:r.token});
-  try{ const perf=await API.call('load_profile');
+  // lo que ya había guardado en su cuenta; con mala señal entra igual y sigue cargando
+  const traer=async()=>{ const perf=await API.call('load_profile');
     if(perf) store.set('me',Object.assign(store.get('me',{}),perf,{foto:perf.foto||store.get('me',{}).foto}));
     const vol=await API.call('load_volunteer'), mio=store.get('vol',null); if(vol) store.set('vol',vol);
     else if(mio) await API.call('register_volunteer',{p:mio});   // se registró antes de entrar con esta cuenta
-    store.set('me',Object.assign(store.get('me',{}),{terminos:D.TERMS_DATE})); guardarPerfil();
-  }catch(_){}
-  await buscarAbierto();
+    store.set('me',Object.assign(store.get('me',{}),{terminos:D.TERMS_DATE})); guardarPerfil(); renderAcct(); };
+  await conTope(Promise.all([traer(),buscarAbierto()]),6000).catch(()=>{});
   S.pf=null; renderAcct();
   if(S.gateNext||S.view==='login') afterLogin();
   else if(S.view==='perfil') renderAyuda();
