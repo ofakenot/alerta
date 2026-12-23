@@ -13,6 +13,18 @@ const LANGS = [['es','Español'],['pt','Português'],['en','English']];
 const HTML_LANG = { es:'es-PY', pt:'pt-BR', en:'en' };
 
 const PT = {
+'Ayudar con dinero':'Ajudar com dinheiro',
+'Donar':'Doar',
+'Se abre':'Abre',
+'Alias':'Alias',
+'A nombre de':'Em nome de',
+'Copiar el alias':'Copiar o alias',
+'Alias copiado':'Alias copiado',
+'Administra el dinero':'Administra o dinheiro',
+'Cuentas':'Prestação de contas',
+'Ver en qué se usó':'Ver em que foi usado',
+'Cuidado con las estafas':'Cuidado com golpes',
+'Rescate Paraguay nunca te pide dinero por WhatsApp ni por teléfono. Pedir ayuda es siempre gratis.':'O Rescate Paraguay nunca pede dinheiro por WhatsApp nem por telefone. Pedir ajuda é sempre grátis.',
 'No pudimos cargar Google. Revisá la conexión o el bloqueador de anuncios y tocá de nuevo.':'Não conseguimos carregar o Google. Verifique a conexão ou o bloqueador de anúncios e toque de novo.',
 'Google no permite entrar desde esta aplicación. Abrí la página en Chrome o Safari.':'O Google não permite entrar por este aplicativo. Abra a página no Chrome ou no Safari.',
 'Abrir en el navegador':'Abrir no navegador',
@@ -449,6 +461,18 @@ const PT = {
 };
 
 const EN = {
+'Ayudar con dinero':'Help with money',
+'Donar':'Donate',
+'Se abre':'Opens',
+'Alias':'Alias',
+'A nombre de':'In the name of',
+'Copiar el alias':'Copy the alias',
+'Alias copiado':'Alias copied',
+'Administra el dinero':'Manages the money',
+'Cuentas':'Accounts',
+'Ver en qué se usó':'See how it was used',
+'Cuidado con las estafas':'Beware of scams',
+'Rescate Paraguay nunca te pide dinero por WhatsApp ni por teléfono. Pedir ayuda es siempre gratis.':'Rescate Paraguay never asks you for money by WhatsApp or phone. Asking for help is always free.',
 'No pudimos cargar Google. Revisá la conexión o el bloqueador de anuncios y tocá de nuevo.':'We could not load Google. Check your connection or ad blocker and tap again.',
 'Google no permite entrar desde esta aplicación. Abrí la página en Chrome o Safari.':'Google does not allow signing in from this app. Open the page in Chrome or Safari.',
 'Abrir en el navegador':'Open in the browser',

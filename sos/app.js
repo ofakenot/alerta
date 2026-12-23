@@ -528,6 +528,7 @@ function renderAyuda(){
   if(S.view==='ayudar') return renderVoluntario(el);
   if(S.view==='cuenta') return renderCuenta(el);
   if(S.view==='perfil') return renderPerfil(el);
+  if(S.view==='donar') return renderDonar(el);
   if(S.view==='login') return renderLogin(el);
   el.innerHTML=
     `<div class="hero"><h1>${t('¿Qué necesitás?')}</h1></div>`+
@@ -537,15 +538,34 @@ function renderAyuda(){
       `<button class="big ayudar" data-f="ayudar"><b>${t('Ayudar a alguien')}</b><span>${t('Pedidos de ayuda en tu región')}</span></button>`+
     `</div>`+
     `<div class="card list minor">`+
+      (hayColecta()?`<button class="li" data-donar><span class="tx"><span class="nm">${t('Ayudar con dinero')}</span></span>${icon('chevron','chev')}</button>`:'')+
       `<button class="li" data-f="buscar"><span class="tx"><span class="nm">${t('Localizar a un conocido')}</span></span>${icon('chevron','chev')}</button>`+
       (standalone()?'':`<button class="li" data-install><span class="tx"><span class="nm">${t('Descargar la app')}</span></span>${icon('chevron','chev')}</button>`)+
     `</div>`+
     `<div class="sos">${t('¿Peligro de vida ahora?')} <a href="#911">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div>`+footer();
-  bindFooter(el); bindInstall(el);
+  bindFooter(el); bindInstall(el); bindDonar(el);
   $$('[data-f]',el).forEach(b=>b.onclick=()=>{ const f=b.dataset.f;
     if(f==='cuenta'){ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); return; }
     gate(f);
   });
+}
+
+/* ---------- ayudar con dinero: sólo muestra la colecta configurada, no pide cuenta ni datos ---------- */
+const https=u=>/^https:\/\/[^\s]+$/i.test(u||'');
+const colecta=()=>{ const d=C.donacion||{}; return Object.assign({},d,{enlaces:(d.enlaces||[]).filter(x=>https(x.url)),alias:d.titular?d.alias:''}); };
+const hayColecta=()=>{ const d=colecta(); return !!(d.enlaces.length||d.alias); };
+function bindDonar(el){ $$('[data-donar]',el).forEach(b=>b.onclick=()=>{ S.view='donar'; renderAyuda(); window.scrollTo(0,0); }); }
+function renderDonar(el){
+  const d=colecta();
+  el.innerHTML=`<div class="head"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button><h1>${t('Ayudar con dinero')}</h1></div>`+
+    `<div class="card">${d.titulo?`<h2>${esc(d.titulo)}</h2>`:''}${d.destino?`<p class="small" style="margin:8px 0 16px">${esc(d.destino)}</p>`:''}`+
+      d.enlaces.map(x=>`<a class="btn" style="margin-top:10px" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.nombre||t('Donar'))}</a><p class="small center" style="margin-top:6px">${t('Se abre')} ${esc(new URL(x.url).hostname)}</p>`).join('')+
+      (d.alias?`<div class="rv" style="padding:14px 0 6px">${row(t('Alias'),d.alias)}${row(t('A nombre de'),d.titular)}</div><button class="btn ghost" id="calias" type="button">${t('Copiar el alias')}</button>`:'')+`</div>`+
+    (d.responsable||https(d.rendicion)?`<div class="card rv">${d.responsable?row(t('Administra el dinero'),d.responsable):''}${https(d.rendicion)?`<div><span>${t('Cuentas')}</span><span><a href="${esc(d.rendicion)}" target="_blank" rel="noopener noreferrer">${t('Ver en qué se usó')}</a></span></div>`:''}</div>`:'')+
+    `<div class="gpsno"><b>${t('Cuidado con las estafas')}</b><br>${t('Rescate Paraguay nunca te pide dinero por WhatsApp ni por teléfono. Pedir ayuda es siempre gratis.')}</div>`+footer();
+  bindFooter(el);
+  $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); };
+  const c=$('#calias'); if(c) c.onclick=()=>{ const mal=()=>{ c.textContent=d.alias; }; navigator.clipboard?navigator.clipboard.writeText(d.alias).then(()=>{ c.textContent=t('Alias copiado'); },mal):mal(); };
 }
 
 /* ------------------------------------------------------------
