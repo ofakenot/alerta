@@ -556,6 +556,9 @@ const logged=()=>!!(store.get('auth',null)||profileOk(store.get('me',null)));
 /* Quien ayuda ve el teléfono de otras personas: tiene que entrar con Google. */
 const conGoogle=()=>!!store.get('auth',null);
 function runAction(f){
+  if(f==='pedido'){ S.pendingContact=null;
+    if(pedidoAbierto()){ S.gatePre=null; avisoAbierto(); return; }
+    buscarAbierto().then(ss=>{ if(ss&&S.view==='flow'&&S.flow==='pedido') avisoAbierto(); }); }
   if(f==='pedido'&&S.gatePre){ const pre=S.gatePre; S.gatePre=null; startFlow('pedido',pre); S.view='flow'; renderAyuda(); window.scrollTo(0,0); return; }
   if(f==='buscar'){ S.F={q:''}; S.view='buscar'; }
   else if(f==='ayudar'){ if(store.get('vol',null)){ S.view='ayudar'; const id=S.pendingContact; S.pendingContact=null; if(id) contactCase(id); } else startFlow('ayudar'); }
@@ -767,11 +770,12 @@ function saveMe(F,t){ store.set('me',Object.assign(store.get('me',{}),{nombre:F.
 async function finish(p,label){
   const btn=$('#t-ayuda #send'); if(btn){ btn.disabled=true; btn.textContent=t('Enviando…'); }
   if(S.F) saveMe(S.F,{local:p.telLocal});
-  if(p.type==='pedido') store.set('session',{id:p.id,tel:p.tel,token:null,label,ts:p.ts,sector:p.sector,sits:p.sits,lugar:[p.ciu,p.dep].filter(Boolean).join(', '),ref:p.ref,ppl:p.ppl});
+  if(p.type==='pedido') store.set('session',{id:p.id,tel:p.tel,token:null,mine:true,label,ts:p.ts,sector:p.sector,sits:p.sits,lugar:[p.ciu,p.dep].filter(Boolean).join(', '),ref:p.ref,ppl:p.ppl});
   renderAcct();
   const hist=store.get('hist',[]); hist.unshift({id:p.id,type:p.type,ts:p.ts,label,sent:false}); store.set('hist',hist.slice(0,30));
   await qPut(p);                        // siempre se graba local primero
   const state=await flush(p.id);
+  if(state==='activo'){ avisoAbierto(); return; }
   S.last={p,state}; S.view='confirm'; renderAyuda(); window.scrollTo(0,0);
 }
 /* Abre WhatsApp con el código ya escrito; la persona elige a quién mandarlo. */
@@ -827,15 +831,21 @@ async function flush(id){
   if(!API.on()) return 'local';
   if(!navigator.onLine){ bgSync(); return 'queued'; }
   if(!flushing) flushing=(async()=>{
-    const sent=[];
+    const sent=[], dup=[];
     for(const p of await qAll()){
       try{ const r=await API.call('submit_record',{p}); await qDel(p.id); sent.push(p.id);
         if(r&&r.token){ const ss=store.get('session',null); if(ss&&ss.id===p.id){ ss.token=r.token; store.set('session',ss); } } }
-      catch(e){ if(!e.status||e.status>=500) break; }
+      catch(e){
+        if(e.activo){ // la cuenta ya tiene un pedido abierto: éste no va, y se muestra el otro
+          await qDel(p.id); store.set('hist',store.get('hist',[]).filter(h=>h.id!==p.id)); dup.push(p.id);
+          const ss=store.get('session',null); if(ss&&ss.id===p.id){ store.set('session',null); await buscarAbierto(); }
+          continue; }
+        if(!e.status||e.status>=500) break; }
     }
-    markSent(sent); return sent;
+    markSent(sent); sent.dup=dup; return sent;
   })().finally(()=>{ flushing=null; });
   const sent=await flushing;
+  if(id&&sent.dup.includes(id)) return 'activo';
   if(id&&!sent.includes(id)){ bgSync(); return 'queued'; }
   return 'sent';
 }
@@ -1005,8 +1015,42 @@ const ESTADOS={
   recibido:{t:'Registrado',n:0,h:'Tu pedido está registrado',p:'Todavía no hay nadie asignado. Si es urgente, no esperes: llamá.'},
   derivado:{t:'Avisado a un organismo',n:1,h:'Ya avisamos a un organismo',p:'Mantené el teléfono libre y con batería: te pueden llamar.'},
   en_atencion:{t:'Con alguien a cargo',n:2,h:'Alguien ya se ocupa de tu pedido',p:'Un organismo o un voluntario tomó tu caso y te va a contactar.'},
-  ayudado:{t:'A salvo',n:3,h:'Marcado como a salvo',p:'El pedido está cerrado. Si volvés a necesitar ayuda, hacé uno nuevo.'}
+  ayudado:{t:'Ya recibió ayuda',n:3,h:'Marcado como ayudado',p:'El pedido está cerrado. Si volvés a necesitar ayuda, hacé uno nuevo.'}
 };
+const CONFIRMAR={t:'Confirmá si ya te ayudaron',n:2,h:'Un voluntario avisó que ya te ayudó',p:'Confirmalo para cerrar el pedido. Si no es así, avisanos y vuelve a la lista.'};
+/* pedido hecho desde esta cuenta; con el código también se puede mirar el de otra persona */
+const mio=ss=>!!(ss&&(ss.mine||store.get('hist',[]).some(h=>h.id===ss.id)));
+const porConfirmar=ss=>mio(ss)&&ss.estado==='ayudado'&&ss.por==='voluntario';
+const pedidoAbierto=()=>{ const ss=store.get('session',null); return mio(ss)&&(ss.estado!=='ayudado'||porConfirmar(ss))?ss:null; };
+function sesionDe(p){
+  store.set('session',{id:p.id,tel:p.tel,token:null,mine:true,label:(p.sitLabels||[p.sitLabel]).join(', '),ts:p.ts,sector:p.sector,sits:p.sits,
+    lugar:[p.ciu,p.dep].filter(Boolean).join(', '),ref:p.ref,ppl:p.ppl});
+  renderAcct();
+}
+function avisoAbierto(){
+  S.view='cuenta'; S.F=null; S.flow=''; go('ayuda'); renderAyuda(); window.scrollTo(0,0);
+  const close=openSheet(`<div class="cf911"><h2>${t('Ya tenés un pedido abierto')}</h2><p class="small">${t('Es uno por cuenta. Cuando te ayuden, cerralo y podés hacer otro. Si la situación empeoró, llamá al 911.')}</p>`+
+    `<a class="btn red" href="tel:${esc(C.emergencyTel)}">${t('Llamar al 911')}</a><button class="btn ghost" id="verP" style="margin-top:10px">${t('Ver mi pedido de rescate')}</button></div>`);
+  $('#verP').onclick=close;
+}
+/* pudo pedir ayuda desde otro teléfono con la misma cuenta */
+async function buscarAbierto(){
+  if(!API.on()||!API.user()||!navigator.onLine||pedidoAbierto()) return null;
+  try{ const p=await API.call('mi_pedido'); if(p&&!pedidoAbierto()&&!(await qAll()).some(x=>x.type==='pedido')) sesionDe(p); return pedidoAbierto(); }catch(_){ return null; }
+}
+function pedidoCerrado(){
+  stopPoll(); store.set('session',null); renderAcct();
+  if(S.tab==='ayuda'&&['cuenta','home'].includes(S.view)){ S.view='home'; renderAyuda(); window.scrollTo(0,0); }
+  const close=openSheet(`<div class="cf911"><h2>${t('Tu pedido se cerró')}</h2><p class="small">${t('Ya no aparece en las listas. Si volvés a necesitar ayuda, podés hacer uno nuevo.')}</p><button class="btn" id="okC">${t('Entendido')}</button></div>`);
+  $('#okC').onclick=close;
+}
+/* guarda el estado que llegó; true si el pedido propio quedó cerrado */
+function anotarEstado(cur,r){
+  Object.assign(cur,{estado:r.estado,por:r.por||null,at:r.actualizado||new Date().toISOString(),sector:r.sector||cur.sector}); store.set('session',cur);
+  if(!mio(cur)||r.estado!=='ayudado'||r.por==='voluntario') return false;
+  API.call('mi_pedido').catch(()=>{});                       // si lo cerró el equipo, libera la cuenta
+  pedidoCerrado(); return true;
+}
 /* pedido hecho en este teléfono que todavía no llegó al servidor */
 const unsent=id=>{ const h=store.get('hist',[]).find(x=>x.id===id); return !!(h&&!h.sent); };
 /* llamar siempre está primero: 911 y, si corresponde, el organismo del caso */
@@ -1033,7 +1077,7 @@ function avatar(me,size){
 }
 function sessionCard(){
   const ss=store.get('session',null); if(!ss) return '';
-  const E=ESTADOS[ss.estado]||ESTADOS.recibido;
+  const E=porConfirmar(ss)?CONFIRMAR:ESTADOS[ss.estado]||ESTADOS.recibido;
   return `<button class="card act mine" data-f="cuenta">`+
     `<span class="tx"><b>${t('Tu pedido de rescate')}</b><span>${esc(ss.id)} · ${esc(t(unsent(ss.id)?'Todavía sin enviar':E.t))}${ss.at?' · '+esc(ago(ss.at)):''}</span></span>${icon('chevron','chev')}</button>`;
 }
@@ -1077,7 +1121,7 @@ function renderCuenta(el){
     };
     return;
   }
-  const off=unsent(ss.id), E=ESTADOS[ss.estado]||ESTADOS.recibido, fin=E.n===3;
+  const off=unsent(ss.id), conf=porConfirmar(ss), E=conf?CONFIRMAR:ESTADOS[ss.estado]||ESTADOS.recibido, fin=E.n===3;
   const sits=(ss.sits||[]).map(k=>{ const f=D.SITS.find(x=>x.k===k); return f?t(f.t):''; }).filter(Boolean).join(', ')||ss.label;
   const agua=(ss.sits||[]).some(k=>k==='inundada');
   const cuando=d=>new Date(d).toLocaleString({es:'es-PY',pt:'pt-BR',en:'en-GB'}[I.lang()],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -1085,6 +1129,7 @@ function renderCuenta(el){
     `<div class="resc ${fin?'fin':off?'off':'n'+E.n}"><div class="rk">${t('Pedido de rescate')} · ${esc(ss.id)}</div>`+
       `<h1>${t(off?'Tu pedido todavía no se envió':E.h)}</h1><p>${t(off?'Está guardado en este teléfono y se envía solo. Mientras tanto, llamá.':E.p)}</p>`+
       `<p class="rl" id="live" role="status"></p></div>`+
+    (conf?`<button class="btn green" id="confY" style="margin-top:12px">${t('Sí, ya me ayudaron')}</button><button class="btn ghost" id="confN" style="margin:10px 0 14px">${t('No, todavía necesito ayuda')}</button>`:'')+
     (fin?'':callButtons(ss.sector))+
     `<h2 class="sub">${t('Lo que informaste')}</h2><div class="card rv">`+
       (sits?row(t('Situación'),sits):'')+(ss.lugar?row(t('Lugar'),ss.lugar):'')+(ss.ref?row(t('Referencia'),ss.ref):'')+
@@ -1092,7 +1137,7 @@ function renderCuenta(el){
     (fin||!agua?'':`<h2 class="sub">${t('Mientras esperás')}</h2><div class="card"><ul class="tips">`+
       D.GUIDE.find(g=>g.k==='durante').items.slice(0,4).map(x=>`<li>${esc(t(x))}</li>`).join('')+`</ul></div>`)+
     (fin?'':waCodigo(ss.id))+
-    (fin?'':`<button class="btn ghost" id="helped" style="margin-top:14px">${t('Ya estoy a salvo')}</button>`)+
+    (fin||conf?'':`<button class="btn green" id="helped" style="margin-top:14px">${t('Ya me ayudaron')}</button>`)+
     `<button class="lnk" id="out" style="margin:12px auto 0;display:flex">${t('Salir de este teléfono')}</button></div></div>`;
   $('.back',el).onclick=()=>{ stopPoll(); S.view='home'; renderAyuda(); };
   const live=$('#live');
@@ -1104,21 +1149,27 @@ function renderCuenta(el){
     try{ const r=await fetchStatus(ss);
       if(!r){ live.textContent=t('No encontramos este pedido en el sistema. Si seguís en peligro, llamá al 911.'); return; }
       const cur=store.get('session',null); if(!cur||cur.id!==ss.id) return;
-      const changed=r.estado!==(cur.estado||'recibido'); Object.assign(cur,{estado:r.estado,at:r.actualizado||new Date().toISOString(),sector:r.sector||cur.sector});
-      store.set('session',cur); if(changed){ renderCuenta(el); return; }
+      const changed=r.estado!==(cur.estado||'recibido')||(r.estado==='ayudado'&&(r.por||null)!==(cur.por||null)); if(anotarEstado(cur,r)) return;
+      if(changed){ renderCuenta(el); return; }
       live.innerHTML=`<span class="dotlive"></span>${t('Último cambio:')} ${esc(ago(cur.at))}`;
     }catch(_){ live.textContent=t('No pudimos actualizar. Reintentamos en unos segundos.'); }
   };
   stopPoll(); tick(); S.poll=setInterval(tick,20000);
   const h=$('#helped'); if(h) h.onclick=()=>{
-    // cerrar un rescate no se puede deshacer: se confirma
-    const close=openSheet(`<div class="cf911"><h2>${t('¿Ya estás a salvo?')}</h2><p class="small">${t('Cerramos el pedido y dejan de buscarte. Confirmá sólo si todos están bien.')}</p>`+
-      `<button class="btn" id="safeY">${t('Sí, estamos a salvo')}</button><button class="btn ghost" id="safeN" style="margin-top:10px">${t('No, todavía necesito ayuda')}</button></div>`);
+    // cerrar un pedido no se puede deshacer: se confirma
+    const close=openSheet(`<div class="cf911"><h2>${t('¿Ya te ayudaron?')}</h2><p class="small">${t('Cerramos el pedido, sale de las listas y dejan de buscarte. Confirmá sólo si todos están bien.')}</p>`+
+      `<button class="btn" id="safeY">${t('Sí, ya me ayudaron')}</button><button class="btn ghost" id="safeN" style="margin-top:10px">${t('No, todavía necesito ayuda')}</button></div>`);
     $('#safeN').onclick=close; $('#safeY').onclick=()=>{ close(); safe(); }; };
   const safe=async()=>{
     const cur=store.get('session',null);
+    if(unsent(cur.id)&&flushing) await flushing.catch(()=>{});
+    if(unsent(cur.id)){ await qDel(cur.id); pedidoCerrado(); return; }      // nunca salió del teléfono
     if(API.on()){ try{ await API.call('mark_helped',{id:cur.id,tel:cur.tel,token:cur.token,por:'persona'}); }catch(_){ live.textContent=t('No pudimos avisar ahora. Probá de nuevo.'); return; } }
-    cur.estado='ayudado'; cur.at=new Date().toISOString(); store.set('session',cur); renderCuenta(el); };
+    pedidoCerrado(); };
+  const cy=$('#confY'); if(cy){ cy.onclick=()=>{ cy.disabled=true; safe().finally(()=>{ cy.disabled=false; }); };
+    $('#confN').onclick=async()=>{ const cur=store.get('session',null);
+      try{ await API.call('reopen',{id:cur.id,tel:cur.tel}); }catch(_){ live.textContent=t('No pudimos avisar ahora. Probá de nuevo.'); return; }
+      Object.assign(cur,{estado:'recibido',por:'persona',at:new Date().toISOString()}); store.set('session',cur); renderCuenta(el); }; }
   $('#out').onclick=()=>{ stopPoll(); store.set('session',null); renderAcct(); S.view='home'; renderAyuda(); };
 }
 
@@ -1179,8 +1230,7 @@ async function contactCase(id){
   loadCases();
 }
 async function helpedCase(id){
-  const vol=store.get('vol',null);
-  try{ await API.call('mark_helped',{id,tel:vol&&vol.tel,token:vol&&vol.token,por:'voluntario'});
+  try{ await API.call('mark_helped',{id,tel:store.get('contacted',{})[id],por:'voluntario'});
     const m=store.get('contacted',{}); delete m[id]; store.set('contacted',m);
   }catch(_){ alertBox(t('No pudimos marcarlo ahora. Probá de nuevo.')); }
   loadCases();
@@ -1352,6 +1402,7 @@ async function onGoogle(resp){
       const vol=await API.call('load_volunteer'), mio=store.get('vol',null); if(vol) store.set('vol',vol);
       else if(mio) await API.call('register_volunteer',{p:mio});   // se registró antes de entrar con esta cuenta
     }catch(_){}
+    await buscarAbierto();
     S.pf=null; renderAcct();
     if(S.gateNext||S.view==='login') afterLogin();
     else if(S.view==='perfil') renderAyuda();
@@ -1473,5 +1524,10 @@ initGoogle();
 let lastTouch=0; document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lastTouch<300&&!e.target.closest('#map,input,textarea,select')) e.preventDefault(); lastTouch=n; },{passive:false});
 loadAlerts(); loadDMH();
 setInterval(loadAlerts,5*60e3); setInterval(loadDMH,10*60e3);
-if(navigator.onLine) setTimeout(()=>flush(),1500);
+if(navigator.onLine) setTimeout(async()=>{ await flush();
+  // si mientras tanto lo cerraron, que no siga apareciendo
+  const ss=store.get('session',null); if(!ss){ if(await buscarAbierto()&&S.view==='home') renderAyuda(); return; }
+  if(unsent(ss.id)||S.view==='cuenta') return;
+  try{ const r=await fetchStatus(ss), cur=store.get('session',null); if(r&&cur&&cur.id===ss.id&&!anotarEstado(cur,r)&&S.view==='home'&&S.tab==='ayuda') renderAyuda(); }catch(_){}
+},1500);
 })();

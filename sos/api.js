@@ -56,8 +56,17 @@ function keep(j,extra){
     exp:Date.now()+((+(j.expiresIn||j.expires_in)||3600)-120)*1000 },extra||{});
   S.set(a); return a;
 }
-let pending=null;
+let pending=null, otra=null;
+/* Quien pidió ayuda sin Google y después entró con una cuenta que ya existía cambia de uid:
+   se guarda la sesión anterior sólo para poder cerrar ese pedido. */
+async function comoAntes(fn){
+  const a=S.get(); if(!a||!a.antes) return null;
+  const j=await post(`https://securetoken.googleapis.com/v1/token?key=${KEY}`,'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.antes),true);
+  otra={uid:j.user_id,idToken:j.id_token};
+  try{ return await fn(); }finally{ otra=null; }
+}
 async function token(){
+  if(otra) return otra;
   const a=S.get();
   if(a&&a.idToken&&a.exp>Date.now()) return a;
   if(pending) return pending;
@@ -84,6 +93,7 @@ const commit=writes=>req('POST',`${BASE}:commit`,{writes});
 const W={
   create:(p,data)=>({update:{name:`${ROOT}/${p}`,fields:fields(data)},currentDocument:{exists:false}}),
   set:(p,data)=>({update:{name:`${ROOT}/${p}`,fields:fields(data)}}),
+  del:p=>({delete:`${ROOT}/${p}`}),
   patch:(p,data)=>({update:{name:`${ROOT}/${p}`,fields:fields(data)},updateMask:{fieldPaths:Object.keys(data)},currentDocument:{exists:true}})
 };
 async function run(parent,collection,filters,lim){
@@ -117,6 +127,39 @@ const redDe=p=>p.terminos?Promise.race([red(),new Promise(r=>setTimeout(()=>r(nu
 const conFicha=(p,tipo)=>self.FICHA?Object.assign(p,{_ficha:FICHA.guardar(FICHA[tipo](p))}):p;
 const firstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
 
+/* ---------- un pedido abierto por cuenta ----------
+   activos/{uid} es la traba: se crea junto con el pedido y las reglas sólo dejan borrarla
+   cuando ese pedido figura como ayudado. */
+async function abierto(){
+  const a=await token(), l=await getDoc(`activos/${a.uid}`); if(!l) return null;
+  const ped=await getDoc(`pedidos/${l.id}`);
+  if(ped&&ped.estado==='ayudado'){ await commit([W.del(`activos/${a.uid}`)]); return null; }   // lo cerró el equipo
+  return ped;
+}
+async function enviarPedido(p,w){
+  try{ await commit(w); return; }
+  catch(e){
+    if(![400,403,409].includes(e.status)) throw e;
+    const ab=await abierto();
+    if(ab&&ab.id===p.id) return;                                   // ya estaba enviado
+    if(ab) throw Object.assign(new Error('ya hay un pedido abierto'),{status:409,activo:ab.id});
+    if(await getDoc(`pedidos/${p.id}`).catch(()=>null)) return;    // enviado y ya cerrado
+    await commit(w);
+  }
+}
+async function clavesBusqueda(ped){ return [await sha('n:'+normName(ped.nombre)),await sha('t:'+ped.tel)]; }
+/* cierra el pedido: todo o nada. Desaparece para los voluntarios y se borra el teléfono compartido. */
+async function cerrar(ped,uid,key){
+  const id=ped.id, t=now(), l=await getDoc(`activos/${uid}`), w=[];
+  if(ped.estado!=='ayudado'){
+    w.push(W.patch(`pedidos/${id}`,{estado:'ayudado',actualizado:t}),W.patch(`estados/${key}`,{estado:'ayudado',actualizado:t,por:'persona'}));
+    for(const k of await clavesBusqueda(ped)) w.push(W.patch(`busqueda/${k}/casos/${id}`,{estado:'ayudado',actualizado:t}));
+    if(ped.visibleVoluntarios) w.push(W.del(`publico/${id}`),W.del(`contacto/${id}`));
+  }
+  if(l&&l.id===id) w.push(W.del(`activos/${uid}`));
+  if(w.length) await commit(w);
+}
+
 /* ---------- funciones ---------- */
 const FN={
   async submit_record({p}){
@@ -135,7 +178,8 @@ const FN={
           ts,estado:'recibido',actualizado:lleg,bk:[kn,kt]}));
         w.push(W.create(`contacto/${p.id}`,{uid,tel:p.tel}));
       }
-      try{ await commit(w); }catch(e){ if(e.status!==409) throw e; }   // 409: ya estaba enviado
+      w.push(W.create(`activos/${uid}`,{uid,id:p.id,ts:lleg}));
+      await enviarPedido(p,w);
       return {token:key};
     }
     if(p.type==='seguridad'){
@@ -152,29 +196,20 @@ const FN={
   async case_status({id,tel,token:key}){
     return getDoc(`estados/${key||await stateKey(id,tel)}`);
   },
+  /* La persona cierra su pedido. El aviso de un voluntario sólo lo saca de la lista:
+     falta que la persona lo confirme. */
   async mark_helped({id,tel,token:key,por}){
-    const a=await token(), t=now(), w=[];
+    const a=await token(), t=now();
     key=key||await stateKey(id,tel);
-    w.push(W.patch(`estados/${key}`,{estado:'ayudado',actualizado:t,por}));
-    await commit(w);
-    // lo demás es mejor esfuerzo: depende de quién marca
-    const extra=[];
     if(por==='voluntario'){
-      const pub=await getDoc(`publico/${id}`).catch(()=>null);
-      extra.push(W.patch(`publico/${id}`,{estado:'ayudado',actualizado:t,por}));
-      for(const k of (pub&&pub.bk)||[]) extra.push(W.patch(`busqueda/${k}/casos/${id}`,{estado:'ayudado',actualizado:t}));
-    }else{
-      const ped=await getDoc(`pedidos/${id}`).catch(()=>null);
-      if(ped&&ped.uid===a.uid){
-        extra.push(W.patch(`pedidos/${id}`,{estado:'ayudado',actualizado:t}));
-        const kn=await sha('n:'+normName(ped.nombre)), kt=await sha('t:'+ped.tel);
-        extra.push(W.patch(`busqueda/${kn}/casos/${id}`,{estado:'ayudado',actualizado:t}));
-        extra.push(W.patch(`busqueda/${kt}/casos/${id}`,{estado:'ayudado',actualizado:t}));
-        if(ped.visibleVoluntarios) extra.push(W.patch(`publico/${id}`,{estado:'ayudado',actualizado:t,por}));
-      }
+      await commit([W.patch(`publico/${id}`,{estado:'ayudado',actualizado:t,por}),W.patch(`estados/${key}`,{estado:'ayudado',actualizado:t,por})]);
+      return {ok:true};
     }
-    for(const x of extra){ try{ await commit([x]); }catch(_){} }
-    return {ok:true};
+    const ped=await getDoc(`pedidos/${id}`).catch(e=>{ if(e.status===403) return null; throw e; });
+    if(ped&&ped.uid===a.uid){ await cerrar(ped,a.uid,key); return {ok:true}; }
+    if(!otra&&(S.get()||{}).antes){ const r=await comoAntes(()=>FN.mark_helped({id,tel,token:key,por})); if(r) return r; }
+    if(!otra) await commit([W.patch(`estados/${key}`,{estado:'ayudado',actualizado:t,por})]);   // entró con el código desde otro teléfono
+    return otra?null:{ok:true};
   },
   async register_volunteer({p}){
     const a=await token();
@@ -223,12 +258,12 @@ const FN={
   /* Google: la credencial de Google Identity Services se cambia por una sesión de Firebase.
      Si había sesión anónima, se vincula para no perder lo ya enviado. */
   async google_login({credential}){
-    const a=S.get(), body={postBody:`id_token=${credential}&providerId=google.com`,requestUri:location.origin,returnSecureToken:true,returnIdpCredential:true};
+    const a=S.get(), antes=a&&(a.anon?a.refreshToken:a.antes), previo=a&&a.uid, body={postBody:`id_token=${credential}&providerId=google.com`,requestUri:location.origin,returnSecureToken:true,returnIdpCredential:true};
     const url=`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${KEY}`;
     let j;
     try{ j=await post(url,Object.assign({},body,a&&a.anon&&a.idToken&&a.exp>Date.now()?{idToken:a.idToken}:{})); }
     catch(e){ if(!/FEDERATED_USER_ID_ALREADY_LINKED|CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(e.code||'')) throw e; j=await post(url,body); }
-    const s=keep(j,{anon:false,email:j.email||'',name:j.displayName||j.fullName||'',photo:j.photoUrl||''});
+    const s=keep(j,{anon:false,email:j.email||'',name:j.displayName||j.fullName||'',photo:j.photoUrl||'',antes:a&&a.anon&&previo===j.localId?undefined:antes||undefined});
     return {token:s.uid,uid:s.uid,email:s.email,name:s.name,photo:s.photo};
   },
   /* panel del equipo: usuario y contraseña (Firebase Auth) */
@@ -256,6 +291,16 @@ const FN={
     const out=await req('POST',`${BASE}:runQuery`,{structuredQuery:q});
     return (out||[]).filter(x=>x.document).map(x=>Object.assign({_id:x.document.name.split('/').pop()},obj(x.document.fields)));
   },
+  /* el pedido abierto de esta cuenta, para seguirlo desde cualquier teléfono */
+  async mi_pedido(){ return S.get()?abierto():null; },
+  /* un voluntario avisó que ayudó y la persona dice que no: vuelve a la lista */
+  async reopen({id,tel}){
+    const a=await token(), t=now(), ped=await getDoc(`pedidos/${id}`).catch(()=>null);
+    if(!ped||ped.uid!==a.uid){ if(!otra&&(S.get()||{}).antes) return comoAntes(()=>FN.reopen({id,tel})); throw Object.assign(new Error('no es tu pedido'),{status:403}); }
+    const w=[W.patch(`estados/${await stateKey(id,tel)}`,{estado:'recibido',actualizado:t,por:'persona'})];
+    if(ped.visibleVoluntarios) w.push(W.patch(`publico/${id}`,{estado:'recibido',actualizado:t,por:'persona'}));
+    await commit(w); return {ok:true};
+  },
   async admin_case({id}){ return getDoc(`pedidos/${id}`); },
   async admin_update({id,estado}){
     const t=now(), ped=await getDoc(`pedidos/${id}`);
@@ -265,6 +310,7 @@ const FN={
       W.patch(`busqueda/${kn}/casos/${id}`,{estado,actualizado:t}),W.patch(`busqueda/${kt}/casos/${id}`,{estado,actualizado:t})];
     if(ped.visibleVoluntarios) w.push(W.patch(`publico/${id}`,{estado,actualizado:t,por:'organismo'}));
     await commit([w.shift()]);                                  // si el pedido no se guarda, el panel lo tiene que saber
+    if(estado==='ayudado') w.push(W.del(`activos/${ped.uid}`));   // puede volver a pedir ayuda
     for(const x of w){ try{ await commit([x]); }catch(_){} }
     return {ok:true};
   },

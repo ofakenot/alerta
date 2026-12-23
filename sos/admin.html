@@ -98,7 +98,7 @@ function ago(ts){ const t=Date.parse(ts); if(!t) return '';
   const d=Math.round(h/24); return 'hace '+d+(d===1?' día':' días'); }
 const fecha=ts=>{ const d=new Date(ts); return isNaN(d)?'':d.toLocaleString('es-PY',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); };
 const prio=p=>p===1?'<span class="pill p1">Máxima</span>':p===2?'<span class="pill p2">Alta</span>':'<span class="pill p3">Normal</span>';
-const estadoPill=e=>e==='ayudado'?'<span class="pill ok">Ayudado</span>':`<span class="pill ${e==='en_atencion'?'p2':'p3'}">${esc(ESTADOS[e]||e||'—')}</span>`;
+const estadoPill=(e,dudoso)=>dudoso?'<span class="pill p2">Falta confirmar</span>':e==='ayudado'?'<span class="pill ok">Ayudado</span>':`<span class="pill ${e==='en_atencion'?'p2':'p3'}">${esc(ESTADOS[e]||e||'—')}</span>`;
 
 /* ---------- acceso: usuario y contraseña ---------- */
 function loginView(msg,uid){
@@ -148,7 +148,8 @@ async function sync(full){
 const vals=c=>Object.values(S.data[c]||{});
 /* un voluntario no puede tocar pedidos/, sólo su vista en publico/: vale el cambio más nuevo */
 function pedidos(){ return vals('pedidos').map(p=>{ const u=(S.data.publico||{})[p._id];
-  return u&&String(u.actualizado)>String(p.actualizado)?Object.assign({},p,{estado:u.estado,actualizado:u.actualizado}):p; }); }
+  return u&&String(u.actualizado)>String(p.actualizado)?Object.assign({},p,{estado:u.estado,actualizado:u.actualizado,
+    dudoso:u.estado==='ayudado'&&u.por==='voluntario'}):p; }); }   // dudoso: lo dijo el voluntario, falta que la persona confirme
 const quienesContactaron=id=>[...new Set(vals('accesos').filter(a=>a.caso===id).map(a=>a.uid))].map(u=>(S.data.voluntarios||{})[u]).filter(Boolean);
 const casosDe=uid=>[...new Set(vals('accesos').filter(a=>a.uid===uid).map(a=>a.caso))];
 
@@ -187,7 +188,7 @@ async function load(full){
 }
 function kpis(l){
   const k=$('#kpis'); if(!k) return; let r=[];
-  if(S.tab==='pedidos'){ const ab=l.filter(p=>p.estado!=='ayudado');
+  if(S.tab==='pedidos'){ const ab=l.filter(p=>p.estado!=='ayudado'||p.dudoso);
     r=[['Pedidos abiertos',ab.length],['Prioridad máxima',ab.filter(p=>p.prio===1).length],['Personas en esos pedidos',ab.reduce((a,p)=>a+(+p.ppl||1),0)],['Ya ayudados',l.length-ab.length]]; }
   else if(S.tab==='voluntarios'){ const act=l.filter(v=>casosDe(v._id).length);
     r=[['Voluntarios',l.length],['Contactaron a alguien',act.length],['Con bote o 4x4',l.filter(v=>(v.recursos||[]).some(x=>x==='bote'||x==='4x4')).length],['Personal de salud',l.filter(v=>(v.recursos||[]).includes('salud')).length]]; }
@@ -210,7 +211,7 @@ function cardPedido(p){
     dl([['Lugar',[p.ciu,p.dep].filter(Boolean).join(', ')],['Personas',String(p.ppl||1)+((p.vuln||[]).length?' · '+F.lista(D.VULN,p.vuln):'')],
       ['Necesita',F.lista(D.NEEDS,p.needs)],['WhatsApp',F.tel(p.tel)],['GPS',p.coords?`Sí, ± ${p.coords.acc} m`:'No compartió'],['IP',ipTxt(p.red)],
       ['Contactado por',c.map(v=>F.nombre(v.nombre)).join(', ')]])+
-    `<div style="margin-top:10px">${estadoPill(p.estado)}</div></button>`;
+    `<div style="margin-top:10px">${estadoPill(p.estado,p.dudoso)}</div></button>`;
 }
 function cardVol(v){
   const n=casosDe(v._id).length;
@@ -224,7 +225,7 @@ function paint(){
   const foco=document.activeElement&&document.activeElement.dataset, fp=foco&&(foco.ped||foco.vol);
   let list=(S.tab==='pedidos'?pedidos():S.tab==='voluntarios'?vals('voluntarios'):S.data[S.tab]).filter(match);
   kpis(list);
-  if(S.tab==='pedidos'&&S.estado) list=list.filter(p=>p.estado===S.estado);
+  if(S.tab==='pedidos'&&S.estado) list=list.filter(p=>p.estado===S.estado&&!(p.dudoso&&S.estado==='ayudado'));
   if(S.tab==='voluntarios'&&S.rec) list=list.filter(v=>(v.recursos||[]).includes(S.rec));
   if(!list.length){ box.innerHTML=`<div class="card empty">${S.dep||S.q||S.estado||S.rec?'Nadie coincide con los filtros.':S.tab==='voluntarios'?'Todavía no se registró ningún voluntario.':'Nada por acá.'}</div>`; return; }
   const aviso=S.tope&&S.tope[S.tab]?`<p class="warn">Se muestran los ${TOPE} más recientes. Hay más en el servidor.</p>`:'';
@@ -232,7 +233,8 @@ function paint(){
     list.sort((a,b)=>(a.prio||9)-(b.prio||9)||String(a.ts).localeCompare(String(b.ts)));   // primero lo grave, después quien más espera
     const ab=list.filter(p=>p.estado!=='ayudado'&&p.estado!=='en_atencion');
     box.innerHTML=aviso+grupo('Peligro de vida',ab.filter(p=>p.prio===1),cardPedido)+grupo('Esperan respuesta',ab.filter(p=>p.prio!==1),cardPedido)+
-      grupo('En atención',list.filter(p=>p.estado==='en_atencion'),cardPedido)+grupo('Ya ayudados',list.filter(p=>p.estado==='ayudado').reverse(),cardPedido);
+      grupo('En atención',list.filter(p=>p.estado==='en_atencion'),cardPedido)+grupo('Un voluntario dice que ya ayudó, falta que la persona confirme',list.filter(p=>p.dudoso),cardPedido)+
+      grupo('Ya ayudados',list.filter(p=>p.estado==='ayudado'&&!p.dudoso).reverse(),cardPedido);
   }else if(S.tab==='voluntarios'){
     list.sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
     const con=v=>casosDe(v._id).length>0;
@@ -279,9 +281,9 @@ function ficha(o,g,cab,extra,acts){
 const links=(t,l)=>l.length?`<h3>${t}</h3>`+l.join(''):'';
 function verPedido(id){
   const p=pedidos().find(x=>x._id===id); if(!p) return;
-  const {d,close}=ficha(p,F.pedido(p),`${esc(p.id)} · ${esc(ago(p.ts))} · ${prio(p.prio)} ${estadoPill(p.estado)}`,
+  const {d,close}=ficha(p,F.pedido(p),`${esc(p.id)} · ${esc(ago(p.ts))} · ${prio(p.prio)} ${estadoPill(p.estado,p.dudoso)}`,
     links('Voluntarios que lo contactaron',quienesContactaron(id).map(v=>`<div class="row"><span>${esc(F.nombre(v.nombre))}</span><span><button class="btn o" data-vol="${esc(v._id)}">Ver ficha</button></span></div>`)),
-    Object.keys(ESTADOS).filter(k=>k!==p.estado).map(k=>`<button class="btn ${k==='ayudado'?'g':'o'}" data-e="${k}">${ESTADOS[k]}</button>`).join(''));
+    Object.keys(ESTADOS).filter(k=>k!==p.estado||p.dudoso).map(k=>`<button class="btn ${k==='ayudado'?'g':'o'}" data-e="${k}">${ESTADOS[k]}</button>`).join(''));
   $$('[data-e]',d).forEach(b=>b.onclick=async()=>{ const e=b.dataset.e, bs=$$('[data-e]',d); bs.forEach(x=>x.disabled=true); b.textContent='Guardando…';
     try{ await API.call('admin_update',{id,estado:e}); Object.assign(S.data.pedidos[id],{estado:e,actualizado:new Date().toISOString()}); close(); paint(); }
     catch(_){ bs.forEach(x=>x.disabled=false); b.textContent=ESTADOS[e]; const m=$('#ferr',d); m.hidden=false; m.textContent='No pudimos guardar el cambio. Probá de nuevo.'; } });
@@ -290,7 +292,7 @@ function verVoluntario(uid){
   const v=(S.data.voluntarios||{})[uid]; if(!v) return; const ps=pedidos();
   ficha(v,F.voluntario(v),`Voluntario · ${esc(v.id||'')}`,
     links('Pedidos que contactó',casosDe(uid).map(c=>{ const p=ps.find(x=>x._id===c);
-      return `<div class="row"><span>${esc(c)}${p?' · '+esc(F.nombre(p.nombre)):''}</span><span>${p?estadoPill(p.estado)+` <button class="btn o" data-ped="${esc(c)}">Ver ficha</button>`:''}</span></div>`; })),'');
+      return `<div class="row"><span>${esc(c)}${p?' · '+esc(F.nombre(p.nombre)):''}</span><span>${p?estadoPill(p.estado,p.dudoso)+` <button class="btn o" data-ped="${esc(c)}">Ver ficha</button>`:''}</span></div>`; })),'');
 }
 
 /* ---------- arranque ---------- */

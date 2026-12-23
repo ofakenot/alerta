@@ -13,6 +13,8 @@ service cloud.firestore {
     function mine() { return signed() && request.resource.data.uid == me(); }
     function owner() { return signed() && resource.data.uid == me(); }
     function only(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    // el pedido abierto de esta cuenta (uno solo): ver activos/
+    function abierto(id) { return getAfter(/databases/$(database)/documents/activos/$(me())).data.id == id; }
     function small() { return request.resource.size() < 120000; }
 
     match /staff/{uid} { allow get: if signed() && uid == me(); }
@@ -30,9 +32,17 @@ service cloud.firestore {
 
     // Pedido completo: dueño y organismos
     match /pedidos/{id} {
-      allow create: if mine() && request.resource.data.id == id && small();
+      allow create: if mine() && request.resource.data.id == id && small() && abierto(id);
       allow read: if owner() || staff();
-      allow update: if staff() || (owner() && only(['estado','actualizado']));
+      allow update: if staff() || (owner() && only(['estado','actualizado']) && request.resource.data.estado == 'ayudado');
+    }
+
+    // Un pedido abierto por cuenta: existe mientras el pedido no figure como ayudado.
+    match /activos/{uid} {
+      allow get: if signed() && (uid == me() || staff());
+      allow create: if uid == me() && mine() && getAfter(/databases/$(database)/documents/pedidos/$(request.resource.data.id)).data.uid == me();
+      allow delete: if staff() || (signed() && uid == me()
+                      && getAfter(/databases/$(database)/documents/pedidos/$(resource.data.id)).data.estado == 'ayudado');
     }
 
     // Estado del pedido: la clave es sha256(id:tel). Quien la conoce puede verlo y marcar "ayudado".
@@ -40,19 +50,21 @@ service cloud.firestore {
       allow get: if signed();
       allow create: if mine();
       allow update: if staff() || (signed() && only(['estado','actualizado','por'])
-                      && request.resource.data.estado in ['en_atencion','ayudado']);
+                      && (request.resource.data.estado in ['en_atencion','ayudado'] || (owner() && request.resource.data.estado == 'recibido')));
     }
 
     // Vista para voluntarios: sin ubicación ni documento. Sólo pedidos que lo aceptaron.
     match /publico/{id} {
-      allow create: if mine() && getAfter(/databases/$(database)/documents/pedidos/$(id)).data.uid == me();
+      allow create: if mine() && getAfter(/databases/$(database)/documents/pedidos/$(id)).data.uid == me() && abierto(id);
+      allow delete: if owner() || staff();
       allow read: if vol() || staff();
       allow update: if staff() || ((vol() || owner()) && only(['estado','actualizado','por'])
-                      && request.resource.data.estado in ['en_atencion','ayudado']);
+                      && (request.resource.data.estado in ['en_atencion','ayudado'] || (owner() && request.resource.data.estado == 'recibido')));
     }
     match /contacto/{id} {
       allow create: if mine() && getAfter(/databases/$(database)/documents/pedidos/$(id)).data.uid == me();
-      allow get: if vol() || staff();
+      allow get: if staff() || (vol() && get(/databases/$(database)/documents/publico/$(id)).data.estado != 'ayudado');
+      allow delete: if owner() || staff();
     }
     match /accesos/{a} {
       allow create: if vol() && mine();

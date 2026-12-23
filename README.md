@@ -57,6 +57,7 @@ esa misma cuenta, así no pierde lo ya enviado.
 | Colección | Qué guarda | Quién lee |
 |---|---|---|
 | `pedidos/{id}` | el pedido completo, con ubicación y documento | la persona y el equipo |
+| `activos/{uid}` | el pedido abierto de cada cuenta; las reglas no dejan tener dos | la persona y el equipo |
 | `estados/{sha256(id:tel)}` | estado del pedido | quien tenga el código y el número |
 | `publico/{id}` | nombre de pila, ciudad, personas y necesidades | voluntarios registrados |
 | `contacto/{id}` | teléfono de la persona | voluntarios, y queda registro en `accesos/` |
@@ -67,6 +68,11 @@ esa misma cuenta, así no pierde lo ya enviado.
 | `staff/{uid}` | quién entra al panel | — |
 
 La ubicación exacta y el documento **nunca** salen de `pedidos/`.
+
+**Cierre:** cuando la persona toca "Ya me ayudaron", en una sola escritura el pedido pasa a
+`ayudado`, se borran `publico/` y `contacto/` y se libera `activos/`. Queda en el panel como
+historial. Si quien avisa es un voluntario, sale de la lista pero la persona tiene que
+confirmarlo; si dice que no, vuelve a aparecer.
 
 Cada pedido y cada voluntario llevan además `_ficha`, un mapa con los datos ya
 formateados (Persona, Contacto, Lugar…), que queda primero en la consola de Firestore.
