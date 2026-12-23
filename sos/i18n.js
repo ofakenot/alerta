@@ -13,6 +13,11 @@ const LANGS = [['es','Español'],['pt','Português'],['en','English']];
 const HTML_LANG = { es:'es-PY', pt:'pt-BR', en:'en' };
 
 const PT = {
+'No pudimos cargar Google. Revisá la conexión o el bloqueador de anuncios y tocá de nuevo.':'Não conseguimos carregar o Google. Verifique a conexão ou o bloqueador de anúncios e toque de novo.',
+'Google no permite entrar desde esta aplicación. Abrí la página en Chrome o Safari.':'O Google não permite entrar por este aplicativo. Abra a página no Chrome ou no Safari.',
+'Abrir en el navegador':'Abrir no navegador',
+'Copiar el enlace':'Copiar o link',
+'Enlace copiado':'Link copiado',
 'Cancelar':'Cancelar',
 '¿Cuál es tu dirección?':'Qual é o seu endereço?',
 'Calle, barrio y ciudad. La ve sólo el equipo.':'Rua, bairro e cidade. Só a equipe vê.',
@@ -444,6 +449,11 @@ const PT = {
 };
 
 const EN = {
+'No pudimos cargar Google. Revisá la conexión o el bloqueador de anuncios y tocá de nuevo.':'We could not load Google. Check your connection or ad blocker and tap again.',
+'Google no permite entrar desde esta aplicación. Abrí la página en Chrome o Safari.':'Google does not allow signing in from this app. Open the page in Chrome or Safari.',
+'Abrir en el navegador':'Open in the browser',
+'Copiar el enlace':'Copy the link',
+'Enlace copiado':'Link copied',
 'Cancelar':'Cancel',
 '¿Cuál es tu dirección?':'What is your address?',
 'Calle, barrio y ciudad. La ve sólo el equipo.':'Street, neighbourhood and city. Only the team sees it.',

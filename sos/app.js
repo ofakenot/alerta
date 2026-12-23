@@ -943,19 +943,26 @@ function contactsHtml(list){
 
 /* ---------- botón de Google (portón y perfil) ---------- */
 const gOrigin=()=>(C.googleOrigins||[]).includes(location.origin);
+/* Google no deja entrar desde el navegador interno de WhatsApp, Instagram, Facebook, etc. */
+const enApp=()=>{ const u=navigator.userAgent; return /FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|musical_ly|; wv\)/i.test(u)||(/iPhone|iPad|iPod/.test(u)&&!/Safari\//.test(u)&&!navigator.standalone); };
 function gButton(){
+  if(enApp()){ const u=location.origin+location.pathname;
+    return `<div><p class="small">${t('Google no permite entrar desde esta aplicación. Abrí la página en Chrome o Safari.')}</p>`+
+      (/Android/.test(navigator.userAgent)?`<a class="btn sm" href="intent://${esc(u.replace(/^https?:\/\//,''))}#Intent;scheme=https;end">${t('Abrir en el navegador')}</a>`:`<button class="btn sm" id="gcopia" type="button">${t('Copiar el enlace')}</button>`)+`</div>`; }
   if(!gOrigin()) return `<p class="small">${t('El acceso con Google sólo funciona en el sitio oficial.')} <a class="tl" href="${esc((C.googleOrigins||[])[0]||'')}/alerta/sos/">${t('Abrir el sitio oficial')}</a></p>`;
   return `<button class="gbtn" id="gfake" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>${t('Continuar con Google')}</button>`;
 }
 function bindGoogle(el){
+  const gc=$('#gcopia',el); if(gc) gc.onclick=()=>{ const u=location.origin+location.pathname, ok=()=>{ gc.textContent=t('Enlace copiado'); };
+    navigator.clipboard?navigator.clipboard.writeText(u).then(ok,()=>{ gc.textContent=u; }):gc.textContent=u; };
   const gf=$('#gfake',el); if(!gf) return;
   if(S.gReady&&window.google){
     const box=$('#gbtn',el); box.innerHTML='';
-    try{ google.accounts.id.renderButton(box,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:I.lang(),width:Math.min(320,el.clientWidth-60)}); }
+    try{ google.accounts.id.renderButton(box,{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:I.lang(),width:Math.min(320,el.clientWidth-60)}); }
     catch(_){ box.innerHTML=gButton(); }
     return;
   }
-  gf.onclick=()=>{ const m=$('#gmsg',el); if(m) m.textContent=t(C.googleClientId?'Cargando Google…':'El acceso con Google se activa cuando el proyecto tenga su cuenta de Google configurada.'); };
+  gf.onclick=()=>{ const m=$('#gmsg',el); if(m) m.textContent=t(C.googleClientId?'Cargando Google…':'El acceso con Google se activa cuando el proyecto tenga su cuenta de Google configurada.'); initGoogle(); };
 }
 
 /* ---------- términos y privacidad ---------- */
@@ -1454,7 +1461,7 @@ async function eliminarCuenta(){
     if(!S.gReady||!window.google){ msg.textContent=t('Google todavía no cargó. Esperá unos segundos y tocá de nuevo.'); return; }
     dz.innerHTML='<div id="gdel"></div>'; msg.textContent=t('Para confirmar, entrá otra vez con la misma cuenta.');
     S.gConfirma=r=>{ if(dz.isConnected) hacer(r.credential); };
-    google.accounts.id.renderButton($('#gdel'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:I.lang(),width:Math.min(300,dz.clientWidth)});
+    google.accounts.id.renderButton($('#gdel'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:I.lang(),width:Math.min(300,dz.clientWidth)});
   };
 }
 function resizePhoto(file){
@@ -1465,12 +1472,16 @@ function resizePhoto(file){
     r.readAsDataURL(file); });
 }
 function initGoogle(){
-  if(!C.googleClientId||!navigator.onLine||!gOrigin()) return;
-  const sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true;
-  sc.onload=()=>{ try{ google.accounts.id.initialize({client_id:C.googleClientId,callback:onGoogle,auto_select:false,ux_mode:'popup'}); S.gReady=true;
-    if(S.tab==='ayuda'&&(S.view==='perfil'||S.view==='login')) renderAyuda(); }catch(_){} };
+  if(!C.googleClientId||S.gReady||S.gCarga||!gOrigin()||enApp()) return;
+  const sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true; S.gCarga=true;
+  const mal=()=>{ S.gCarga=false; sc.remove(); const m=$('#gmsg'); if(m) m.textContent=t('No pudimos cargar Google. Revisá la conexión o el bloqueador de anuncios y tocá de nuevo.'); };
+  sc.onerror=mal;
+  sc.onload=()=>{ try{ google.accounts.id.initialize({client_id:C.googleClientId,callback:onGoogle,auto_select:false,ux_mode:'popup'}); }catch(_){ mal(); return; }
+    S.gReady=true; S.gCarga=false;
+    if(S.tab==='ayuda'&&(S.view==='perfil'||S.view==='login')){ const el=$('#t-ayuda'), m=$('#gmsg',el); if(m) m.textContent=''; bindGoogle(el); } };   // sólo el botón: no pisa lo que la persona esté escribiendo
   document.head.appendChild(sc);
 }
+window.addEventListener('online',initGoogle);
 async function onGoogle(resp){
   const cf=S.gConfirma; S.gConfirma=null; if(cf&&$('#gdel')){ cf(resp); return; }   // está confirmando que elimina la cuenta
   const msg=$('#gmsg'); let r;
