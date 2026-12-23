@@ -83,6 +83,13 @@ Lo arma `sos/ficha.js`, el mismo código que usa el panel.
 términos que lo explican (`terminos`). Es mejor esfuerzo: si no responde en 1,5 s el
 pedido sale igual, con `red: null`. **No sirve para ubicar a una persona.**
 
+### Ubicación
+
+Es obligatoria para pedir ayuda: sin permiso no se puede seguir. Si el teléfono no logra
+ubicarse (`gpsFalla`) se elige de la lista. La persona confirma el punto en un dibujo de
+Paraguay (`geo.js`, sin red) y, si quiere, lo corrige sobre las calles de OpenStreetMap, que
+se cargan sólo cuando lo pide. `sectores` lista todos los servicios que corresponden al pedido.
+
 ### Panel del equipo — `sos/admin.html`
 
 **Piden ayuda** (por urgencia y estado, con ficha y cambio de estado) y **Quieren ayudar**

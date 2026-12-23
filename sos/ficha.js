@@ -44,7 +44,7 @@ self.FICHA={
   pedido:p=>limpio([
     persona(p), contacto(p),
     ['Lugar',[['Ciudad',p.ciu],['Departamento',p.dep],['Referencia',p.ref],
-      ['GPS',p.coords?`${p.coords.lat}, ${p.coords.lon} (± ${p.coords.acc} m)`:'No compartió su ubicación'],['Mapa',mapa(p.coords)]]],
+      ['GPS',p.coords?`${p.coords.lat}, ${p.coords.lon} (${p.coords.ajustada?'punto marcado por la persona':'± '+p.coords.acc+' m'})${p.coords.fuera?' · fuera de Paraguay, puede pedir para otra persona':p.coords.confirmada===false?' · la persona dice que NO está ahí':p.coords.confirmada?' · confirmado por la persona':''}`:p.gpsFalla?'El teléfono no logró ubicarse':'No compartió su ubicación'],['Mapa',mapa(p.coords)]]],
     ['Emergencia',[['Prioridad',PRIO[p.prio]||'Normal'],['Situación',(p.sitLabels||[p.sitLabel]).filter(Boolean).join(', ')],
       ['Necesita',lista(D.NEEDS,p.needs)],['Altura del agua',lbl(D.AGUA,p.agua)],['Desde',lbl(D.DESDE,p.desde)],
       ['Persona que falta',p.desaparecido?[nombre(p.desaparecido.nombre),lbl(D.EDAD,p.desaparecido.edad),p.desaparecido.visto&&'visto: '+lbl(D.VISTO,p.desaparecido.visto)].filter(Boolean).join(' · '):''],

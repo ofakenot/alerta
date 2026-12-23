@@ -144,6 +144,18 @@ select.field{appearance:none;-webkit-appearance:none;font-size:17px;padding-righ
 .stepper button{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--blue);
   background:var(--glass);box-shadow:var(--gsh)}
 .stepper output{min-width:80px;text-align:center;font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.gpsno{background:rgba(255,149,0,.14);color:#8a4a00;border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:15px;line-height:1.45}
+.pymap{padding:16px;text-align:center;margin-bottom:14px}
+.pymap svg{display:block;height:min(28vh,240px);max-width:100%;margin:0 auto}
+.pymap path{fill:#e4eaf8;stroke:#fff;stroke-width:4;stroke-linejoin:round}
+.pymap path.on{fill:#0b45d9}
+.pymap .pt{fill:#e3101b;stroke:#fff;stroke-width:5}
+.pymap .ha{fill:rgba(227,16,27,.25)}
+.pymap p{margin-top:12px;line-height:1.45}
+.calle{position:relative;overflow:hidden;border-radius:18px;background:#e8ebf1;cursor:crosshair}
+.calle img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
+.calle i{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#e3101b;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);pointer-events:none}
+.calle small{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);color:#333;padding:2px 7px;font-size:11px;border-radius:8px 0 0 0}
 .gpsok{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:rgba(52,199,89,.12);color:#1b7a34;font-size:15px;font-weight:500;margin-bottom:14px}
 .sos{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;color:var(--ink2);min-height:44px}
 .sos a{font-weight:600;color:var(--red)}

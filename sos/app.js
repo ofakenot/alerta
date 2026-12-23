@@ -475,8 +475,8 @@ const ID_STEPS=[
 
 const FLOWS={
   pedido:[
-    {k:'gps',t:'gps',q:'¿Dónde estás?',p:'Con tu ubicación el organismo te encuentra más rápido. Nunca se publica.'},
-    {k:'dep',t:'single',q:'¿En qué departamento?',opts:depOpts},
+    {k:'gps',t:'gps',q:'¿Dónde estás?',p:'Necesitamos tu ubicación para encontrarte. Sólo la ve el equipo que atiende los pedidos.'},
+    {k:'dep',t:'single',q:'¿En qué departamento?',opts:depOpts,when:F=>!F.depGps},
     {k:'ciu',t:'single',q:F=>F.dep==='asuncion'?'¿En qué barrio?':'¿En qué ciudad?',opts:F=>(D.CITIES[F.dep]||[]).map(c=>[c,c])},
     {k:'ref',t:'text',q:'¿Alguna referencia para llegar?',p:'Por ejemplo: frente a la capilla, casa de rejas verdes.',optional:true},
     {k:'nombre',t:'text',q:'¿Cómo te llamás?',p:'Nombre y apellido.',ac:'name',check:nameOk},
@@ -597,7 +597,7 @@ function back(){ if(S.qi>0){ S.qi--; S.dir=-1; rerender(); window.scrollTo(0,0);
 function renderStep(el){
   const $=(q,r)=>(r||el).querySelector(q), $$=(q,r)=>[...(r||el).querySelectorAll(q)];   // dos pestañas pueden tener un funil abierto
   const st=steps(); if(S.qi>=st.length) S.qi=st.length-1;
-  const s=st[S.qi], F=S.F, q=typeof s.q==='function'?s.q(F):s.q;
+  const s=st[S.qi], F=S.F, q=s.t==='gps'&&F.gps==='ok'&&depAt(F.coords.lon,F.coords.lat)?'¿Estás acá?':typeof s.q==='function'?s.q(F):s.q;
   const pct=Math.round((S.qi+1)/st.length*100);
   let body='', foot='';
   const opt=(v,lb,sub,on,multi,cls)=>`<button type="button" class="opt${on?' on':''}${cls?' '+cls:''}" data-v="${esc(v)}" aria-pressed="${on}">`+
@@ -605,10 +605,22 @@ function renderStep(el){
     (multi?`<span class="ck">${icon('check')}</span>`:'')+`</button>`;
 
   if(s.t==='gps'){
-    body=(F.gps==='ok'?`<div class="gpsok">${icon('check-circle')}${esc(t('Ubicación obtenida, precisión'))} ${F.coords.acc} m</div>`:'')+
-      `<div class="opts">`+opt('gps','Usar mi ubicación','Recomendado',false,false)+
-      opt('manual','Elegir de la lista','',false,false)+`</div>`+
-      `<div class="err" id="err">${F.gps==='no'?esc(t('No pudimos obtener tu ubicación. Elegí de la lista.')):''}</div>`;
+    // obligatoria: sin permiso no se sigue; la lista aparece sólo si el teléfono no logra ubicarse
+    const M={denegada:['Falta tu permiso para la ubicación','Activá la ubicación del teléfono, permitila para esta página en el navegador y tocá de nuevo.'],
+      falla:['Tu teléfono no logró ubicarse','Probá de nuevo cerca de una ventana o afuera. Si no funciona, elegí el lugar de la lista.']}[F.gps];
+    if(F.gps==='ok'){
+      const enPy=!!depAt(F.coords.lon,F.coords.lat);
+      body=`<div class="card pymap">${mapaPy(F.coords,enPy)}<p><b>${enPy?esc(depName(F.dep)):t('Tu ubicación aparece fuera de Paraguay')}</b><br>`+
+          `<span class="small">${enPy?(F.coords.ajustada?t('Punto marcado por vos en el mapa'):`${t('Precisión:')} ${F.coords.acc} m`):t('Si pedís ayuda para alguien que está en Paraguay, seguí y elegí el lugar de la lista.')}</span></p></div>`+
+        `<div id="calle"></div>`+(enPy?`<button class="lnk" id="verCalle" type="button" style="margin:10px auto 0;display:flex">${t('Ver la calle y marcar el punto exacto')}</button>`:'');
+      foot=`<button class="btn" id="go">${t(enPy?'Sí, estoy acá':'Seguir')}</button>`+
+        (enPy?`<button class="btn ghost" id="noaca" style="margin-top:10px">${t('No, elegir de la lista')}</button>`:'')+
+        `<button class="lnk" id="otra" type="button" style="margin:10px auto 0;display:flex">${t('Actualizar mi ubicación')}</button>`;
+    }else body=(M?`<div class="gpsno" role="alert"><b>${t(M[0])}</b><br>${t(M[1])}</div>`:'')+
+      `<div class="opts">`+opt('gps',M?'Probar de nuevo':'Compartir mi ubicación','Obligatorio para pedir ayuda',false,false)+
+      (F.gps==='falla'?opt('manual','Elegir de la lista','',false,false):'')+`</div>`+
+      `<div class="card pymap" style="margin-top:14px">${mapaPy(null)}</div>`+
+      `<div class="sos" style="margin-top:18px">${t('¿Peligro de vida ahora?')} <a href="tel:${esc(C.emergencyTel)}">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div>`;
   }else if(s.t==='single'){
     const os=s.opts(F); let lastSub=null;
     body=`<div class="opts">`+os.map(o=>{ const sub=o[2]&&o[2]!==lastSub?o[2]:''; lastSub=o[2]||lastSub;
@@ -653,8 +665,15 @@ function renderStep(el){
 
   const opts=$$('.opt',el);
   if(s.t==='gps'){
-    opts[0].onclick=()=>locate(opts[0]);
-    opts[1].onclick=()=>next();
+    if(opts[0]) opts[0].onclick=()=>locate(opts[0]);
+    if(opts[1]) opts[1].onclick=()=>next();
+    if(F.gps==='ok'){
+      const dep=depAt(F.coords.lon,F.coords.lat);
+      $('#go').onclick=()=>{ if(dep) F.coords.confirmada=true; else F.coords.fuera=true; F.depGps=!!dep; next(); };
+      const no=$('#noaca'); if(no) no.onclick=()=>{ F.coords.confirmada=false; F.depGps=false; F.dep=''; F.ciu=''; next(); };
+      const o=$('#otra'); o.onclick=()=>locate(o);
+      const v=$('#verCalle'); if(v) v.onclick=()=>{ v.remove(); calle($('#calle'),F); };
+    }
   }else if(s.t==='single'){
     opts.forEach(b=>b.onclick=()=>{ const v=b.dataset.v;
       if(s.k==='dep'&&F.dep!==v) F.ciu='';
@@ -714,16 +733,40 @@ function reviewRows(F){
   return r.map(([k,v])=>row(k,v)).join('');
 }
 function locate(btn){
-  const F=S.F, err=btn.closest('.q').querySelector('#err');
-  if(!('geolocation' in navigator)){ F.gps='no'; err.textContent=t('Tu teléfono no permite ubicación. Elegí de la lista.'); return; }
-  btn.classList.add('on'); btn.querySelector('small').textContent=t('Buscando…');
-  navigator.geolocation.getCurrentPosition(p=>{
+  const F=S.F, fin=g=>{ if(S.F!==F) return; F.gps=g; if(g!=='ok') F.coords=null; if(g!=='ok') F.depGps=false; S.dir=1; rerender(); };
+  if(!('geolocation' in navigator)){ fin('falla'); return; }
+  btn.disabled=true; if(btn.classList.contains('opt')) btn.classList.add('on'); (btn.querySelector('small')||btn).textContent=t('Buscando…');
+  const ok=p=>{
     F.coords={lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)};
-    F.gps='ok'; const k=depAt(F.coords.lon,F.coords.lat); if(k&&k!==F.dep){ F.dep=k; F.ciu=''; }
-    next();
-  },()=>{ F.gps='no'; btn.classList.remove('on'); btn.querySelector('small').textContent=t('Recomendado');
-    err.textContent=t('No pudimos obtener tu ubicación. Elegí de la lista.'); },
-  {enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+    const k=depAt(F.coords.lon,F.coords.lat); if(k&&k!==F.dep){ F.dep=k; F.ciu=''; }
+    fin('ok'); };
+  const pos=(mal,o)=>navigator.geolocation.getCurrentPosition(ok,e=>e.code===1?fin('denegada'):mal(),o);
+  // primero GPS; si no responde, la red (menos precisa)
+  pos(()=>pos(()=>fin('falla'),{enableHighAccuracy:false,timeout:12000,maximumAge:300000}),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+/* dibujo de Paraguay por departamentos (sin red): resalta dónde cayó el punto */
+function mapaPy(c,dentro){
+  const [x0,y0,x1,y1]=[-62.65,-27.6,-54.24,-19.28], k=Math.cos(23.4*Math.PI/180), W=(x1-x0)*k, H=y1-y0, e=100;
+  const X=l=>((l-x0)*k*e).toFixed(1), Y=l=>((y1-l)*e).toFixed(1), act=c&&dentro?depAt(c.lon,c.lat):null;
+  const d=self.GEO.deps.map(o=>{ const ps=o.g.type==='Polygon'?[o.g.coordinates]:o.g.coordinates;
+    return `<path class="${D.slug(o.n)===act?'on':''}" d="${ps.map(p=>'M'+p[0].map(q=>X(q[0])+' '+Y(q[1])).join('L')+'Z').join('')}"/>`; }).join('');
+  const pin=act?`<circle class="ha" cx="${X(c.lon)}" cy="${Y(c.lat)}" r="34"/><circle class="pt" cx="${X(c.lon)}" cy="${Y(c.lat)}" r="13"/>`:'';
+  return `<svg viewBox="-6 -6 ${(W*e+12).toFixed(0)} ${(H*e+12).toFixed(0)}" role="img" aria-label="${esc(act?t('Mapa de Paraguay, tu ubicación:')+' '+depName(act):t('Mapa de Paraguay'))}">${d}${pin}</svg>`;
+}
+/* calles de OpenStreetMap, sólo si la persona lo pide. Tocar el mapa mueve el punto. */
+function calle(box,F){
+  const z=17, T=256, n=2**z, w=Math.round(box.clientWidth), h=260, c=F.coords, r=c.lat*Math.PI/180;
+  const px=(c.lon+180)/360*n*T, py=(1-Math.asinh(Math.tan(r))/Math.PI)/2*n*T, L=px-w/2, A=py-h/2;
+  let img=''; for(let x=Math.floor(L/T);x*T<L+w;x++) for(let y=Math.floor(A/T);y*T<A+h;y++)
+    img+=`<img alt="" src="https://tile.openstreetmap.org/${z}/${x}/${y}.png" style="left:${Math.round(x*T-L)}px;top:${Math.round(y*T-A)}px">`;
+  box.innerHTML=`<p class="small" style="margin:14px 4px 8px">${t('Si el punto no está bien, tocá el lugar exacto en el mapa.')}</p><div class="calle" style="height:${h}px">${img}<i></i><small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small></div>`;
+  const m=box.querySelector('.calle'), im=[...m.querySelectorAll('img')]; let mal=0;
+  im.forEach(i=>i.onerror=()=>{ i.remove(); if(++mal===im.length) box.innerHTML=`<p class="small center" style="margin-top:12px">${t('No pudimos cargar las calles. Podés seguir igual.')}</p>`; });
+  m.onclick=e=>{ if(e.target.closest('a')) return; const b=m.getBoundingClientRect(), gx=L+e.clientX-b.left, gy=A+e.clientY-b.top;
+    const nu={lat:+(Math.atan(Math.sinh(Math.PI*(1-2*gy/T/n)))*180/Math.PI).toFixed(6),lon:+(gx/T/n*360-180).toFixed(6)}, k=depAt(nu.lon,nu.lat); if(!k) return;
+    if(k!==F.dep){ F.dep=k; F.ciu=''; }
+    F.coords=Object.assign({},c,nu,{ajustada:true,gps:c.gps||{lat:c.lat,lon:c.lon}});
+    S.dir=1; rerender(); const v=document.querySelector('#t-ayuda #verCalle'); if(v){ v.click(); document.querySelector('#t-ayuda #calle').scrollIntoView({block:'center'}); } };
 }
 function depAt(lon,lat){
   const pip=(r)=>{ let o=false; for(let i=0,j=r.length-1;i<r.length;j=i++){ const a=r[i],b=r[j];
@@ -733,13 +776,15 @@ function depAt(lon,lat){
   return null;
 }
 function submitPedido(){
+  if(!S.F.coords&&S.F.gps!=='falla'){ S.qi=0; S.dir=-1; rerender(); window.scrollTo(0,0); return; }   // la ubicación es obligatoria
   const F=S.F, sit=primarySit(F), sec=D.SECTORS[sit.s], t=normTel(F.tel,F.cc), chosen=D.SITS.filter(s=>F.sits.includes(s.k));
   finish({ id:caseId(), type:'pedido', ts:new Date().toISOString(),
     sit:sit.k, sitLabel:sit.t, sits:chosen.map(s=>s.k), sitLabels:chosen.map(s=>s.t),
     prio:priority(F), sector:sit.s, sectorNombre:sec.n,
     needs:F.needs.slice(), agua:F.agua||null, desde:F.desde||null,
     desaparecido:has(F,'desaparecido')?{nombre:F.dnombre.trim(),edad:F.dedad||null,visto:F.dvisto||null}:null,
-    dep:depName(F.dep), ciu:F.ciu, ref:F.ref.trim(), coords:F.coords,
+    dep:depName(F.dep), ciu:F.ciu, ref:F.ref.trim(), coords:F.coords, gpsFalla:!F.coords,
+    sectores:[...new Set(chosen.map(s=>s.s))],
     nombre:F.nombre.trim(), ...idPayload(F), tel:t.tel, telLocal:t.local,
     ppl:F.ppl, vuln:F.vuln.slice(), donde:F.donde||null, visibleVoluntarios:F.visible==='si'&&priority(F)>1,
     consentimiento:true, terminos:D.TERMS_DATE, sent:false },chosen.map(s=>s.t).join(', '));

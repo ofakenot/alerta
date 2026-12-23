@@ -62,7 +62,23 @@ h2.g span{color:var(--ink3);font-weight:500}
 .per dt{color:var(--ink2)} .per dd{overflow-wrap:anywhere}
 .per .lead{font-weight:600;margin-bottom:8px}
 .box h3{font-size:14px;color:var(--ink2);font-weight:600;margin:20px 0 4px}
-.row span{overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(11,69,217,.08);color:#0a3bb8;border-radius:980px;padding:4px 11px;font-size:13.5px;font-weight:500}
+.per .gente{color:var(--ink2);margin-bottom:10px}
+.pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.pie small{color:var(--ink2);font-size:13px;text-align:right}
+.det .box{position:relative}
+.box section{border-top:.5px solid var(--hair);margin-top:18px;padding-top:16px}
+.box section h3{margin:0 0 10px;color:var(--ink);font-size:16px}
+.box dl{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:8px 16px;font-size:15px;line-height:1.45}
+.box dt{color:var(--ink2)} .box dd{font-weight:500;overflow-wrap:break-word;min-width:0}
+.box .lead{font-size:17px;font-weight:600;line-height:1.35;margin-bottom:10px}
+.box .sub{line-height:1.9;padding-right:40px} .box h2{padding-right:44px}
+.nota{font-size:13.5px;color:var(--ink2);line-height:1.45} dl+.nota,section+.nota{margin-top:10px}
+.cx{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;font-size:17px;color:var(--ink2)}
+.lin{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 0;text-align:left;font-size:15px}
+.lin b{color:var(--blue);font-weight:600;white-space:nowrap}
+a.btn{text-decoration:none}
 .warn{background:rgba(199,106,0,.12);color:#8a4a00;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:10px;line-height:1.45}
 .empty{padding:26px;text-align:center;color:var(--ink3)}
 .login{max-width:420px;margin:12vh auto;text-align:center}
@@ -89,7 +105,7 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"'`=\/]/g,c=>({'&':'&amp;','<':'&
 const app=$('#app');
 const ESTADOS={recibido:'Recibido',derivado:'Derivado',en_atencion:'En atención',ayudado:'Ayudado'};
 const SEGT={robo:'Robo o asalto',violencia:'Violencia',abuso:'Abuso o acoso',accidente:'Accidente de tránsito',otro:'Otro hecho'};
-const S={tab:'pedidos',dep:'',estado:'',rec:'',q:'',data:{},full:0,seq:0};
+const S={tab:'pedidos',dep:'',estado:'',rec:'',srv:'',q:'',data:{},full:0,seq:0};
 const F=self.FICHA;
 function ago(ts){ const t=Date.parse(ts); if(!t) return '';
   const m=Math.max(0,Math.round((Date.now()-t)/60000));
@@ -164,12 +180,13 @@ function render(){
     `<div class="kpis" id="kpis"></div>`+
     `<div class="filters">`+(t==='revisar'?'':sel('fdep','Todos los departamentos',deps,S.dep))+
       (t==='pedidos'?sel('festado','Todos los estados',Object.entries(ESTADOS),S.estado):'')+
+      (t==='pedidos'?sel('fsrv','Todos los servicios',Object.entries(D.SECTORS).map(([k,x])=>[k,x.n]),S.srv):'')+
       (t==='voluntarios'?sel('frec','Todo lo que ofrecen',D.RECURSOS,S.rec):'')+
       `<input type="search" id="q" aria-label="Buscar" placeholder="${t==='voluntarios'?'Buscar nombre o teléfono':'Buscar nombre, código, teléfono o ciudad'}" value="${esc(S.q)}">`+
     `</div><div id="tbl"><div class="empty">Cargando…</div></div>`;
   $$('.tabs [data-t]').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; render(); load(); });
   $('#reload').onclick=()=>load(true);
-  [['#fdep','dep'],['#festado','estado'],['#frec','rec']].forEach(([s,k])=>{ const e=$(s); if(e) e.onchange=()=>{ S[k]=e.value; paint(); }; });
+  [['#fdep','dep'],['#festado','estado'],['#frec','rec'],['#fsrv','srv']].forEach(([s,k])=>{ const e=$(s); if(e) e.onchange=()=>{ S[k]=e.value; paint(); }; });
   $('#q').oninput=e=>{ S.q=e.target.value; paint(); };
   if(listo()) paint();
 }
@@ -198,26 +215,24 @@ function kpis(l){
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function match(o){
   if(S.dep&&S.tab!=='revisar'&&o.dep!==S.dep) return false;
+  if(S.srv&&S.tab==='pedidos'&&!servicios(o).includes(S.srv)) return false;
   const q=norm(S.q).trim(); if(!q) return true;
   const d=q.replace(/\D/g,'');
   return norm([o.nombre,o.id,o.ciu,o.dep,o.texto,o.doc].join(' ')).includes(q)||(d.length>=4&&/^[\d\s+()-]+$/.test(q)&&String(o.tel||'').includes(d));
 }
-const dl=f=>`<dl>${f.filter(x=>x[1]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
-const ipTxt=r=>r?[r.ip,F.zonaIp(r)].filter(Boolean).join(' · '):'Sin registro';
 function cardPedido(p){
   const c=quienesContactaron(p._id);
-  return `<button class="per" data-ped="${esc(p._id)}"><div class="top"><div><b>${esc(F.nombre(p.nombre)||'Sin nombre')}</b><br><small>${esc(p.id)} · ${esc(ago(p.ts))}</small></div>${prio(p.prio)}</div>`+
+  return `<button class="per" data-ped="${esc(p._id)}"><div class="top"><div><b>${esc(F.nombre(p.nombre)||'Sin nombre')}</b><br><small>${esc([p.ciu,p.dep].filter(Boolean).join(', ')||'Sin lugar')} · ${esc(ago(p.ts))}</small></div>${prio(p.prio)}</div>`+
     `<p class="lead">${esc((p.sitLabels||[p.sitLabel]).filter(Boolean).join(', '))}</p>`+
-    dl([['Lugar',[p.ciu,p.dep].filter(Boolean).join(', ')],['Personas',String(p.ppl||1)+((p.vuln||[]).length?' · '+F.lista(D.VULN,p.vuln):'')],
-      ['Necesita',F.lista(D.NEEDS,p.needs)],['WhatsApp',F.tel(p.tel)],['GPS',p.coords?`Sí, ± ${p.coords.acc} m`:'No compartió'],['IP',ipTxt(p.red)],
-      ['Contactado por',c.map(v=>F.nombre(v.nombre)).join(', ')]])+
-    `<div style="margin-top:10px">${estadoPill(p.estado,p.dudoso)}</div></button>`;
+    `<p class="gente">${plural(p.ppl||1,'persona','personas')}${(p.vuln||[]).length?' · '+esc(F.lista(D.VULN,p.vuln)):''}</p>`+
+    chips((p.needs||[]).map(n=>F.lista(D.NEEDS,[n])))+
+    `<div class="pie">${estadoPill(p.estado,p.dudoso)}<small>${c.length?'Lo contactó '+esc(c.map(v=>F.nombre(v.nombre)).join(', ')):p.coords?'':'Sin GPS'}</small></div></button>`;
 }
 function cardVol(v){
   const n=casosDe(v._id).length;
-  return `<button class="per" data-vol="${esc(v._id)}"><div class="top"><div><b>${esc(F.nombre(v.nombre)||'Sin nombre')}</b><br><small>${esc(v.id||'')} · ${esc(ago(v.ts||v.actualizado))}</small></div>${n?`<span class="pill ok">${n} ${n===1?'contacto':'contactos'}</span>`:''}</div>`+
-    `<p class="lead">${esc(F.lista(D.RECURSOS,v.recursos)||'Su tiempo')}</p>`+
-    dl([['Zona',[v.ciu,v.dep].filter(Boolean).join(', ')],['Documento',F.documento(v)],['WhatsApp',F.tel(v.tel)],['IP',ipTxt(v.red)]])+`</button>`;
+  return `<button class="per" data-vol="${esc(v._id)}"><div class="top"><div><b>${esc(F.nombre(v.nombre)||'Sin nombre')}</b><br><small>${esc([v.ciu,v.dep].filter(Boolean).join(', ')||'Zona sin indicar')}</small></div></div>`+
+    chips((v.recursos||[]).length?v.recursos.map(r=>F.lista(D.RECURSOS,[r])):['Su tiempo'])+
+    `<div class="pie">${n?`<span class="pill ok">Contactó a ${plural(n,'persona','personas')}</span>`:'<span class="pill p3">Disponible</span>'}<small>Se registró ${esc(ago(v.ts||v.actualizado))}</small></div></button>`;
 }
 const grupo=(t,l,f)=>l.length?`<h2 class="g">${t} <span>${l.length}</span></h2><div class="grid">${l.map(f).join('')}</div>`:'';
 function paint(){
@@ -227,7 +242,7 @@ function paint(){
   kpis(list);
   if(S.tab==='pedidos'&&S.estado) list=list.filter(p=>p.estado===S.estado&&!(p.dudoso&&S.estado==='ayudado'));
   if(S.tab==='voluntarios'&&S.rec) list=list.filter(v=>(v.recursos||[]).includes(S.rec));
-  if(!list.length){ box.innerHTML=`<div class="card empty">${S.dep||S.q||S.estado||S.rec?'Nadie coincide con los filtros.':S.tab==='voluntarios'?'Todavía no se registró ningún voluntario.':'Nada por acá.'}</div>`; return; }
+  if(!list.length){ box.innerHTML=`<div class="card empty">${S.dep||S.q||S.estado||S.rec||S.srv?'Nadie coincide con los filtros.':S.tab==='voluntarios'?'Todavía no se registró ningún voluntario.':'Nada por acá.'}</div>`; return; }
   const aviso=S.tope&&S.tope[S.tab]?`<p class="warn">Se muestran los ${TOPE} más recientes. Hay más en el servidor.</p>`:'';
   if(S.tab==='pedidos'){
     list.sort((a,b)=>(a.prio||9)-(b.prio||9)||String(a.ts).localeCompare(String(b.ts)));   // primero lo grave, después quien más espera
@@ -257,18 +272,18 @@ function paint(){
 }
 
 /* ---------- ficha ---------- */
-function valor(k,v,o){
-  if(k==='Mapa') return `<a href="${esc(v)}" target="_blank" rel="noopener">Abrir en el mapa</a>`;
-  if(k==='WhatsApp') return `<a href="https://wa.me/${esc(String(o.tel).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(v)}</a>`;
-  return esc(v);
-}
-function ficha(o,g,cab,extra,acts){
+const plural=(n,a,b)=>`${n} ${+n===1?a:b}`;
+const chips=l=>l.length?`<div class="chips">${l.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
+/* una sección: título y filas etiqueta / valor, alineadas a la izquierda */
+const sec=(t,f,x)=>{ f=(f||[]).filter(r=>r[1]); return f.length||x?`<section><h3>${esc(t)}</h3>${x||''}${f.length?`<dl>${f.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</section>`:''; };
+const nota=x=>`<p class="nota">${esc(x)}</p>`;
+function ficha(o,cab,cuerpo,acts,mapa){
   $$('.det').forEach(x=>x.remove());
-  const volver=document.activeElement, d=document.createElement('div'); d.className='det';
-  d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Ficha" tabindex="-1"><h2>${esc(F.nombre(o.nombre)||'Sin nombre')}</h2><p class="sub">${cab}</p>`+
-    g.map(([t,f])=>`<h3>${esc(t)}</h3>`+f.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><span>${valor(k,v,o)}</span></div>`).join('')).join('')+
-    `<p class="warn">${o.red?'La zona por IP es la del proveedor de internet y puede estar a muchos kilómetros. Para ir a buscar a alguien usá el GPS, la referencia o el teléfono.':'Este registro no tiene IP: es anterior a este cambio o el teléfono no pudo obtenerla.'}</p>`+
-    extra+`<p class="warn" id="ferr" hidden></p><div class="acts">${acts}<button class="btn o" id="cerrar">Cerrar</button></div></div>`;
+  const tel=String(o.tel||'').replace(/\D/g,''), volver=document.activeElement, d=document.createElement('div'); d.className='det';
+  d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Ficha" tabindex="-1"><button class="cx" id="cerrar" aria-label="Cerrar">✕</button><h2>${esc(F.nombre(o.nombre)||'Sin nombre')}</h2><p class="sub">${cab}</p>`+
+    `<div class="acts">`+(tel?`<a class="btn g" href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp</a><a class="btn o" href="tel:+${tel}">Llamar</a>`:'')+
+      (mapa?`<a class="btn o" href="${esc(mapa)}" target="_blank" rel="noopener">Ver en el mapa</a>`:'')+`</div>`+
+    cuerpo+(acts?`<section><h3>Cambiar estado</h3><p class="warn" id="ferr" hidden></p><div class="acts">${acts}</div></section>`:'')+`</div>`;
   document.body.appendChild(d);
   const close=()=>{ d.remove(); document.removeEventListener('keydown',tecla); if(volver&&volver.isConnected) volver.focus({preventScroll:true}); };
   const tecla=e=>{ if(e.key==='Escape') close(); }; document.addEventListener('keydown',tecla);
@@ -278,21 +293,37 @@ function ficha(o,g,cab,extra,acts){
   $$('[data-vol]',d).forEach(b=>b.onclick=()=>{ close(); verVoluntario(b.dataset.vol); });
   return {d,close};
 }
-const links=(t,l)=>l.length?`<h3>${t}</h3>`+l.join(''):'';
+/* grupos de ficha.js, sin repetir los datos que ya van arriba como botón o etiqueta */
+function grupos(g,fuera){ const o={}; g.forEach(([t,f])=>{ o[t]=f.filter(r=>!fuera.includes(r[0])); }); return o; }
+const conex=(o,g)=>sec('Para verificar quién es',[...(g['Persona']||[]).filter(r=>r[0]!=='Nombre'),['WhatsApp',F.tel(o.tel)],['Código',o.id],
+    ['IP',o.red?o.red.ip:'Sin registro'],['Zona de la IP',o.red?F.zonaIp(o.red):''],['Proveedor',o.red?o.red.proveedor:'']])+
+  (o.red?nota('La zona de la IP es la del proveedor de internet. No sirve para ubicar a la persona.'):'');
+const SERV=k=>(D.SECTORS[k]||{}).ab||k;
+const servicios=p=>(p.sectores&&p.sectores.length?p.sectores:[...new Set((p.sits||[]).map(k=>(D.SITS.find(x=>x.k===k)||{}).s).filter(Boolean).concat(p.sector||[]))]);
+const persona=(attr,id,n,der)=>`<button class="lin" ${attr}="${esc(id)}"><span>${esc(n)}</span>${der}</button>`;
 function verPedido(id){
   const p=pedidos().find(x=>x._id===id); if(!p) return;
-  const {d,close}=ficha(p,F.pedido(p),`${esc(p.id)} · ${esc(ago(p.ts))} · ${prio(p.prio)} ${estadoPill(p.estado,p.dudoso)}`,
-    links('Voluntarios que lo contactaron',quienesContactaron(id).map(v=>`<div class="row"><span>${esc(F.nombre(v.nombre))}</span><span><button class="btn o" data-vol="${esc(v._id)}">Ver ficha</button></span></div>`)),
-    Object.keys(ESTADOS).filter(k=>k!==p.estado||p.dudoso).map(k=>`<button class="btn ${k==='ayudado'?'g':'o'}" data-e="${k}">${ESTADOS[k]}</button>`).join(''));
+  const g=grupos(F.pedido(p),['Mapa','Prioridad','Situación','Necesita','Servicio que corresponde']), c=quienesContactaron(id);
+  const {d,close}=ficha(p,`Pide ayuda · ${esc(p.id)} · ${esc(ago(p.ts))}<br>${prio(p.prio)} ${estadoPill(p.estado,p.dudoso)}`,
+    sec('Qué está pasando',g['Emergencia'],`<p class="lead">${esc((p.sitLabels||[p.sitLabel]).filter(Boolean).join(', '))}</p>`)+
+    ((p.needs||[]).length?sec('Qué necesita',[],chips(p.needs.map(n=>F.lista(D.NEEDS,[n])))):'')+
+    sec('Dónde está',g['Lugar'])+sec('Quiénes son',g['Grupo'])+
+    sec('Servicios que corresponden',[],chips(servicios(p).map(SERV)))+
+    sec('Voluntarios que lo contactaron',[],c.length?c.map(v=>persona('data-vol',v._id,F.nombre(v.nombre),'<b>Ver ficha</b>')).join(''):nota('Ninguno todavía.'))+
+    conex(p,g),
+    Object.keys(ESTADOS).filter(k=>k!==p.estado||p.dudoso).map(k=>`<button class="btn ${k==='ayudado'?'g':'o'}" data-e="${k}">${ESTADOS[k]}</button>`).join(''),F.mapa(p.coords));
   $$('[data-e]',d).forEach(b=>b.onclick=async()=>{ const e=b.dataset.e, bs=$$('[data-e]',d); bs.forEach(x=>x.disabled=true); b.textContent='Guardando…';
     try{ await API.call('admin_update',{id,estado:e}); Object.assign(S.data.pedidos[id],{estado:e,actualizado:new Date().toISOString()}); close(); paint(); }
     catch(_){ bs.forEach(x=>x.disabled=false); b.textContent=ESTADOS[e]; const m=$('#ferr',d); m.hidden=false; m.textContent='No pudimos guardar el cambio. Probá de nuevo.'; } });
 }
 function verVoluntario(uid){
-  const v=(S.data.voluntarios||{})[uid]; if(!v) return; const ps=pedidos();
-  ficha(v,F.voluntario(v),`Voluntario · ${esc(v.id||'')}`,
-    links('Pedidos que contactó',casosDe(uid).map(c=>{ const p=ps.find(x=>x._id===c);
-      return `<div class="row"><span>${esc(c)}${p?' · '+esc(F.nombre(p.nombre)):''}</span><span>${p?estadoPill(p.estado,p.dudoso)+` <button class="btn o" data-ped="${esc(c)}">Ver ficha</button>`:''}</span></div>`; })),'');
+  const v=(S.data.voluntarios||{})[uid]; if(!v) return; const ps=pedidos(), cs=casosDe(uid), g=grupos(F.voluntario(v),[]);
+  ficha(v,`Quiere ayudar · se registró ${esc(ago(v.ts||v.actualizado))}`,
+    sec('Qué ofrece',[],chips((v.recursos||[]).length?v.recursos.map(r=>F.lista(D.RECURSOS,[r])):['Su tiempo']))+
+    sec('Dónde puede ayudar',[['Departamento',v.dep||'Sin indicar'],['Ciudad',v.ciu]])+
+    sec('A quién contactó',[],cs.length?cs.map(c=>{ const p=ps.find(x=>x._id===c);
+      return p?persona('data-ped',c,`${F.nombre(p.nombre)} · ${[p.ciu,p.dep].filter(Boolean).join(', ')}`,estadoPill(p.estado,p.dudoso)):`<p class="nota">${esc(c)}</p>`; }).join(''):nota('A nadie todavía.'))+
+    conex(v,g),'');
 }
 
 /* ---------- arranque ---------- */
