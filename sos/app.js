@@ -1092,7 +1092,7 @@ function personRow(p){
   return `<div class="li"><span class="tx"><span class="nm">${esc(p.nombre)}</span>`+
     `<span class="sb">${t('Pidió ayuda')}${p.situacion?': '+esc(p.situacion):''} · ${esc(ago(p.ts))}${p.dep?' · '+esc(p.dep):''}</span>`+
     (p.organismo?`<span class="sb">${t('Derivado a')} ${esc(p.organismo)}</span>`:'')+`</span>`+
-    `<span class="pill" style="background:${ok?'rgba(95,208,138,.15);color:#8ee0ac':'rgba(232,176,74,.16);color:#f0c777'}">${esc(t(E.t))}</span></div>`;
+    `<span class="pill" style="background:${ok?'rgba(95,208,138,.15);color:#8ee0ac':'rgba(79,142,247,.14);color:#9dc0ff'}">${esc(t(E.t))}</span></div>`;
 }
 
 /* ============================================================
