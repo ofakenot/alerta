@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-24T01:16:56-03:00",
+ "leido": "2026-12-24T01:30:34-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -10,9 +10,9 @@
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
      "fecha": "24-12-2026",
-     "nivel": "0.96 m",
-     "var": "0 cm",
-     "dir": "igual"
+     "nivel": "0.97 m",
+     "var": "1 cm",
+     "dir": "sube"
     },
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
