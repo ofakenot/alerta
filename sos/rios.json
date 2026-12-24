@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-24T16:01:58-03:00",
+ "leido": "2026-12-24T16:14:38-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -38,15 +38,15 @@
     {
      "nombre": "Alberdi",
      "fecha": "24-12-2026",
-     "nivel": "9.87 m",
-     "var": "19 cm",
+     "nivel": "9.88 m",
+     "var": "20 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
      "fecha": "24-12-2026",
-     "nivel": "9.02 m",
-     "var": "15 cm",
+     "nivel": "9.03 m",
+     "var": "16 cm",
      "dir": "sube"
     }
    ]
