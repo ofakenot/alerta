@@ -13,6 +13,8 @@ const LANGS = [['es','Español'],['pt','Português'],['en','English']];
 const HTML_LANG = { es:'es-PY', pt:'pt-BR', en:'en' };
 
 const PT = {
+'Reportar un robo, abuso o accidente':'Relatar um roubo, abuso ou acidente',
+'Guía para emergencias':'Guia para emergências',
 'Nubes':'Nuvens',
 'Pausar las nubes':'Pausar as nuvens',
 'Mover las nubes':'Mover as nuvens',
@@ -491,6 +493,8 @@ const PT = {
 };
 
 const EN = {
+'Reportar un robo, abuso o accidente':'Report a robbery, abuse or accident',
+'Guía para emergencias':'Emergency guide',
 'Nubes':'Clouds',
 'Pausar las nubes':'Pause the clouds',
 'Mover las nubes':'Play the clouds',

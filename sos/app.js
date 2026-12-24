@@ -189,25 +189,27 @@ const FI={  // íconos rellenos de la tab bar (mismo estilo del componente)
   alertas:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5A6.5 6.5 0 0 0 5.5 9v4.1L3.9 16a1 1 0 0 0 .87 1.5h14.46A1 1 0 0 0 20.1 16l-1.6-2.9V9A6.5 6.5 0 0 0 12 2.5ZM9.2 19a2.9 2.9 0 0 0 5.6 0H9.2Z"/></svg>',
   e911:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 3h3.6c.5 0 .9.3 1.1.8l1.6 4c.2.5 0 1.1-.4 1.4l-2 1.3a11.4 11.4 0 0 0 5.4 5.4l1.3-2c.3-.4.9-.6 1.4-.4l4 1.6c.5.2.8.6.8 1.1v3.6c0 1-.8 1.8-1.8 1.8C10.6 21.6 2.4 13.4 2.4 4.8 2.4 3.8 3.2 3 4.2 3h1Z"/></svg>',
   seguridad:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.2 20.2 5.4v6.2c0 5-3.5 9.1-8.2 10.4-4.7-1.3-8.2-5.4-8.2-10.4V5.4L12 2.2Zm-1.2 5.3h2.4v6h-2.4v-6Zm0 7.8h2.4v2.4h-2.4v-2.4Z"/></svg>',
+  donar:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.8 10.6 19.5C5.6 15 2.5 12.2 2.5 8.6 2.5 5.8 4.7 3.6 7.5 3.6c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 2.8 0 5 2.2 5 5 0 3.6-3.1 6.4-8.1 10.9L12 20.8Z"/></svg>',
   guia:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 5.2c0-.9.7-1.6 1.6-1.6 2.6 0 4.7.6 6.15 1.8v14.9c-1.5-1-3.5-1.5-6.15-1.5-.9 0-1.6-.7-1.6-1.6V5.2Zm9.25.2c1.45-1.2 3.55-1.8 6.15-1.8.9 0 1.6.7 1.6 1.6v12c0 .9-.7 1.6-1.6 1.6-2.65 0-4.65.5-6.15 1.5V5.4Z"/></svg>'
 };
-const TABS=[['ayuda','Ayuda'],['mapa','Mapa'],['911','911'],['seguridad','Seguridad'],['alertas','Clima'],['guia','Guía']];
+const TABS=[['ayuda','Ayuda'],['mapa','Mapa'],['911','911'],['alertas','Clima'],['donar','Donar']];
+const PAGS=['seguridad','guia'];   // se abren desde el inicio y el menú; en la barra queda marcada Ayuda
 let TB=null;
 function initTabs(){
   TB=LiquidGlassTabBar($('#tabs'),{ items:TABS.map(([id,label])=>({id,label:t(label),icon:FI[id==='911'?'e911':id]})),
-    value:currentTab(), onChange:id=>{ if(location.hash!=='#'+id) location.hash=id; } });
+    value:currentTab(), onChange:id=>{ if(currentTab()!==id) location.hash=id; } });
   window.addEventListener('hashchange',route);
   route();
 }
-const currentTab=()=>{ const h=(location.hash||'').slice(1); return TABS.some(t=>t[0]===h)?h:'ayuda'; };
+const currentTab=()=>{ const h=(location.hash||'').slice(1); return PAGS.includes(h)||TABS.some(t=>t[0]===h)?h:'ayuda'; };
 function route(){
   const k=currentTab(); S.tab=k; if(TB) TB.set(k);
-  if(location.hash==='#donar'){ S.view='donar'; window.scrollTo(0,0); } else if(S.view==='donar') S.view='home';   // enlace directo, sin entrar
   $$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+k));
   if(k==='mapa') renderMapa();
   if(k==='alertas') renderAlertas();
   if(k==='ayuda') renderAyuda();
   if(k==='guia') renderGuia();
+  if(k==='donar') renderDonar($('#t-donar'));
   if(k==='911') render911();
   if(k==='seguridad') renderSeguridad();
   if(k!=='ayuda'||S.view!=='cuenta') stopPoll();
@@ -541,7 +543,6 @@ function renderAyuda(){
   if(S.view==='ayudar') return renderVoluntario(el);
   if(S.view==='cuenta') return renderCuenta(el);
   if(S.view==='perfil') return renderPerfil(el);
-  if(S.view==='donar') return renderDonar(el);
   if(S.view==='login') return renderLogin(el);
   el.innerHTML=
     `<div class="hero"><h1>${t('¿Qué necesitás?')}</h1></div>`+
@@ -551,12 +552,13 @@ function renderAyuda(){
       `<button class="big ayudar" data-f="ayudar"><b>${t('Ayudar a alguien')}</b><span>${t('Pedidos de ayuda en tu región')}</span></button>`+
     `</div>`+
     `<div class="card list minor">`+
-      (hayColecta()?`<button class="li" data-donar><span class="tx"><span class="nm">${t('Ayudar con dinero')}</span></span>${icon('chevron','chev')}</button>`:'')+
       `<button class="li" data-f="buscar"><span class="tx"><span class="nm">${t('Localizar a un conocido')}</span></span>${icon('chevron','chev')}</button>`+
+      `<a class="li" href="#seguridad"><span class="tx"><span class="nm">${t('Reportar un robo, abuso o accidente')}</span></span>${icon('chevron','chev')}</a>`+
+      `<a class="li" href="#guia"><span class="tx"><span class="nm">${t('Guía para emergencias')}</span></span>${icon('chevron','chev')}</a>`+
       (standalone()?'':`<button class="li" data-install><span class="tx"><span class="nm">${t('Descargar la app')}</span></span>${icon('chevron','chev')}</button>`)+
     `</div>`+
     `<div class="sos">${t('¿Peligro de vida ahora?')} <a href="#911">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div>`+footer();
-  bindFooter(el); bindInstall(el); bindDonar(el);
+  bindFooter(el); bindInstall(el);
   $$('[data-f]',el).forEach(b=>b.onclick=()=>{ const f=b.dataset.f;
     if(f==='cuenta'){ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); return; }
     gate(f);
@@ -569,11 +571,10 @@ const colecta=()=>{ const d=C.donacion||{}; return Object.assign({},d,{enlaces:(
 const hayColecta=()=>{ const d=colecta(); return !!(d.enlaces.length||d.cuentas.length); };
 /* datos vacíos para ver cómo queda la pantalla antes de tener las cuentas */
 const CUENTAS_PRUEBA=[['Transferencia en Paraguay','Alias'],['Pix desde Brasil','Clave Pix']].map(([nombre,k])=>({nombre,titular:'—',datos:[[k,'—']]}));
-function bindDonar(el){ $$('[data-donar]',el).forEach(b=>b.onclick=()=>{ location.hash='donar'; }); }
 function renderDonar(el){
   const d=colecta(), prueba=!hayColecta(), cs=prueba?CUENTAS_PRUEBA:d.cuentas;
   const nec=[['gota','Agua potable'],['bag','Alimentos y artículos de higiene'],['casa','Ropa seca, frazadas y colchones']];
-  el.innerHTML=`<div class="head"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button><h1>${t('Ayudar con dinero')}</h1></div>`+
+  el.innerHTML=`<div class="head"><h1>${t('Ayudar con dinero')}</h1></div>`+
     (d.foto?`<figure class="cfoto"><img src="${esc(d.foto)}" width="1200" height="675" alt="${t('Personas en un bote en una calle inundada')}"></figure>`:'')+
     `<div class="dona"><h2>${esc(t(d.titulo||'Ayudar con dinero'))}</h2>${d.destino?`<p>${esc(t(d.destino))}</p>`:''}</div>`+
     (prueba?`<button class="btn" type="button" data-prueba>${t('Donar con tarjeta')}</button>`:'')+
@@ -591,7 +592,6 @@ function renderDonar(el){
     `<div class="gpsno" style="margin-top:14px"><b>${t('Cuidado con las estafas')}</b><br>${t('Rescate Paraguay nunca te pide dinero por WhatsApp ni por teléfono. Pedir ayuda es siempre gratis.')}</div>`+
     (d.foto?`<p class="small center">${t('La foto es ilustrativa.')}</p>`:'')+footer();
   bindFooter(el);
-  $('.back',el).onclick=()=>{ S.view='home'; go('ayuda'); window.scrollTo(0,0); };
   $$('[data-prueba]',el).forEach(b=>b.onclick=()=>{ const a=$('#aviso',el); a.scrollIntoView({block:'center',behavior:'smooth'}); a.classList.remove('late'); void a.offsetWidth; a.classList.add('late'); });
   if(!prueba) $$('[data-copia]',el).forEach(b=>b.onclick=()=>{ const v=cs[+b.dataset.copia].copiar, mal=()=>{ b.textContent=v; };
     navigator.clipboard?navigator.clipboard.writeText(v).then(()=>{ b.textContent=t('Copiado'); },mal):mal(); });
@@ -963,7 +963,7 @@ async function bgSync(){ try{ const r=await navigator.serviceWorker.ready; if(r.
    ============================================================ */
 function renderGuia(){
   const el=$('#t-guia'), done=store.get('kit',[]);
-  el.innerHTML=`<div class="head"><h1>${t('Guía')}</h1></div>`+
+  el.innerHTML=`<div class="head"><a class="back" href="#ayuda" aria-label="${t('Volver')}">${icon('back')}</a><h1>${t('Guía')}</h1></div>`+
     `<a class="card pdf" href="guia-rescate-paraguay.pdf" download><span class="tx"><b>${t('Descargar la guía en PDF')}</b><span>${t('Kit de emergencia, qué hacer y teléfonos. Para imprimir.')}</span></span>${icon('download')}</a>`+
     D.GUIDE.map((g,i)=>`<details class="card gd"${i===0?' open':''}><summary>`+
       (g.img?`<img src="${esc(g.img)}" alt="${esc(g.alt||'')}" loading="lazy" decoding="async">`:'')+
@@ -1048,6 +1048,8 @@ function openMenu(){
       `<div class="card list minor" style="margin-top:16px">`+
         `<button class="li" data-m="perfil"><span class="tx"><span class="nm">${dentro?t('Mi perfil'):t('Entrar')}</span>`+
           (dentro&&me.nombre?`<span class="sb">${esc(me.nombre)}</span>`:'')+`</span>${icon('chevron','chev')}</button>`+
+        `<button class="li" data-m="seguridad"><span class="tx"><span class="nm">${t('Seguridad')}</span></span>${icon('chevron','chev')}</button>`+
+        `<button class="li" data-m="guia"><span class="tx"><span class="nm">${t('Guía')}</span></span>${icon('chevron','chev')}</button>`+
         `<button class="li" data-m="pedido"><span class="tx"><span class="nm">${t('Mi pedido de rescate')}</span></span>${icon('chevron','chev')}</button>`+
         (standalone()?'':`<button class="li" data-m="install"><span class="tx"><span class="nm">${t('Descargar la app')}</span></span>${icon('chevron','chev')}</button>`)+
         `<button class="li" data-m="terms"><span class="tx"><span class="nm">${t('Términos y privacidad')}</span></span>${icon('chevron','chev')}</button>`+
@@ -1065,6 +1067,7 @@ function openMenu(){
   $$('[data-m]',sh).forEach(b=>b.onclick=()=>{ const m=b.dataset.m; close();
     if(m==='perfil'){ S.view='perfil'; S.pf=null; go('ayuda'); renderAyuda(); }
     else if(m==='pedido'){ S.view='cuenta'; go('ayuda'); renderAyuda(); }
+    else if(PAGS.includes(m)) go(m);
     else if(m==='install') installApp();
     else if(m==='terms') openTerms();
     window.scrollTo(0,0); });
@@ -1574,7 +1577,7 @@ function renderSeguridad(){
   if(S.segView==='flow') return renderStep(el);
   if(S.segView==='done') return renderSegDone(el);
   const on='Notification' in window&&Notification.permission==='granted'&&store.get('segOn',false), dep=store.get('segDep','');
-  el.innerHTML=`<div class="head"><h1>${t('Seguridad')}</h1></div>`+
+  el.innerHTML=`<div class="head"><a class="back" href="#ayuda" aria-label="${t('Volver')}">${icon('back')}</a><h1>${t('Seguridad')}</h1></div>`+
     `<p class="small" style="margin:-6px 4px 16px">${t('Robos, abusos, violencia y accidentes reportados en tu zona. Las emergencias por lluvia y los pedidos de socorro están en Ayuda.')}</p>`+
     `<div class="segtypes">${SEG.slice(0,4).map(x=>`<button class="st" data-t="${x[0]}">${esc(t(x[1]))}</button>`).join('')}</div>`+
     `<button class="btn" id="srep" style="margin-top:12px">${t('Reportar un hecho')}</button>`+

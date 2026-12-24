@@ -18,6 +18,14 @@ const GUST=[[20,[12,60,126,160]],[28,[36,120,168,194]],[34,[52,189,226,216]],
   [40,[20,170,85,232]],[46,[56,244,50,242]],[54,[150,247,50,247]],[62,[225,223,52,250]],
   [70,[220,160,55,252]],[80,[210,48,44,255]],[90,[120,32,24,255]],[100,[42,46,41,255]],
   [110,[150,148,142,255]],[125,[254,255,253,255]]];
+/* capitales departamentales y ciudades de referencia, de mayor a menor prioridad: si dos nombres
+   se pisan en una pantalla chica, queda el primero */
+const CIUDADES=[['Asunción',-57.636,-25.282],['Ciudad del Este',-54.611,-25.510],['Encarnación',-55.867,-27.331],
+  ['Concepción',-57.434,-23.406],['Pedro Juan Caballero',-55.733,-22.547],['Filadelfia',-60.032,-22.352],['Pilar',-58.299,-26.859],
+  ['Salto del Guairá',-54.307,-24.062],['Villarrica',-56.435,-25.749],['Coronel Oviedo',-56.440,-25.446],['Fuerte Olimpo',-57.874,-21.042],
+  ['San Pedro',-57.083,-24.092],['San Juan Bautista',-57.146,-26.669],['Mariscal Estigarribia',-60.614,-22.031],['Bahía Negra',-58.169,-20.228],
+  ['Caazapá',-56.368,-26.196],['Pozo Colorado',-58.797,-23.493],['Caacupé',-57.141,-25.386],['Paraguarí',-57.150,-25.621],
+  ['Curuguaty',-55.693,-24.472],['Villa Hayes',-57.524,-25.094],['Puerto Casado',-57.940,-22.289],['Ayolas',-56.900,-27.390]];
 const CLEAR=[0,0,0,0];
 
 const lon2x=(lo,S)=>(lo+180)/360*S;
@@ -90,6 +98,18 @@ function SOSMap(root, opts){
       const e=document.createElement('div'); e.className='lbl'; e.textContent=d.n; labels.appendChild(e); d._el=e;
     });
   }
+  const cty=!FIXED?[]:CIUDADES.map(([n,lo,la],i)=>{
+    const d=document.createElement('i'), e=document.createElement('div');
+    d.className='cdot'+(i?'':' cap'); e.className='cty'+(i?'':' cap'); e.textContent=n; labels.append(d,e); return {lo,la,d,e}; });
+  function drawCities(){   // el nombre va al lado del punto que esté libre; si no entra, no se escribe
+    const ps=cty.map(c=>({x:lon2x(c.lo,S)-ox,y:lat2y(c.la,S)-oy})), usados=[];
+    const choca=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+    cty.forEach((c,i)=>{ const {x,y}=ps[i], w=c.w||(c.e.style.display='block',c.w=c.e.offsetWidth), h=c.h||(c.h=c.e.offsetHeight); let q=null;
+      for(const [l,tp] of [[x+6,y-h/2],[x-6-w,y-h/2],[x-w/2,y-h-4],[x-w/2,y+4]]){ const r=[l-2,tp,l+w+2,tp+h];
+        if(r[0]>=2&&r[2]<=W-2&&r[1]>=2&&r[3]<=H-2&&!usados.some(u=>choca(r,u))){ q=r; usados.push(r,[x-4,y-4,x+4,y+4]); break; } }
+      c.e.style.display=c.d.style.display=q?'block':'none';
+      if(q){ c.e.style.transform=`translate(${(q[0]+2).toFixed(1)}px,${q[1].toFixed(1)}px)`; c.d.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } });
+  }
   /* pesos IDW: sólo cuando hace falta el campo (ahorra CPU en teléfonos lentos) */
   function buildWeights(){
     if(wtIdx) return;
@@ -129,6 +149,7 @@ function SOSMap(root, opts){
   }
   function sizeCanvas(c,ctx){ c.width=Math.round(W*DPR); c.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0); }
   function layout(first){
+    cty.forEach(c=>{ c.w=c.h=0; });
     const r=root.getBoundingClientRect();
     const nw=Math.max(200,Math.round(r.width)), nh=Math.max(200,Math.round(r.height));
     const changed=nw!==W||nh!==H; W=nw; H=nh;
@@ -309,7 +330,8 @@ function SOSMap(root, opts){
     const k=S/S0, tr=`translate(${(-ox).toFixed(2)},${(-oy).toFixed(2)}) scale(${k})`;
     bgG.setAttribute('transform',tr); lineG.setAttribute('transform',tr);
     drawSat(); drawField(); drawAlerts();
-    const show=S>fitS*(W<500?1.35:0.9);
+    drawCities();
+    const show=!FIXED&&S>fitS*(W<500?1.35:0.9);
     DEPS.forEach(d=>{ const x=lon2x(d.c[0],S)-ox, y=lat2y(d.c[1],S)-oy;
       const vis=show&&x>-60&&y>-20&&x<W+60&&y<H+20;
       d._el.style.display=vis?'block':'none';

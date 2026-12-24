@@ -589,7 +589,7 @@ img{-webkit-user-drag:none}
 .big b{margin-top:0}
 /* el rodapé no se esconde detrás de la barra de pestañas */
 .foot{padding-bottom:18px}
-main{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 
 /* logos de los servicios */
 .ct img.lg{width:54px;height:54px;padding:5px;background:#fff!important}
@@ -704,12 +704,25 @@ select option{background:#0f131a;color:var(--ink)}
 #sheet .card{background:radial-gradient(120% 70% at 50% 0%,rgba(52,104,170,.16),rgba(52,104,170,0) 60%),#0c1118;border-radius:20px 20px 0 0}
 #sheet .grab{background:rgba(242,244,247,.25)}
 /* barra de pestañas */
-.lg-base{background:rgba(12,17,25,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 0 0 1px var(--line),0 14px 40px rgba(0,0,0,.55)}
-.lg-rim,.lg-disp{display:none} .lg-ink{color:var(--ink2)} .lg-acc{color:var(--ink)}
-.lg-rest{background:rgba(242,244,247,.13);box-shadow:none}
-.lg-shell{background:rgba(242,244,247,.08);box-shadow:0 0 0 1px rgba(242,244,247,.2)} .lg-ring{background:rgba(242,244,247,.25)}
-.lg-lb{font-weight:400;letter-spacing:0} .lg-badge{background:var(--rojo);box-shadow:0 0 0 2px #0c1118}
+/* barra: compacta, vidrio como un widget de iOS */
+#tabs{width:calc(100% - 48px);max-width:336px;bottom:calc(10px + env(safe-area-inset-bottom))}
+.lg-bar{height:54px} .lg-tab{gap:2px} .lg-ic svg{width:20px;height:20px} .lg-lb{font-size:10px;line-height:11px;font-weight:500;letter-spacing:0}
+.lg-base{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07) 55%,rgba(255,255,255,.11)),rgba(14,19,27,.7);
+  -webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);
+  box-shadow:0 12px 34px -8px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.2)}
+.lg-rim{opacity:1;padding:1px;background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.1) 38%,rgba(255,255,255,.07) 62%,rgba(255,255,255,.32))}
+.lg-disp{display:none} .lg-ink{color:rgba(242,244,247,.76)} .lg-acc{color:#fff}
+.lg-rest{background:rgba(255,255,255,.17);box-shadow:inset 0 1px 1px rgba(255,255,255,.18)}
+.lg-shell{background:rgba(255,255,255,.1);box-shadow:0 0 0 1px rgba(255,255,255,.22)} .lg-ring{background:rgba(255,255,255,.25)}
+.lg-badge{top:4px;min-width:16px;height:16px;line-height:16px;font-size:10px;background:var(--rojo);box-shadow:none}
 .lg-bar:focus-visible{box-shadow:0 0 0 2px var(--blue)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.lg-base{background:rgba(22,28,38,.96)}}
+a.li,a.back{color:var(--ink)} a.back{color:var(--blue)}
+/* ciudades del mapa */
+.cty{position:absolute;left:0;top:0;pointer-events:none;color:#fff;font-size:10.5px;line-height:13px;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 3px #000}
+.cty.cap{font-weight:700} .cdot{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+.cdot.cap{left:-3.5px;top:-3.5px;width:7px;height:7px}
+@media(min-width:700px){.cty{font-size:12px;line-height:15px}}
 .foot .fbar{width:100%;max-width:220px;height:1px;background:var(--hair);opacity:1}
 .foot .disc{color:var(--ink2)}
 .st{flex-direction:row;font-weight:400}
@@ -746,6 +759,7 @@ select option{background:#0f131a;color:var(--ink)}
   <section class="tab" id="t-911"></section>
   <section class="tab" id="t-seguridad"></section>
   <section class="tab" id="t-guia"></section>
+  <section class="tab" id="t-donar"></section>
 </main>
 
 <div id="sheet" hidden></div>

@@ -12,8 +12,8 @@ self.CONFIG = {
   vapidKey       : 'BN9YcgvRL8u1KVuHMKjA4QiijDqk8J8cmQz1SjgreZkzWBxyB5KS5a5orcyJiyBkE8BDZEM6HCOBZRvAsjori3E',
   emergencyTel   : '911',
   /* Colecta. La app no recibe dinero: sólo muestra adónde donar, sin pedir cuenta.
-     Mientras no haya cuentas ni enlaces, #donar muestra la pantalla de prueba (no se puede donar) y la
-     opción no aparece en el inicio. Con el primer enlace o cuenta completa, la prueba desaparece sola. */
+     Mientras no haya cuentas ni enlaces, la pestaña Donar muestra una pantalla de prueba (no se puede donar).
+     Con el primer enlace o cuenta completa, la prueba desaparece sola. */
   donacion : {
     titulo      : 'Ayudá a las familias afectadas por las inundaciones',
     destino     : 'Muchas familias pierden todo cuando sube el agua. Tu aporte ayuda a que vuelvan a empezar.',
