@@ -1307,7 +1307,7 @@ function renderVoluntario(el){
     (vol?`<button class="card pcard" id="vprof">${avatar(store.get('me',{}),48)}<span class="tx"><b>${esc(vol.nombre)}</b><span>${t('Voluntario')}${(vol.recursos||[]).length?' · '+esc(vol.recursos.map(v=>lbl(D.RECURSOS,v)).join(', ')):''}</span></span><span class="lnk">${t('Perfil')}</span></button>`
         :`<p class="small" style="margin:10px 4px 0">${t('Para contactar a alguien te registrás una sola vez con documento y WhatsApp.')}</p>`)+
     `<div id="vlist" style="margin-top:14px"></div>`+
-    `<p class="small center" style="margin-top:16px">${t('Si hay peligro de vida, el pedido va directo al 911 y no aparece en esta lista.')}</p>`+footer();
+    `<p class="small center" style="margin-top:16px">${t('Si hay peligro de vida, llamá al 911. Esos pedidos no aparecen en esta lista.')}</p>`+footer();
   bindFooter(el);
   $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); };
   $('#vdep').onchange=e=>{ store.set('volDep',e.target.value); loadCases(); };
