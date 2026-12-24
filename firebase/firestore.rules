@@ -10,6 +10,8 @@ service cloud.firestore {
     function me() { return request.auth.uid; }
     function staff() { return signed() && exists(/databases/$(database)/documents/staff/$(me())); }
     function vol() { return signed() && exists(/databases/$(database)/documents/voluntarios/$(me())) && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    // cuenta que envía las notificaciones (avisos/robot.mjs): lee estados, publico y push; nada con teléfonos ni ubicación
+    function robot() { return signed() && exists(/databases/$(database)/documents/robots/$(me())); }
     function mine() { return signed() && request.resource.data.uid == me(); }
     function owner() { return signed() && resource.data.uid == me(); }
     function only(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
@@ -25,6 +27,11 @@ service cloud.firestore {
     function small() { return request.resource.size() < 120000; }
 
     match /staff/{uid} { allow get: if signed() && uid == me(); }
+    // se crea a mano en la consola; el robot sólo anota hasta cuándo estuvo escuchando
+    match /robots/{uid} {
+      allow get: if signed() && uid == me();
+      allow update: if signed() && uid == me() && only(['hasta']) && dato().hasta is timestamp;
+    }
 
     match /perfiles/{uid} {
       allow read: if signed() && (uid == me() || staff());
@@ -80,6 +87,7 @@ service cloud.firestore {
     // Estado del pedido: la clave es sha256(id:tel). Quien la conoce puede verlo y marcar "ayudado".
     match /estados/{key} {
       allow get: if signed();
+      allow list: if robot();
       allow create: if mine() && key.matches('[0-9a-f]{64}') && request.resource.size() < 4000
         && dato().keys().hasOnly(['uid','estado','actualizado','sector','situacion','ts']) && dato().estado == 'recibido';
       allow update: if staff() || (signed() && only(['estado','actualizado','por']) && txt('actualizado',40) && txt('por',20)
@@ -95,7 +103,7 @@ service cloud.firestore {
         && dato().ppl is int && txt('nombre',60) && txt('ciu',80) && txt('dep',60) && txt('ts',40) && txt('actualizado',40)
         && lst('needs',20) && lst('sits',20) && lst('vuln',20);
       allow delete: if owner() || staff();
-      allow read: if vol() || staff();
+      allow read: if vol() || staff() || robot();
       allow update: if staff() || (((vol() && contactado(id)) || owner()) && only(['estado','actualizado','por']) && txt('actualizado',40) && txt('por',20)
                       && (request.resource.data.estado in ['en_atencion','ayudado'] || (owner() && request.resource.data.estado == 'recibido')));
     }
@@ -134,10 +142,14 @@ service cloud.firestore {
       allow delete: if staff() || owner();
     }
 
-    // Suscripciones de alertas (las lee sólo el robot con la cuenta de servicio)
+    // Suscripciones a las notificaciones: las lee sólo el robot. Las de pedidos nuevos, sólo para voluntarios.
     match /push/{id} {
-      allow create, update: if mine() && small();
-      allow delete: if signed() && resource.data.uid == me();
+      allow create, update: if mine() && request.resource.size() < 4000 && id.matches('[0-9a-f]{64}')
+        && dato().keys().hasOnly(['uid','sub','tema','dep','ts']) && dato().sub is map
+        && dato().tema in ['clima','seguridad','pedido','voluntario'] && (dato().tema != 'voluntario' || vol())
+        && txt('dep',60) && txt('ts',40);
+      allow read: if robot();
+      allow delete: if robot() || (signed() && resource.data.uid == me());
     }
   }
 }

@@ -1,0 +1,44 @@
+name: Notificaciones
+# Escucha los cambios de los pedidos y manda las notificaciones (avisos/robot.mjs).
+# Cada turno dura casi 6 horas (el máximo por trabajo) y al terminar arranca el siguiente; el horario es el respaldo.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency: notificaciones
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: avisos
+      - name: Escuchar y avisar
+        working-directory: avisos
+        env:
+          ROBOT_CORREO: avisos@opro.ac
+          METADATA_SERVER_DETECTION: none
+          ROBOT_CLAVE: ${{ secrets.ROBOT_CLAVE }}
+          VAPID_PRIVADA: ${{ secrets.VAPID_PRIVADA }}
+        run: |
+          if [ -z "$ROBOT_CLAVE" ] || [ -z "$VAPID_PRIVADA" ]; then echo "Faltan los secretos ROBOT_CLAVE y VAPID_PRIVADA"; exit 1; fi
+          export FIREBASE_API_KEY=$(sed -n "s/.*apiKey *: *'\([^']*\)'.*/\1/p" ../sos/config.js)
+          export VAPID_PUBLICA=$(sed -n "s/.*vapidKey *: *'\([^']*\)'.*/\1/p" ../sos/config.js)
+          fin=$((SECONDS + 340*60)); mal=0
+          while [ "$SECONDS" -lt "$fin" ]; do
+            ini=$SECONDS
+            MINUTOS=$(( (fin - SECONDS) / 60 + 1 )) node robot.mjs && break
+            if [ $((SECONDS - ini)) -gt 600 ]; then mal=0; else mal=$((mal+1)); fi
+            [ "$mal" -ge 5 ] && { echo "::error::El robot no logra quedarse conectado"; exit 1; }
+            sleep $((mal * 20 + 5))
+          done
+      - name: Arrancar el próximo turno
+        if: success()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh workflow run avisos.yml --repo "$GITHUB_REPOSITORY" --ref main

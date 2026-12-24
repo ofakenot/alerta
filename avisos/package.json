@@ -1,0 +1,7 @@
+{
+  "name": "rescate-avisos",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node robot.mjs", "test": "node --test" },
+  "dependencies": { "@google-cloud/firestore": "^7.11.0", "web-push": "^3.6.7" }
+}

@@ -205,6 +205,9 @@ const currentTab=()=>{ const h=(location.hash||'').slice(1); return PAGS.include
 /* fundido de entrada: sólo al cambiar de pantalla, no cuando se refrescan los datos */
 function entrar(el){ el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); clearTimeout(el._e); el._e=setTimeout(()=>el.classList.remove('entra'),300); }
 function route(){
+  // al tocar una notificación
+  const n=location.hash; if(n==='#pedido'||n==='#voluntario'){ history.replaceState(null,'','#ayuda'); S.F=null;
+    S.view=n==='#pedido'?'cuenta':store.get('vol',null)?'ayudar':'home'; }
   const k=currentTab(), otra=k!==S.tab; S.tab=k; if(TB) TB.set(k);
   $$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+k));
   if(k==='mapa') renderMapa();
@@ -930,7 +933,7 @@ function renderConfirm(el){
   let main='';
   if(p.type==='pedido'){
     main=`<div class="eyebrow">${t('Pedido de rescate')}</div><div class="code">${esc(p.id)}</div>`+st+
-      `<p class="small" style="margin:14px 0">${t('Registrarlo no reemplaza la llamada. Si es urgente, llamá ahora.')}</p>`+callButtons(p.sector)+
+      `<p class="small" style="margin:14px 0">${t('Registrarlo no reemplaza la llamada. Si es urgente, llamá ahora.')}</p>`+callButtons(p.sector)+(state==='sent'?`<div id="ppush"></div>`:'')+
       waCodigo(p.id)+
       `<button class="btn ghost" id="seeCase" style="margin-top:8px">${t('Ver mi pedido de rescate')}</button>`+
       `<p class="small" style="margin-top:8px">${t('Desde otro teléfono entrás con tu WhatsApp y este código.')}</p>`;
@@ -942,6 +945,7 @@ function renderConfirm(el){
     `<h2 class="sub">${t('Contacto directo')}</h2>`+contactsHtml()+
     `<button class="btn ghost" id="home" style="margin-top:6px">${t('Volver al inicio')}</button>`+footer();
   bindFooter(el);
+  avisoPush($('#ppush',el),'pedido');
   $('#home').onclick=()=>{ S.view='home'; S.F=null; renderAyuda(); window.scrollTo(0,0); };
   const sc=$('#seeCase'); if(sc) sc.onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
 }
@@ -1278,7 +1282,7 @@ async function refrescarMio(){
   try{ const antes=estadoDe(ss), r=await fetchStatus(ss), cur=store.get('session',null);
     if(r&&cur&&cur.id===ss.id&&!anotarEstado(cur,r)&&estadoDe(cur)!==antes&&S.tab==='ayuda'&&S.view==='home') renderAyuda(); }catch(_){}
 }
-setInterval(refrescarMio,60e3);
+setInterval(refrescarMio,60e3); setTimeout(pushRenovar,8e3);
 function renderCuenta(el){
   const ss=store.get('session',null);
   const top=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`;
@@ -1324,7 +1328,7 @@ function renderCuenta(el){
       `<h1>${t(off?'Tu pedido todavía no se envió':E.h)}</h1><p>${t(off?'Está guardado en este teléfono y se envía solo. Mientras tanto, llamá.':E.p)}</p>`+
       `<p class="rl" id="live" role="status"></p></div>`+
     (conf?`<button class="btn green" id="confY" style="margin-top:12px">${t('Sí, ya me ayudaron')}</button><button class="btn ghost" id="confN" style="margin:10px 0 14px">${t('No, todavía necesito ayuda')}</button>`:'')+
-    (fin?'':callButtons(ss.sector))+
+    (fin?'':callButtons(ss.sector))+(fin||off||!mio(ss)?'':`<div id="ppush"></div>`)+
     `<h2 class="sub">${t('Lo que informaste')}</h2><div class="card rv">`+
       (sits?row(t('Situación'),sits):'')+(ss.lugar?row(t('Lugar'),ss.lugar):'')+(ss.ref?row(t('Referencia'),ss.ref):'')+
       (ss.ppl?row(t('Personas'),String(ss.ppl)):'')+(ss.ts?row(t('Registrado'),cuando(ss.ts)):'')+`</div>`+
@@ -1333,6 +1337,7 @@ function renderCuenta(el){
     (fin?'':waCodigo(ss.id))+
     (fin||conf?'':`<button class="btn green" id="helped" style="margin-top:14px">${t('Ya me ayudaron')}</button>`)+
     `<button class="lnk" id="out" style="margin:12px auto 0;display:flex">${t('Salir de este teléfono')}</button></div></div>`;
+  avisoPush($('#ppush',el),'pedido');
   $('.back',el).onclick=()=>{ stopPoll(); S.view='home'; renderAyuda(); };
   const live=$('#live');
   const tick=async()=>{
@@ -1380,7 +1385,7 @@ function renderVoluntario(el){
     `<label class="fl pick"><span>${t('Región')}</span><select class="field" id="vdep"><option value="">${t('Elegí una región')}</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`+
     (vol?`<button class="card pcard" id="vprof">${avatar(store.get('me',{}),48)}<span class="tx"><b>${esc(vol.nombre)}</b><span>${t('Voluntario')}${(vol.recursos||[]).length?' · '+esc(vol.recursos.map(v=>lbl(D.RECURSOS,v)).join(', ')):''}</span></span><span class="lnk">${t('Perfil')}</span></button>`
         :`<p class="small" style="margin:10px 4px 0">${t('Para contactar a alguien te registrás una sola vez con documento y WhatsApp.')}</p>`)+
-    `<div id="vlist" style="margin-top:14px"></div>`+
+    `<div id="vpush"></div><div id="vlist" style="margin-top:14px"></div>`+
     `<p class="small center" style="margin-top:16px">${t('Si hay peligro de vida, llamá al 911. Esos pedidos no aparecen en esta lista.')}</p>`+footer();
   bindFooter(el);
   $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); };
@@ -1390,6 +1395,7 @@ function renderVoluntario(el){
 }
 async function loadCases(){
   const box=$('#vlist'), dep=store.get('volDep',''); if(!box) return;
+  avisoPush($('#vpush'),dep&&store.get('vol',null)&&conGoogle()?'voluntario':null,dep);
   if(!dep){ box.innerHTML=''; return; }
   if(!API.on()){ box.innerHTML=`<div class="state q">${icon('info')}<span>${t('La lista de pedidos se activa cuando la app esté conectada al sistema de los organismos.')}</span></div>`; return; }
   if(!navigator.onLine){ box.innerHTML=`<div class="state q">${icon('wifi-off')}<span>${t('Necesitás conexión para ver los pedidos.')}</span></div>`; return; }
@@ -1424,6 +1430,42 @@ function caseCard(c){
 }
 /* mío mientras nadie lo haya tomado después: la hora guardada acá coincide con la del pedido */
 function esMia(c){ return c.por==='voy'&&Math.abs((store.get('voy',{})[c.id]||0)-Date.parse(c.actualizado))<60e3; }
+/* ---------- notificaciones con la app cerrada (las manda avisos/robot.mjs) ----------
+   'pedido': cambios de mi pedido. 'voluntario': pedidos nuevos en un departamento. Cada una se activa aparte. */
+const pushOk=()=>'Notification' in window&&'PushManager' in window&&'serviceWorker' in navigator;
+const pushOn=(tema,dep)=>{ const x=store.get('push',{})[tema], u=API.user(); return !!(x&&u&&x.uid===u.uid&&x.dep===(dep||null)&&pushOk()&&Notification.permission==='granted'); };
+async function pushSub(tema,dep){
+  const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(C.vapidKey)});
+  await API.call('push_subscribe',{sub:sub.toJSON(),tema,dep:dep?depName(dep):null});
+  const m=store.get('push',{}); m[tema]={uid:API.user().uid,dep:dep||null,ts:Date.now()}; store.set('push',m);
+}
+async function pushOff(temas){
+  const m=store.get('push',{}); temas.forEach(k=>delete m[k]); store.set('push',m);
+  try{ const reg=pushOk()&&await navigator.serviceWorker.getRegistration(), sub=reg&&await reg.pushManager.getSubscription();
+    if(sub) await API.call('push_unsubscribe',{endpoint:sub.endpoint,temas}); }catch(_){}
+}
+/* el teléfono puede cambiar su dirección de entrega: se vuelve a guardar una vez por día */
+function pushRenovar(){ const m=store.get('push',{});
+  for(const k in m) if(pushOn(k,m[k].dep)&&Date.now()-m[k].ts>864e5) pushSub(k,m[k].dep).catch(()=>{}); }
+function avisoPush(box,tema,dep){
+  if(!box) return; if(!C.avisos||!tema||!API.on()){ box.innerHTML=''; return; }
+  const on=pushOn(tema,dep), ios=isIOS()&&!standalone(), ped=tema==='pedido';
+  const tit=ped?t(on?'Te avisamos cuando cambie tu pedido':'Recibir un aviso cuando alguien vaya'):t(on?'Te avisamos de pedidos nuevos en':'Recibir avisos de pedidos nuevos en')+' '+esc(depName(dep));
+  box.innerHTML=`<div class="card avp"><b>${tit}</b><p class="small">${ios?t('En iPhone, los avisos llegan si la app está instalada en la pantalla de inicio.'):
+      ped?t('Llega aunque la app esté cerrada. Puede demorar: si es urgente, llamá al 911.'):t('Llega aunque la app esté cerrada, como mucho uno cada 10 minutos.')}</p>`+
+    (ios?`<button class="btn sm ghost" data-a="ins">${t('Instalar la app')}</button>`:on?`<button class="lnk" data-a="off">${t('Dejar de recibir')}</button>`:`<button class="btn sm" data-a="on">${t('Activar avisos')}</button>`)+
+    `<p class="small" role="status" data-msg></p></div>`;
+  const b=$('[data-a]',box), msg=$('[data-msg]',box);
+  b.onclick=async()=>{
+    if(b.dataset.a==='ins'){ installApp(); return; }
+    if(b.dataset.a==='off'){ await pushOff([tema]); avisoPush(box,tema,dep); return; }
+    if(!pushOk()){ msg.textContent=t('Este navegador no permite notificaciones. Probá desde Chrome o instalando la app.'); return; }
+    const p=await Notification.requestPermission();
+    if(p!=='granted'){ msg.textContent=t('No diste permiso. Podés activarlo en los ajustes del navegador.'); return; }
+    b.disabled=true;
+    try{ await pushSub(tema,dep); avisoPush(box,tema,dep); }catch(_){ b.disabled=false; msg.textContent=t('No pudimos activar los avisos. Probá de nuevo.'); }
+  };
+}
 function confirmarVoy(id){
   if(!store.get('vol',null)||!conGoogle()){ S.pendingVoy=id; gate('ayudar'); return; }
   const c=(S.cases||[]).find(x=>x.id===id), close=openSheet(`<div class="cf911"><h2>${t('Vas a ir a ayudar?')}</h2>`+
@@ -1652,7 +1694,7 @@ function renderPerfil(el){
   $('#mycase').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
   const pd=$('#pdel'); if(pd) pd.onclick=()=>eliminarCuenta();
   const po=$('#pout'); if(po) po.onclick=()=>{ ['me','auth','vol','session','contacted'].forEach(k=>store.set(k,null));
-    if(API.on()) API.call('sign_out').catch(()=>{});
+    if(API.on()) pushOff(['pedido','voluntario']).finally(()=>API.call('sign_out').catch(()=>{}));
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; renderAcct(); renderPerfil(el); };
   bindGoogle(el);
@@ -1669,11 +1711,12 @@ async function eliminarCuenta(){
   const sh=$('#sheet'), msg=$('#delmsg'), dz=$('#dz'); $('#delno').onclick=cerrarHoja;
   const hacer=async credential=>{
     dz.hidden=true; $('#delno').hidden=true; msg.textContent=t('Eliminando…');
+    await pushOff(['pedido','voluntario','clima','seguridad']);
     try{ await API.call('delete_account',{credential}); }
     catch(e){ if(!msg.isConnected) return; dz.hidden=false; $('#delno').hidden=false;
       msg.textContent=e.code==='OTRA_CUENTA'?t('Esa es otra cuenta de Google. Elegí la misma con la que entraste.'):t('No pudimos eliminar la cuenta. Revisá la conexión y probá de nuevo.'); return; }
     for(const x of await qAll()) await qDel(x.id);
-    ['me','auth','vol','volDep','session','contacted','hist'].forEach(k=>store.set(k,null)); stopPoll();
+    ['me','auth','vol','volDep','session','contacted','voy','push','hist'].forEach(k=>store.set(k,null)); stopPoll();
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; S.F=null; S.view='home'; renderAcct(); renderAyuda(); window.scrollTo(0,0);
     const c=openSheet(`<div class="cf911"><h2>${t('Tu cuenta fue eliminada')}</h2><button class="btn" id="okC">${t('Entendido')}</button></div>`); $('#okC').onclick=c;

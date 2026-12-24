@@ -55,13 +55,15 @@ self.addEventListener('sync',e=>{ if(e.tag==='sospy-sync') e.waitUntil(flush());
 self.addEventListener('push',e=>{
   let d={}; try{ d=e.data?e.data.json():{}; }catch(_){ d={body:e.data&&e.data.text()}; }
   e.waitUntil(self.registration.showNotification(d.title||'Rescate Paraguay · Aviso',{
-    body:d.body||'Hay un aviso nuevo en tu zona.', icon:'icons/icon-192.png', badge:'icons/icon-192.png', tag:d.tag||'sospy' }));
+    body:d.body||'Hay un aviso nuevo en tu zona.', icon:'icons/icon-192.png', badge:'icons/icon-192.png', tag:d.tag||'sospy', renotify:!!d.tag,
+    data:{url:/^#[a-z]+$/.test(d.url||'')?d.url:'#alertas'} }));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({type:'window'}).then(cs=>{
-    const c=cs.find(x=>'focus' in x); if(c){ c.navigate('./#alertas'); return c.focus(); }
-    return self.clients.openWindow('./#alertas'); }));
+  const u='./'+((e.notification.data||{}).url||'#alertas');
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
+    const c=cs.find(x=>'focus' in x); if(c){ return c.focus().then(()=>c.navigate(u)).catch(()=>self.clients.openWindow(u)); }
+    return self.clients.openWindow(u); }));
 });
 
 /* ---------- avisos de la DMH en segundo plano (Periodic Background Sync) ---------- */
