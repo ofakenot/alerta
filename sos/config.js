@@ -15,8 +15,8 @@ self.CONFIG = {
      Mientras no haya cuentas ni enlaces, #donar muestra la pantalla de prueba (no se puede donar) y la
      opción no aparece en el inicio. Con el primer enlace o cuenta completa, la prueba desaparece sola. */
   donacion : {
-    titulo      : 'Ayuda Paraguay',
-    destino     : 'Para familias afectadas por las inundaciones en Paraguay.',
+    titulo      : 'Ayudá a las familias afectadas por las inundaciones',
+    destino     : 'Muchas familias pierden todo cuando sube el agua. Tu aporte ayuda a que vuelvan a empezar.',
     foto        : 'img/colecta.jpg',
     enlaces     : [],   // [{ nombre:'Donar con tarjeta', url:'https://…' }]
     cuentas     : [],   // [{ nombre:'Transferencia en Paraguay', titular:'…', datos:[['Banco','…'],['Alias','…']], copiar:'…' }]

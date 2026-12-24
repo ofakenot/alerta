@@ -8,7 +8,7 @@ const S0=8192, SATZMAX=6, STEP=0.35, NEAR=9, EARTH=40075016.686;
 const TZ='America/Asuncion';
 const API='https://api.open-meteo.com/v1/forecast';
 const HOURLY='precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m';
-const SAT='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/default/GoogleMapsCompatible_Level6';
+const SAT='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default', SATM='GoogleMapsCompatible_Level6';
 
 const RAIN=[[0.3,[12,60,126,160]],[0.7,[36,120,168,194]],[1.3,[52,189,226,216]],
   [2.2,[20,170,85,232]],[3.5,[56,244,50,242]],[5.5,[150,247,50,247]],[8,[225,223,52,250]],
@@ -50,6 +50,7 @@ function SOSMap(root, opts){
       `<div class="seg" role="group" aria-label="${t('Capa de pronóstico')}">`+
         `<button data-f="none">${t('Avisos')}</button><button data-f="rain">${t('Lluvia')}</button><button data-f="gust">${t('Ráfagas')}</button></div>`+
     `</div>`+
+    (FIXED?`<button type="button" class="m-sat glass"><i></i><span></span></button>`:'')+
     (FIXED?'':`<div class="m-zoom glass">`+
       `<button data-z="in" aria-label="+">${icon('plus')}</button>`+
       `<button data-z="out" aria-label="-">${icon('minus')}</button>`+
@@ -138,22 +139,89 @@ function SOSMap(root, opts){
     invalidate();
   }
 
-  /* ---------- satélite ---------- */
-  const tiles=new Map();
+  /* ---------- satélite: las últimas imágenes en movimiento ----------
+     GOES-East saca una imagen cada 10 min y la NASA la publica unos 30 min después.
+     Se busca la más nueva al abrir y cada 5 min; cada cuadro se arma una sola vez. */
+  const conn=navigator.connection||{}, lento=!!(conn.saveData||/2g/.test(conn.effectiveType||''));
+  const ancho=(window.innerWidth||0)>700, PASO=(ancho?10:20)*60e3, CUADROS=ancho?13:7, DIEZ=600e3;
+  const quieto=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let frames=[], satBusy=false, satKey='', satFail=false, play=!lento&&!quieto, enPantalla=true, pos=0, antes=0, raf=0;
+  const satUrl=(ms,z,x,y)=>`${SAT}/${ms?new Date(ms).toISOString().slice(0,19)+'Z':'default'}/${SATM}/${z}/${y}/${x}.png`;
+  const horaPY=ms=>new Intl.DateTimeFormat('es-PY',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:TZ}).format(ms);
+  const img=u=>new Promise(r=>{ const im=new Image(), k=setTimeout(()=>r(null),20000);
+    im.onload=()=>{ clearTimeout(k); r(im); }; im.onerror=()=>{ clearTimeout(k); r(null); }; im.src=u; });
+  function satGrid(){
+    const z=Math.max(0,Math.min(SATZMAX,Math.round(Math.log2(S/256)))), n=1<<z, tw=S/n, l=[];
+    for(let j=Math.max(0,Math.floor(oy/tw));j<=Math.min(n-1,Math.floor((oy+H)/tw));j++)
+      for(let i=Math.floor(ox/tw);i<=Math.floor((ox+W)/tw);i++) l.push([((i%n)+n)%n,j,i*tw-ox,j*tw-oy]);
+    return {z,tw,l};
+  }
+  async function cuadro(ms,g){   // null si falta algún pedazo: no se muestran cuadros incompletos
+    const w=W, h=H, ims=await Promise.all(g.l.map(q=>img(satUrl(ms,g.z,q[0],q[1]))));
+    if(ims.some(x=>!x)) return null;
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const x=cv.getContext('2d');
+    ims.forEach((im,k)=>x.drawImage(im,g.l[k][2],g.l[k][3],g.tw+1,g.tw+1));
+    return {ms,cv};
+  }
+  async function loadSat(){
+    if(!showSat||satBusy||document.hidden||!enPantalla) return;
+    const key=W+'x'+H; if(key!==satKey){ satKey=key; frames=[]; pos=0; }
+    satBusy=true; const g=satGrid(), c=g.l[g.l.length>>1], vale=()=>satKey===W+'x'+H;
+    try{
+      let ult=0; const tope=Math.floor((Date.now()-DIEZ)/DIEZ)*DIEZ, prev=frames.length?frames[frames.length-1].ms:0;
+      for(let k=0;k<12&&!ult;k++){ const ms=tope-k*DIEZ; if(ms<=prev){ ult=prev; break; } if(await img(satUrl(ms,g.z,c[0],c[1]))) ult=ms; }
+      if(ult&&ult>prev){
+        if(prev&&ult-prev>3*PASO) frames=[];
+        const f=await cuadro(ult,g); if(f&&vale()){ frames.push(f); frames=frames.slice(-CUADROS); }
+      }
+      if(play&&frames.length&&frames.length<CUADROS&&vale()){
+        const base=frames[frames.length-1].ms, faltan=[];
+        for(let k=1;k<CUADROS;k++){ const ms=base-k*PASO; if(!frames.some(f=>f.ms===ms)) faltan.push(ms); }
+        for(let k=0;k<faltan.length&&vale();k+=2){   // de a dos, de la más nueva a la más vieja
+          const l=(await Promise.all(faltan.slice(k,k+2).map(ms=>cuadro(ms,g)))).filter(Boolean);
+          if(!vale()) break;
+          frames=frames.concat(l).sort((a,b)=>a.ms-b.ms); mover(); }
+      }
+      satFail=!frames.length;
+    }finally{ satBusy=false; }
+    if(!vale()) return void loadSat();
+    satUI(); mover(); invalidate();
+  }
+  /* ciclo: medio segundo entre cuadros, con fundido, y una pausa en la imagen más nueva */
+  const TRAMO=ancho?380:560, PAUSA=1800;
+  function pintar(){
+    uctx.clearRect(0,0,W,H); const n=frames.length; if(!n) return;
+    const p=play&&n>1?Math.min(pos/TRAMO,n-1):n-1, a=Math.floor(p), f=p-a;
+    uctx.drawImage(frames[a].cv,0,0,W,H);
+    if(f>0){ uctx.globalAlpha=f; uctx.drawImage(frames[a+1].cv,0,0,W,H); uctx.globalAlpha=1; }
+    satHora(frames[Math.round(p)].ms);
+  }
+  function paso(ts){
+    raf=0; if(!play||!enPantalla||document.hidden||frames.length<2){ antes=0; return; }
+    if(!antes||ts-antes>33){ if(antes) pos=(pos+Math.min(ts-antes,200))%((frames.length-1)*TRAMO+PAUSA); antes=ts; pintar(); }
+    raf=requestAnimationFrame(paso);
+  }
+  function mover(){ if(!raf) raf=requestAnimationFrame(paso); }
+  const tiles=new Map();   // respaldo: la última imagen fija, si no se pudo armar ningún cuadro
   function tile(z,x,y){
     const key=z+'/'+x+'/'+y; let t=tiles.get(key);
     if(t===undefined){ t=new Image(); t.decoding='async';
       t.onload=()=>invalidate(); t.onerror=()=>tiles.set(key,null);
-      t.src=`${SAT}/${z}/${y}/${x}.png`; tiles.set(key,t); }
+      t.src=satUrl(0,z,x,y); tiles.set(key,t); }
     return t&&t.complete&&t.naturalWidth?t:null;
   }
   function drawSat(){
-    uctx.clearRect(0,0,W,H); if(!showSat) return;
-    const z=Math.max(0,Math.min(SATZMAX,Math.round(Math.log2(S/256)))), n=1<<z, tw=S/n;
-    const i0=Math.floor(ox/tw), i1=Math.floor((ox+W)/tw);
-    const j0=Math.max(0,Math.floor(oy/tw)), j1=Math.min(n-1,Math.floor((oy+H)/tw));
-    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const im=tile(z,((i%n)+n)%n,j);
-      if(im) uctx.drawImage(im,i*tw-ox,j*tw-oy,tw+1,tw+1); }
+    if(showSat&&frames.length&&satKey===W+'x'+H) return pintar();
+    uctx.clearRect(0,0,W,H); if(!showSat||!satFail) return;
+    const g=satGrid();
+    for(const q of g.l){ const im=tile(g.z,q[0],q[1]); if(im) uctx.drawImage(im,q[2],q[3],g.tw+1,g.tw+1); }
+  }
+  function satHora(ms){ const e=root.querySelector('.m-sat span'), v=t('Nubes')+' '+horaPY(ms); if(e&&e.textContent!==v) e.textContent=v; }
+  function satUI(){
+    const b=root.querySelector('.m-sat'); if(!b) return;
+    b.querySelector('i').innerHTML=icon(play?'pause':'play'); b.setAttribute('aria-pressed',play);
+    b.setAttribute('aria-label',t(play?'Pausar las nubes':'Mover las nubes'));
+    if(!frames.length) b.querySelector('span').textContent=t(satFail?'Nubes no disponibles':'Cargando nubes…');
   }
 
   /* ---------- campo + viento ---------- */
@@ -344,13 +412,18 @@ function SOSMap(root, opts){
     root.querySelector('[data-z="fit"]').onclick=()=>{ fitView(); invalidate(); }; }
   if(FIXED) root.classList.add('sat');
 
-  if('ResizeObserver' in window) new ResizeObserver(()=>layout(false)).observe(root);
-  else window.addEventListener('resize',()=>layout(false));
+  const satBtn=root.querySelector('.m-sat');
+  if(satBtn) satBtn.onclick=()=>{ play=!play; pos=0; satUI(); if(play){ loadSat(); mover(); } invalidate(); };
+  let espera=0; const tamano=()=>{ layout(false); clearTimeout(espera); espera=setTimeout(loadSat,250); };
+  if('ResizeObserver' in window) new ResizeObserver(tamano).observe(root);
+  else window.addEventListener('resize',tamano);
 
-  buildGeometry(); layout(true);
+  buildGeometry(); layout(true); satUI(); loadSat();
+  if('IntersectionObserver' in window) new IntersectionObserver(l=>{ enPantalla=l[l.length-1].isIntersecting; if(enPantalla){ loadSat(); mover(); } }).observe(root);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ loadSat(); mover(); if(field!=='none') loadForecast(); } });
+  setInterval(()=>{ if(satFail) tiles.clear(); loadSat(); },5*60e3);
   // En 2G o con ahorro de datos arranca sin pronóstico; la capa de avisos siempre está.
-  const c=navigator.connection, slow=c&&(c.saveData||/2g/.test(c.effectiveType||''));
-  setField(opts.field||(slow?'none':'rain'));
+  setField(opts.field||(lento?'none':'rain'));
   setInterval(()=>{ if(field!=='none') loadForecast(); },15*60e3);
 
   return {
@@ -359,7 +432,7 @@ function SOSMap(root, opts){
     open: openPop,
     relayout(){ layout(false); },
     relabel(tr){ const l=[[ 'none','Avisos'],['rain','Lluvia'],['gust','Ráfagas']];
-      root.querySelectorAll('.seg button').forEach(b=>{ const f=l.find(x=>x[0]===b.dataset.f); if(f) b.textContent=tr(f[1]); });
+      root.querySelectorAll('.seg button').forEach(b=>{ const f=l.find(x=>x[0]===b.dataset.f); if(f) b.textContent=tr(f[1]); }); satUI(); invalidate();
       stamp.textContent=stamp.textContent; },
     depAt(lon,lat){   // departamento que contiene el punto (para el GPS del pedido)
       const pip=(x,y,r)=>{ let o=false; for(let i=0,j=r.length-1;i<r.length;j=i++){

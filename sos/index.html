@@ -716,8 +716,17 @@ select option{background:#0f131a;color:var(--ink)}
 .seg.tabs3 button,.seg.pills button{justify-content:center;text-align:center;font-size:13.5px;padding:0 6px;flex:1 1 auto}
 .pdf .tx b{color:var(--ink)}
 .cfoto{margin:0 0 18px} .cfoto img{display:block;width:100%;height:auto;border-radius:18px;background:#0f1a28}
-.cfoto figcaption{font-size:12px;color:var(--ink3);margin:6px 4px 0}
-.cta{margin-top:14px} .cta .rv{padding:8px 0 14px}
+.dona h2{font-size:28px;line-height:1.15;text-wrap:balance} .dona p{color:var(--ink2);margin:10px 0 20px;line-height:1.5}
+.vias{margin:14px 0} .vias details+details{border-top:1px solid var(--hair)}
+.vias summary{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer;list-style:none} .vias summary::-webkit-details-marker{display:none}
+.vias summary .tx{flex:1;min-width:0} .vias details[open] .chev{transform:rotate(90deg)}
+.vias details>.rv{padding:0 18px 12px} .vias details>.btn{width:calc(100% - 36px);margin:0 18px 18px}
+.nec .li>.i{width:22px;height:22px;color:var(--blue);flex:none}
+.late{animation:late .9s ease-out} @keyframes late{0%,60%{border-color:var(--blue);background:rgba(79,142,247,.16)}}
+.m-sat{position:absolute;right:10px;top:10px;z-index:3;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;border:0;color:var(--ink);font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}
+@media(max-width:699px){.m-sat{top:62px}} .m-stamp{max-width:calc(100% - 220px);text-align:right}
+.vias .nm,.vias .sb{display:block} .vias .sb{font-size:14px;color:var(--ink2);margin-top:2px}
+.m-sat i{display:flex} .m-sat .i{width:18px;height:18px}
 #sheet .card .card{border-radius:14px;padding:0;background:rgba(242,244,247,.04);max-height:none;overflow:hidden}
 .menu .disc{color:var(--ink2);font-size:14px}
 </style>

@@ -1,4 +1,6 @@
 name: Datos DMH
+# GitHub atrasa los horarios: con '*/10' arrancaba cada 3 a 8 horas. Por eso cada arranque
+# se queda revisando cada 10 minutos hasta casi 6 horas (el máximo por trabajo) y el siguiente espera su turno.
 on:
   schedule:
     - cron: '*/10 * * * *'
@@ -9,22 +11,25 @@ concurrency: dmh-avisos
 jobs:
   avisos:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
-      - name: Leer aviso vigente de la DMH
-        run: python3 scripts/dmh_avisos.py sos/alerts.json
-      - name: Leer el tiempo de la DMH
-        continue-on-error: true
-        run: python3 scripts/dmh_clima.py sos/clima.json
-      - name: Leer el nivel de los ríos
-        continue-on-error: true
-        run: python3 scripts/dmh_rios.py sos/rios.json
-      - name: Publicar si cambió
+      - name: Leer avisos, tiempo y ríos cada 10 minutos
         run: |
-          if ! git diff --quiet -- sos/alerts.json sos/clima.json sos/rios.json; then
-            git config user.name "rescate-bot"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add sos/alerts.json sos/clima.json sos/rios.json
-            git commit -m "DMH $(date -u +%FT%TZ)"
-            git push
-          fi
+          git config user.name "rescate-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          fin=$((SECONDS + 340*60)); mal=0
+          while :; do
+            git pull -q --rebase || true
+            if python3 scripts/dmh_avisos.py sos/alerts.json; then mal=0; else mal=$((mal+1)); git checkout -q -- sos/alerts.json; fi
+            python3 scripts/dmh_clima.py sos/clima.json || git checkout -q -- sos/clima.json
+            python3 scripts/dmh_rios.py sos/rios.json || git checkout -q -- sos/rios.json
+            if ! git diff --quiet -- sos/alerts.json sos/clima.json sos/rios.json; then
+              git add sos/alerts.json sos/clima.json sos/rios.json
+              git commit -qm "DMH $(date -u +%FT%TZ)"
+              git push -q || { git pull -q --rebase && git push -q; } || true
+            fi
+            if [ "$mal" -ge 6 ]; then echo "::error::La DMH no responde hace una hora"; exit 1; fi
+            [ "$SECONDS" -ge "$fin" ] && break
+            sleep 600
+          done

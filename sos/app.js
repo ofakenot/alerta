@@ -76,7 +76,7 @@ const IC={
   baro:'M12 3.5a8.5 8.5 0 0 0-7.4 12.7h14.8A8.5 8.5 0 0 0 12 3.5zM12 14l3.5-4',
   sube:'M12 19V5M6.5 10.5 12 5l5.5 5.5',
   baja:'M12 5v14M6.5 13.5 12 19l5.5-5.5',
-  igual:'M5 12h14',
+  casa:'M4 11.5 12 4.5l8 7M6 10v9.5h12V10M10 19.5v-5h4v5', igual:'M5 12h14', play:'M8 5.5v13l10.5-6.5z', pause:'M9 6v12M15 6v12',
   rio:'M3 7.5c3-2 5.5 2 9 0s5.5 2 9 0M3 13c3-2 5.5 2 9 0s5.5 2 9 0M3 18.5c3-2 5.5 2 9 0s5.5 2 9 0'
 };
 const icon=(n,cls)=>`<svg class="i${cls?' '+cls:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]||''}"/></svg>`;
@@ -156,6 +156,7 @@ async function loadAlerts(){
   S.alerts=sortAlerts((list||[]).map(normAlert).filter(Boolean));
   renderBadge(); notifyNew();
   if(S.map) S.map.setAlerts(byRegion());
+  if(S.tab==='alertas'&&S.climaView==='avisos') renderAlertas();
   if(S.tab==='mapa'){ renderRegions(); const t=$('#mtag'); if(t) t.innerHTML=demoTag(); }
 }
 
@@ -365,7 +366,10 @@ function avisosCard(){
       `<h2 style="font-size:21px;margin-bottom:8px">${t('Alertas del tiempo')}</h2>`+
       `<p class="small" style="margin-bottom:16px">${t('Te avisamos cuando la Dirección de Meteorología emita un aviso de lluvia fuerte, tormenta, viento o inundación en cualquier región del Paraguay.')}</p>`+
       `<button class="btn" id="subBtn"${on?' disabled':''}>${t(on?'Alertas activadas':'Activar alertas')}</button>`+
-      `<p class="small" id="subMsg" style="margin-top:12px">${on?t('Vas a recibir los próximos avisos en este teléfono.'):''}</p>`+
+      `<p class="small" id="subMsg" style="margin-top:12px"></p>`+
+      `<p class="small" style="margin-top:12px">${t('Revisamos los avisos cada 5 minutos con la app abierta. Ante un peligro, no esperes el aviso: llamá al 911.')}</p>`+
+      (on?`<p class="small" style="margin-top:8px">${t(store.get('alertsBg',false)?'Con la app cerrada, el teléfono decide cuándo revisar y el aviso puede tardar horas.':'Los avisos llegan mientras la app está abierta.')}</p>`:'')+
+      (on?`<button class="btn ghost" id="subTest" style="margin-top:14px">${t('Probar una alerta')}</button>`:'')+
     `</div>`;
 }
 const CLIMA_VIEWS=[['tiempo','El tiempo'],['avisos','Avisos'],['rios','Nivel de los ríos']];
@@ -388,6 +392,7 @@ function renderAlertas(){
     msg.innerHTML=`${t('En iPhone, las alertas funcionan con la app instalada.')} <button class="tl" id="ioshow">${t('Instalar la app')}</button>`;
     $('#ioshow').onclick=installApp;
   }
+  const te=$('#subTest',el); if(te) te.onclick=()=>probarAlerta(msg);
   $('#subBtn',el).onclick=async()=>{
     if(!('Notification' in window)){ msg.textContent=t('Este navegador no permite notificaciones. Probá desde Chrome o instalando la app.'); return; }
     const p=await Notification.requestPermission();
@@ -397,14 +402,21 @@ function renderAlertas(){
     store.set('seen',S.alerts.map(alertId));
     if('serviceWorker' in navigator){
       try{ const reg=await navigator.serviceWorker.ready;
-        if(reg.periodicSync) await reg.periodicSync.register('rescatepy-alerts',{minInterval:15*60e3}).catch(()=>{});
+        store.set('alertsBg',!!reg.periodicSync&&await reg.periodicSync.register('rescatepy-alerts',{minInterval:15*60e3}).then(()=>true,()=>false));
         if(C.vapidKey&&reg.pushManager){ const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(C.vapidKey)});
           if(API.on()) API.call('push_subscribe',{sub:sub.toJSON()}).catch(()=>{}); }
         reg.active&&reg.active.postMessage({type:'seen',ids:S.alerts.map(alertId)});
       }catch(_){}
     }
-    renderAlertas();
+    renderAlertas(); probarAlerta($('#subMsg'));
   };
+}
+/* una notificación de muestra, para que la persona vea cómo le va a llegar */
+async function probarAlerta(msg){
+  try{ const reg=await navigator.serviceWorker.ready;
+    await reg.showNotification(t('Prueba · Alertas del tiempo'),{body:t('Así te va a llegar un aviso. Esto es sólo una prueba.'),tag:'prueba',icon:'icons/icon-192.png',badge:'icons/icon-192.png'});
+    if(msg) msg.textContent=t('Te mandamos una prueba. Si no la ves, revisá el modo No molestar y los permisos.');
+  }catch(_){ if(msg) msg.textContent=t('No pudimos mostrar la prueba. Revisá los permisos del navegador.'); }
 }
 const alertId=a=>a.id||(a.key+a.hazard+a.desde);
 function b64u(s){ const p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));
@@ -560,18 +572,27 @@ const CUENTAS_PRUEBA=[['Transferencia en Paraguay','Alias'],['Pix desde Brasil',
 function bindDonar(el){ $$('[data-donar]',el).forEach(b=>b.onclick=()=>{ location.hash='donar'; }); }
 function renderDonar(el){
   const d=colecta(), prueba=!hayColecta(), cs=prueba?CUENTAS_PRUEBA:d.cuentas;
+  const nec=[['gota','Agua potable'],['bag','Alimentos y artículos de higiene'],['casa','Ropa seca, frazadas y colchones']];
   el.innerHTML=`<div class="head"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button><h1>${t('Ayudar con dinero')}</h1></div>`+
-    (prueba?`<div class="gpsno" role="status"><b>${t('Pantalla de prueba')}</b><br>${t('La colecta todavía no está abierta. No se puede donar por ahora.')}</div>`:'')+
-    (d.foto?`<figure class="cfoto"><img src="${esc(d.foto)}" width="1200" height="675" alt="${t('Personas en un bote en una calle inundada')}"><figcaption>${t('Imagen ilustrativa')}</figcaption></figure>`:'')+
-    (d.titulo?`<h2>${esc(d.titulo)}</h2>`:'')+(d.destino?`<p class="small" style="margin:6px 0 18px">${esc(t(d.destino))}</p>`:'')+
-    (prueba?`<button class="btn" disabled>${t('Donar con tarjeta')}</button>`:'')+
-    d.enlaces.map(x=>`<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(t(x.nombre||'Donar'))}</a><p class="small center" style="margin:6px 0 14px">${t('Se abre')} ${esc(new URL(x.url).hostname)}</p>`).join('')+
-    cs.map((c,i)=>`<div class="card cta"><h3>${esc(t(c.nombre))}</h3><div class="rv">${(c.datos||[]).map(([k,v])=>row(t(k),v)).join('')}${row(t('A nombre de'),c.titular)}</div>`+
-      `<button class="btn ghost" type="button" data-copia="${i}"${prueba?' disabled':''}>${t('Copiar')}</button></div>`).join('')+
-    (d.responsable||https(d.rendicion)?`<div class="card rv">${d.responsable?row(t('Administra el dinero'),d.responsable):''}${https(d.rendicion)?`<div><span>${t('Cuentas')}</span><span><a href="${esc(d.rendicion)}" target="_blank" rel="noopener noreferrer">${t('Ver en qué se usó')}</a></span></div>`:''}</div>`:'')+
-    `<div class="gpsno"><b>${t('Cuidado con las estafas')}</b><br>${t('Rescate Paraguay nunca te pide dinero por WhatsApp ni por teléfono. Pedir ayuda es siempre gratis.')}</div>`+footer();
+    (d.foto?`<figure class="cfoto"><img src="${esc(d.foto)}" width="1200" height="675" alt="${t('Personas en un bote en una calle inundada')}"></figure>`:'')+
+    `<div class="dona"><h2>${esc(t(d.titulo||'Ayudar con dinero'))}</h2>${d.destino?`<p>${esc(t(d.destino))}</p>`:''}</div>`+
+    (prueba?`<button class="btn" type="button" data-prueba>${t('Donar con tarjeta')}</button>`:'')+
+    d.enlaces.map(x=>`<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(t(x.nombre||'Donar'))}</a><p class="small center" style="margin:6px 0 4px">${t('Se abre')} ${esc(new URL(x.url).hostname)}</p>`).join('')+
+    `<div class="card list vias">`+cs.map((c,i)=>`<details><summary><span class="tx"><span class="nm">${esc(t(c.nombre))}</span><span class="sb">${t('Ver los datos de la cuenta')}</span></span>${icon('chevron','chev')}</summary>`+
+      `<div class="rv">${(c.datos||[]).map(([k,v])=>row(t(k),v)).join('')}${row(t('A nombre de'),c.titular)}</div>`+
+      `<button class="btn ghost" type="button" ${prueba?'data-prueba':`data-copia="${i}"`}>${t('Copiar')}</button></details>`).join('')+`</div>`+
+    (prueba?`<div class="gpsno" id="aviso" role="status"><b>${t('Pantalla de prueba')}</b><br>${t('La colecta todavía no está abierta. No se puede donar por ahora.')}</div>`:'')+
+    `<p class="small center" style="margin:0 0 6px">${t('No hace falta crear una cuenta. Esta app no te pide ni guarda datos de tu tarjeta o de tu banco.')}</p>`+
+    `<h2 class="sub">${t('Qué hace falta en una inundación')}</h2>`+
+    `<div class="card list nec">${nec.map(([k,x])=>`<div class="li">${icon(k)}<span class="tx"><span class="nm">${t(x)}</span></span></div>`).join('')}</div>`+
+    `<h2 class="sub">${t('En qué se usa el dinero')}</h2>`+
+    (d.responsable||https(d.rendicion)?`<div class="card rv">${d.responsable?row(t('Administra el dinero'),d.responsable):''}${https(d.rendicion)?`<div><span>${t('Cuentas')}</span><span><a href="${esc(d.rendicion)}" target="_blank" rel="noopener noreferrer">${t('Ver en qué se usó')}</a></span></div>`:''}</div>`
+      :`<div class="card"><p class="small">${t('Acá se publica quién administra el dinero, cuánto se juntó y en qué se gastó.')}</p></div>`)+
+    `<div class="gpsno" style="margin-top:14px"><b>${t('Cuidado con las estafas')}</b><br>${t('Rescate Paraguay nunca te pide dinero por WhatsApp ni por teléfono. Pedir ayuda es siempre gratis.')}</div>`+
+    (d.foto?`<p class="small center">${t('La foto es ilustrativa.')}</p>`:'')+footer();
   bindFooter(el);
   $('.back',el).onclick=()=>{ S.view='home'; go('ayuda'); window.scrollTo(0,0); };
+  $$('[data-prueba]',el).forEach(b=>b.onclick=()=>{ const a=$('#aviso',el); a.scrollIntoView({block:'center',behavior:'smooth'}); a.classList.remove('late'); void a.offsetWidth; a.classList.add('late'); });
   if(!prueba) $$('[data-copia]',el).forEach(b=>b.onclick=()=>{ const v=cs[+b.dataset.copia].copiar, mal=()=>{ b.textContent=v; };
     navigator.clipboard?navigator.clipboard.writeText(v).then(()=>{ b.textContent=t('Copiado'); },mal):mal(); });
 }
@@ -1558,7 +1579,7 @@ function renderSeguridad(){
     `<div class="segtypes">${SEG.slice(0,4).map(x=>`<button class="st" data-t="${x[0]}">${esc(t(x[1]))}</button>`).join('')}</div>`+
     `<button class="btn" id="srep" style="margin-top:12px">${t('Reportar un hecho')}</button>`+
     `<button class="btn ghost" id="ssub" style="margin-top:10px"${on?' disabled':''}>${t(on?'Alertas de seguridad activadas':'Activar alertas de seguridad')}</button>`+
-    `<p class="small center" id="smsg" style="margin-top:8px"></p>`+
+    `<p class="small center" id="smsg" style="margin-top:8px">${on?t('Por ahora los reportes nuevos se ven acá: todavía no llegan como notificación.'):''}</p>`+
     `<h2 class="sub">${t('Reportes recientes')}</h2>`+
     `<label class="fl pick"><span>${t('Región')}</span><select class="field" id="sdep"><option value="">${t('Todo el país')}</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`+
     `<div id="slist" style="margin-top:12px"></div>`+
