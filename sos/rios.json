@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-24T06:08:31-03:00",
+ "leido": "2026-12-24T06:21:11-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -16,9 +16,9 @@
     },
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
-     "fecha": "23-12-2026",
-     "nivel": "2.72 m",
-     "var": "26 cm",
+     "fecha": "24-12-2026",
+     "nivel": "2.75 m",
+     "var": "3 cm",
      "dir": "sube"
     },
     {
@@ -45,8 +45,8 @@
     {
      "nombre": "Pilar",
      "fecha": "19-12-2026",
-     "nivel": "8.00 m",
-     "var": "19 cm",
+     "nivel": "8.01 m",
+     "var": "20 cm",
      "dir": "sube"
     }
    ]
