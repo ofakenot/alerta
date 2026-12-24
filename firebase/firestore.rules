@@ -15,6 +15,13 @@ service cloud.firestore {
     function only(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
     // el pedido abierto de esta cuenta (uno solo): ver activos/
     function abierto(id) { return getAfter(/databases/$(database)/documents/activos/$(me())).data.id == id; }
+    // tipos y largos: lo que llega de afuera nunca se da por bueno
+    function dato() { return request.resource.data; }
+    function txt(k, n) { return dato().get(k, null) == null || (dato()[k] is string && dato()[k].size() <= n); }
+    function lst(k, n) { return dato().get(k, null) == null || (dato()[k] is list && dato()[k].size() <= n); }
+    function estadoValido() { return dato().estado in ['recibido','derivado','en_atencion','ayudado']; }
+    // el voluntario sólo llega a un pedido después de dejar registrado que lo contactó
+    function contactado(id) { return exists(/databases/$(database)/documents/accesos/$(me() + '_' + id)); }
     function small() { return request.resource.size() < 120000; }
 
     match /staff/{uid} { allow get: if signed() && uid == me(); }
@@ -29,21 +36,31 @@ service cloud.firestore {
     match /opro.database/{uid} {
       allow read: if signed() && (uid == me() || staff());
       allow create, update: if signed() && uid == me() && mine() && request.resource.size() < 4000
-        && request.resource.data.keys().hasOnly(['uid','nombre','numero','direccion','ciudad','departamento','pidioAyuda','voluntario','terminos','primeraVez','actualizado']);
+        && request.resource.data.keys().hasOnly(['uid','nombre','numero','direccion','ciudad','departamento','pidioAyuda','voluntario','terminos','primeraVez','actualizado'])
+        && txt('nombre',300) && txt('numero',300) && txt('direccion',300) && txt('ciudad',300) && txt('departamento',300);
       allow delete: if signed() && uid == me();
     }
 
     match /voluntarios/{uid} {
       allow read: if signed() && (uid == me() || staff());
-      allow create, update: if signed() && uid == me() && mine() && small() && request.auth.token.firebase.sign_in_provider == 'google.com';
+      allow create, update: if signed() && uid == me() && mine() && small() && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && txt('nombre',120) && txt('tel',20) && txt('doc',40) && txt('dir',300) && txt('dep',60) && txt('ciu',80) && txt('ts',40) && txt('actualizado',40) && lst('recursos',20);
       allow delete: if signed() && uid == me();
     }
 
     // Pedido completo: dueño y organismos
     match /pedidos/{id} {
-      allow create: if mine() && request.resource.data.id == id && small() && abierto(id);
+      allow create: if mine() && dato().id == id && id.matches('PY-[A-Z0-9]{4,12}') && small() && abierto(id) && pedidoValido();
+      function pedidoValido() {
+        return dato().estado == 'recibido' && dato().type == 'pedido' && dato().prio in [1,2,3]
+          && dato().ppl is int && dato().ppl >= 1 && dato().ppl <= 50
+          && txt('nombre',120) && txt('tel',20) && txt('telLocal',30) && txt('doc',40) && txt('ref',500) && txt('dep',60) && txt('ciu',80)
+          && txt('ts',40) && txt('actualizado',40) && txt('sitLabel',120) && txt('sector',40) && txt('sectorNombre',120)
+          && lst('sits',20) && lst('sitLabels',20) && lst('needs',20) && lst('vuln',20) && lst('sectores',20);
+      }
       allow read: if owner() || staff();
-      allow update: if staff() || (owner() && only(['estado','actualizado']) && request.resource.data.estado == 'ayudado') || anonimo();
+      allow update: if (staff() && only(['estado','actualizado']) && estadoValido() && txt('actualizado',40))
+                      || (owner() && only(['estado','actualizado']) && dato().estado == 'ayudado' && txt('actualizado',40)) || anonimo();
       // Al eliminar la cuenta el pedido queda sin datos de la persona: sólo sirve para las cuentas del equipo.
       function anonimo() {
         return owner() && request.resource.data.cuentaEliminada == true && request.resource.data.estado == 'ayudado'
@@ -63,42 +80,57 @@ service cloud.firestore {
     // Estado del pedido: la clave es sha256(id:tel). Quien la conoce puede verlo y marcar "ayudado".
     match /estados/{key} {
       allow get: if signed();
-      allow create: if mine();
-      allow update: if staff() || (signed() && only(['estado','actualizado','por'])
+      allow create: if mine() && key.matches('[0-9a-f]{64}') && request.resource.size() < 4000
+        && dato().keys().hasOnly(['uid','estado','actualizado','sector','situacion','ts']) && dato().estado == 'recibido';
+      allow update: if staff() || (signed() && only(['estado','actualizado','por']) && txt('actualizado',40) && txt('por',20)
                       && (request.resource.data.estado in ['en_atencion','ayudado'] || (owner() && request.resource.data.estado == 'recibido')));
       allow delete: if owner();
     }
 
     // Vista para voluntarios: sin ubicación ni documento. Sólo pedidos que lo aceptaron.
     match /publico/{id} {
-      allow create: if mine() && getAfter(/databases/$(database)/documents/pedidos/$(id)).data.uid == me() && abierto(id);
+      allow create: if mine() && dato().id == id && getAfter(/databases/$(database)/documents/pedidos/$(id)).data.uid == me() && abierto(id)
+        && request.resource.size() < 8000 && dato().estado == 'recibido'
+        && dato().keys().hasOnly(['uid','id','nombre','ciu','dep','ppl','needs','sits','vuln','ts','estado','actualizado','bk'])  // bk: versiones viejas de la app
+        && dato().ppl is int && txt('nombre',60) && txt('ciu',80) && txt('dep',60) && txt('ts',40) && txt('actualizado',40)
+        && lst('needs',20) && lst('sits',20) && lst('vuln',20);
       allow delete: if owner() || staff();
       allow read: if vol() || staff();
-      allow update: if staff() || ((vol() || owner()) && only(['estado','actualizado','por'])
+      allow update: if staff() || (((vol() && contactado(id)) || owner()) && only(['estado','actualizado','por']) && txt('actualizado',40) && txt('por',20)
                       && (request.resource.data.estado in ['en_atencion','ayudado'] || (owner() && request.resource.data.estado == 'recibido')));
     }
     match /contacto/{id} {
-      allow create: if mine() && getAfter(/databases/$(database)/documents/pedidos/$(id)).data.uid == me();
-      allow get: if staff() || (vol() && get(/databases/$(database)/documents/publico/$(id)).data.estado != 'ayudado');
+      allow create: if mine() && dato().keys().hasOnly(['uid','tel']) && dato().tel is string && dato().tel.matches('[0-9]{6,20}')
+        && getAfter(/databases/$(database)/documents/pedidos/$(id)).data.uid == me();
+      allow get: if staff() || (vol() && contactado(id) && get(/databases/$(database)/documents/publico/$(id)).data.estado != 'ayudado');
       allow delete: if owner() || staff();
     }
+    // Registro de quién pidió el teléfono de quién. No se puede cambiar ni borrar desde la app.
     match /accesos/{a} {
-      allow create: if vol() && mine();
+      allow create: if vol() && mine() && dato().keys().hasOnly(['uid','caso','ts']) && dato().caso is string && txt('ts',40)
+        && a == me() + '_' + dato().caso && exists(/databases/$(database)/documents/publico/$(dato().caso));
       allow read: if staff();
     }
 
     // Búsqueda: busqueda/{sha256(nombre o teléfono)}/casos/{id}
     match /busqueda/{key}/casos/{id} {
       allow read: if signed();
-      allow create, update: if mine() && small();
+      allow create: if mine() && casoValido() && getAfter(/databases/$(database)/documents/pedidos/$(id)).data.uid == me();
+      allow update: if (owner() && mine() && casoValido()) || (staff() && only(['estado','actualizado']) && estadoValido());
       allow delete: if owner();
+      function casoValido() {
+        return request.resource.size() < 4000 && dato().keys().hasOnly(['uid','nombre','estado','ts','dep','organismo','situacion','actualizado'])
+          && txt('nombre',120) && txt('estado',20) && txt('ts',40) && txt('dep',60) && txt('organismo',120) && txt('situacion',120) && txt('actualizado',40);
+      }
     }
 
     // Seguridad: se publica sólo lo aprobado por el equipo
     match /seguridad/{id} {
-      allow create: if mine() && request.resource.data.aprobado == false && small();
+      allow create: if mine() && dato().aprobado == false && request.resource.size() < 6000
+        && txt('tipo',20) && txt('tipoLabel',80) && txt('cuando',20) && txt('dep',60) && txt('ciu',80) && txt('texto',300) && txt('ts',40);
       allow read: if signed() && (resource.data.aprobado == true || resource.data.uid == me() || staff());
-      allow update: if staff();
+      // lo publicado lo ve todo el mundo: nunca con el nombre ni el teléfono de quien avisó
+      allow update: if staff() && !(dato().aprobado == true && 'reporta' in dato());
       allow delete: if staff() || owner();
     }
 

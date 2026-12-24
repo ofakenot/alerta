@@ -2,6 +2,8 @@
 <html lang="es-PY">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://gibs.earthdata.nasa.gov https://tile.openstreetmap.org https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://ofakenot.github.io https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com/gsi/ https://api.open-meteo.com https://gibs.earthdata.nasa.gov https://get.geojs.io; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#05070b">
 <meta name="description" content="Rescate Paraguay: registrá tu pedido y lo derivamos al organismo responsable. No reemplaza al 911.">
@@ -819,6 +821,7 @@ section.tab.entra{animation:aparece .26s ease-out}
 .m-sat i{display:flex} .m-sat .i{width:18px;height:18px}
 #sheet .card .card{border-radius:14px;padding:0;background:rgba(242,244,247,.04);max-height:none;overflow:hidden}
 .menu .disc{color:var(--ink2);font-size:14px}
+.btn.pronto{opacity:.55;margin-top:10px;cursor:not-allowed} #pronto{min-height:1.4em;margin:10px 0 4px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -843,15 +846,7 @@ section.tab.entra{animation:aparece .26s ease-out}
 <nav id="tabs" aria-label="Secciones"></nav>
 
 <noscript><p style="padding:90px 20px">Activá JavaScript para usar Rescate Paraguay. Si es una emergencia de vida, llamá al 911.</p></noscript>
-<script>
-/* Versión nueva: se instala entera y la página se recarga una vez, salvo que la persona ya esté usando la app. */
-if('serviceWorker' in navigator){ (function(){
-  var sw=navigator.serviceWorker, habia=!!sw.controller, tocado=false;
-  ['pointerdown','keydown'].forEach(function(e){ addEventListener(e,function(){ tocado=true; },{once:true,capture:true}); });
-  sw.addEventListener('controllerchange',function(){ if(habia&&!tocado) location.reload(); habia=true; });
-  sw.register('sw.js',{updateViaCache:'none'}).catch(function(){});
-})(); }
-</script>
+<script src="arranque.js"></script>
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script src="i18n.js"></script>

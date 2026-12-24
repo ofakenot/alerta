@@ -7,14 +7,15 @@ const C=self.CONFIG||{}, F=C.firebase||{};
 const PID=F.projectId, KEY=F.apiKey;
 const ROOT=`projects/${PID}/databases/(default)/documents`;
 const BASE=`https://firestore.googleapis.com/v1/${ROOT}`;
-const LS=self.SESION||'sospy.fb';   // el panel usa otra, para no pisar la sesión de la app en el mismo navegador
+/* El panel usa otra sesión, para no pisar la de la app, y la pierde al cerrar la pestaña: da acceso a todos los datos. */
+const PANEL=document.documentElement.dataset.sesion, LS=PANEL||'sospy.fb', CAJA=PANEL?sessionStorage:localStorage;
+if(PANEL) try{ localStorage.removeItem(PANEL); }catch(_){}
 const now=()=>new Date().toISOString();
 
 /* ---------- utilidades ---------- */
 async function sha(s){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 const normName=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-zñ ]+/g,' ').replace(/\s+/g,' ').trim();
-const rid=()=>{ const a=new Uint8Array(10); crypto.getRandomValues(a); return [...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,20); };
 function enc(v){
   if(v===null||v===undefined) return {nullValue:null};
   if(typeof v==='boolean') return {booleanValue:v};
@@ -37,12 +38,19 @@ function dec(v){
   return null;
 }
 function obj(f){ const o={}; for(const k in (f||{})) o[k]=dec(f[k]); return o; }
+/* Lo que escribió otra persona puede venir roto a propósito: las listas son listas de textos y los números, números. */
+const LISTAS=['sits','sitLabels','needs','vuln','sectores','recursos'], NUMS=['ppl','prio'];
+function sano(o){
+  for(const k of LISTAS) if(k in o) o[k]=Array.isArray(o[k])?o[k].filter(x=>typeof x==='string').slice(0,30):[];
+  for(const k of NUMS) if(k in o) o[k]=Number.isFinite(o[k])?o[k]:1;
+  return o;
+}
 const eq=(field,value)=>({fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:enc(value)}});
 
 /* ---------- sesión (anónima por defecto; Google si la persona entra) ---------- */
 const S={
-  get(){ try{ return JSON.parse(localStorage.getItem(LS)||'null'); }catch(_){ return null; } },
-  set(a){ try{ a?localStorage.setItem(LS,JSON.stringify(a)):localStorage.removeItem(LS); }catch(_){} }
+  get(){ try{ return JSON.parse(CAJA.getItem(LS)||'null'); }catch(_){ return null; } },
+  set(a){ try{ a?CAJA.setItem(LS,JSON.stringify(a)):CAJA.removeItem(LS); }catch(_){} }
 };
 async function post(url,body,form){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?body:JSON.stringify(body)});
@@ -98,11 +106,13 @@ const W={
   del:p=>({delete:`${ROOT}/${p}`}),
   patch:(p,data)=>({update:{name:`${ROOT}/${p}`,fields:fields(data)},updateMask:{fieldPaths:Object.keys(data)},currentDocument:{exists:true}})
 };
+/* saca un campo del documento al guardarlo */
+const quitar=(w,campo)=>{ w.updateMask.fieldPaths.push(campo); return w; };
 async function run(parent,collection,filters,lim){
   const where=filters.length===1?filters[0]:{compositeFilter:{op:'AND',filters}};
   const out=await req('POST',`${BASE}${parent?'/'+parent:''}:runQuery`,
     {structuredQuery:{from:[{collectionId:collection}],where:filters.length?where:undefined,limit:lim||50}});
-  return (out||[]).filter(x=>x.document).map(x=>Object.assign({_id:x.document.name.split('/').pop()},obj(x.document.fields)));
+  return (out||[]).filter(x=>x.document).map(x=>sano(Object.assign(obj(x.document.fields),{_id:x.document.name.split('/').pop()})));
 }
 const stateKey=(id,tel)=>sha(`${id}:${tel}`);
 /* IP y zona aproximada de quien envía. Una página estática no conoce su propia IP:
@@ -210,7 +220,7 @@ const FN={
         W.set(`busqueda/${kn}/casos/${p.id}`,busc), W.set(`busqueda/${kt}/casos/${p.id}`,busc)];
       if(p.visibleVoluntarios){
         w.push(W.create(`publico/${p.id}`,{uid,id:p.id,nombre:firstName(p.nombre),ciu:p.ciu||'',dep:p.dep,ppl:p.ppl,needs:p.needs,sits:p.sits,vuln:p.vuln,
-          ts,estado:'recibido',actualizado:lleg,bk:[kn,kt]}));
+          ts,estado:'recibido',actualizado:lleg}));
         w.push(W.create(`contacto/${p.id}`,{uid,tel:p.tel}));
       }
       w.push(W.create(`activos/${uid}`,{uid,id:p.id,ts:lleg}));
@@ -219,7 +229,7 @@ const FN={
       return {token:key};
     }
     if(p.type==='seguridad'){
-      try{ await commit([W.create(`seguridad/${p.id}`,Object.assign({},p,{uid,aprobado:false,sent:true}))]); }catch(e){ if(e.status!==409) throw e; }
+      try{ await commit([W.create(`seguridad/${p.id}`,Object.assign({},p,{uid,aprobado:false,sent:true,reporta:undefined}))]); }catch(e){ if(e.status!==409) throw e; }
       return {ok:true};
     }
     throw Object.assign(new Error('tipo desconocido'),{status:400});
@@ -258,14 +268,16 @@ const FN={
     return list.filter(x=>x.estado!=='ayudado').sort((x,y)=>String(y.ts).localeCompare(String(x.ts))).slice(0,40);
   },
   async volunteer_contact({id}){
-    const a=await token(), d=await getDoc(`contacto/${id}`);
+    /* primero queda registrado quién pide el teléfono; sin ese registro las reglas no lo entregan */
+    const a=await token(), t=now();
+    try{ await commit([W.create(`accesos/${a.uid}_${id}`,{uid:a.uid,caso:id,ts:t})]); }catch(e){ if(![403,409].includes(e.status)) throw e; }
+    const d=await getDoc(`contacto/${id}`);
     if(!d||!d.tel) throw Object.assign(new Error('sin contacto'),{status:404});
-    const t=now(), key=await stateKey(id,d.tel), pub=await getDoc(`publico/${id}`).catch(()=>null);
-    const w=[W.create(`accesos/${rid()}`,{uid:a.uid,caso:id,ts:t})];
+    const key=await stateKey(id,d.tel), pub=await getDoc(`publico/${id}`).catch(()=>null);
+    const w=[];
     if(pub&&pub.estado==='recibido'){
       w.push(W.patch(`publico/${id}`,{estado:'en_atencion',actualizado:t,por:'voluntario'}));
       w.push(W.patch(`estados/${key}`,{estado:'en_atencion',actualizado:t,por:'voluntario'}));
-      for(const k of pub.bk||[]) w.push(W.patch(`busqueda/${k}/casos/${id}`,{estado:'en_atencion',actualizado:t}));
     }
     for(const x of w){ try{ await commit([x]); }catch(_){} }
     return {tel:d.tel};
@@ -351,7 +363,7 @@ const FN={
     const f=campo||'actualizado', q={from:[{collectionId:col}],orderBy:[{field:{fieldPath:f},direction:'DESCENDING'}],limit:lim||500};
     if(desde) q.where={fieldFilter:{field:{fieldPath:f},op:'GREATER_THAN',value:enc(desde)}};
     const out=await req('POST',`${BASE}:runQuery`,{structuredQuery:q});
-    return (out||[]).filter(x=>x.document).map(x=>Object.assign({_id:x.document.name.split('/').pop()},obj(x.document.fields)));
+    return (out||[]).filter(x=>x.document).map(x=>sano(Object.assign(obj(x.document.fields),{_id:x.document.name.split('/').pop()})));
   },
   /* el pedido abierto de esta cuenta, para seguirlo desde cualquier teléfono */
   async mi_pedido(){ return S.get()?abierto():null; },
@@ -377,7 +389,7 @@ const FN={
     return {ok:true};
   },
   async moderate_security({id,ok}){
-    await commit([ok?W.patch(`seguridad/${id}`,{aprobado:true,revisado:now()}):{delete:`${ROOT}/seguridad/${id}`}]);
+    await commit([ok?quitar(W.patch(`seguridad/${id}`,{aprobado:true,revisado:now()}),'reporta'):{delete:`${ROOT}/seguridad/${id}`}]);
     return {ok:true};
   }
 };

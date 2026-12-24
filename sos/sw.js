@@ -4,9 +4,9 @@
    El panel (admin.html) va siempre directo a la red.
    Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
 importScripts('config.js');
-const VERSION='rescatepy-v34';
+const VERSION='rescatepy-v35';
 const SHELL=['./','index.html','app.js','map.js','data.js','ficha.js','geo.js','config.js','manifest.json',
-  'tabbar.js','api.js','i18n.js','icons/logo.png','icons/org/policia.png','icons/org/bomberos.png','icons/org/gobierno.png','icons/org/ande.png','icons/org/essap.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
+  'tabbar.js','api.js','i18n.js','arranque.js','icons/logo.png','icons/org/policia.png','icons/org/bomberos.png','icons/org/gobierno.png','icons/org/ande.png','icons/org/essap.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));
@@ -69,7 +69,7 @@ const META='rescatepy-meta';
 async function seenGet(){ const r=await (await caches.open(META)).match('seen'); return r?r.json():[]; }
 async function seenSet(ids){ await (await caches.open(META)).put('seen',new Response(JSON.stringify(ids.slice(-300)))); }
 async function checkAlerts(){
-  const res=await fetch('alerts.json',{cache:'no-store'}); if(!res.ok) return;
+  const res=await self.DATOS('alerts.json'); if(!res.ok) return;
   const list=await res.json(); if(!Array.isArray(list)||!list.length) return;
   const seen=await seenGet(), fresh=list.filter(a=>a.id&&!seen.includes(a.id));
   if(!fresh.length) return;
