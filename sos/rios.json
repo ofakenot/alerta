@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-24T12:23:33-03:00",
+ "leido": "2026-12-24T12:37:31-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -9,7 +9,7 @@
    "estaciones": [
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
-     "fecha": "24-12-2026",
+     "fecha": "23-12-2026",
      "nivel": "0.96 m",
      "var": "0 cm",
      "dir": "igual"
@@ -44,9 +44,9 @@
     },
     {
      "nombre": "Pilar",
-     "fecha": "20-12-2026",
-     "nivel": "8.31 m",
-     "var": "22 cm",
+     "fecha": "24-12-2026",
+     "nivel": "9.01 m",
+     "var": "14 cm",
      "dir": "sube"
     }
    ]
