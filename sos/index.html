@@ -724,6 +724,63 @@ html{overscroll-behavior-y:none;scrollbar-gutter:stable} body{overscroll-behavio
 .lg-bar:focus-visible{box-shadow:0 0 0 2px var(--blue)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.lg-base{background:rgba(22,28,38,.96)}}
 a.li,a.back{color:var(--ink)} a.back{color:var(--blue)}
+/* ---------- vidrio estilo iOS ----------
+   Luz de fondo fija para que el vidrio tenga qué mostrar; borde que brilla arriba y se apaga abajo.
+   El desenfoque va sólo en las tarjetas: en listas largas frena a los teléfonos lentos y no se nota. */
+:root{--glass:linear-gradient(165deg,rgba(255,255,255,.115),rgba(255,255,255,.045) 42%,rgba(255,255,255,.07));
+  --gsh:0 16px 38px -18px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.07);--blur:blur(22px) saturate(1.7);
+  --sale:cubic-bezier(.22,1,.36,1);--resorte:cubic-bezier(.34,1.45,.5,1)}
+body::before{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;background:
+  radial-gradient(58vmax 46vmax at 104% 30%,rgba(52,112,214,.30),transparent 70%),
+  radial-gradient(52vmax 44vmax at -12% 66%,rgba(38,92,190,.26),transparent 70%),
+  radial-gradient(46vmax 34vmax at 74% 108%,rgba(86,74,190,.20),transparent 70%)}
+.card,.opt,.st,.agree,.dia,.gpsno,.big,.resc{border-radius:22px}
+.dia,.gpsno{background:var(--glass);box-shadow:var(--gsh)} .gpsno{position:relative;border:0} .opt,.st,.agree{position:relative}
+.opt,.dia{-webkit-backdrop-filter:none;backdrop-filter:none}
+.card::after,.opt::after,.st::after,.agree::after,.dia::after,.gpsno::after,.big::after,.resc::after,.m-tools::after,.m-legend::after,.m-sat::after{
+  content:"";display:block;position:absolute;inset:0;width:auto;height:auto;border-radius:inherit;padding:1px;opacity:1;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.46),rgba(255,255,255,.12) 34%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.26));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.dia,.resc{position:relative} .card.mine{border:0}
+#map .glass{background:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.05)),rgba(12,17,25,.5);box-shadow:0 8px 22px -10px rgba(0,0,0,.6)}
+.opt.on{background:linear-gradient(165deg,rgba(110,165,255,.36),rgba(59,123,234,.22));box-shadow:0 0 0 1.5px var(--blue)}
+.opt.on.p1{background:linear-gradient(165deg,rgba(255,130,130,.32),rgba(200,32,43,.22));box-shadow:0 0 0 1.5px var(--red)}
+.big{box-shadow:0 18px 40px -20px rgba(0,0,0,.8);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.big.pedir{background:linear-gradient(155deg,rgba(226,44,56,.9),rgba(150,16,28,.84))}
+.big.ayudar{background:linear-gradient(155deg,rgba(62,124,240,.86),rgba(22,60,132,.8))}
+.btn{border-radius:16px;box-shadow:inset 0 1px 1px rgba(255,255,255,.28),0 10px 24px -14px rgba(59,123,234,.9)}
+.btn.red,.btn.green{box-shadow:inset 0 1px 1px rgba(255,255,255,.25)} .btn.ghost{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.field,.form .field{border-radius:14px}
+#top{background:rgba(8,12,19,.58)}
+#sheet{background:rgba(0,0,0,.5)}
+#sheet>.card{border-radius:26px 26px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 120px),rgba(13,18,27,.86);-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7)}
+#sheet>.card::after{display:none} #sheet .card .card{border-radius:18px}
+
+/* ---------- movimiento ---------- */
+section.tab.on{animation:none}
+section.tab.entra>*{animation:sube .5s var(--sale) backwards}
+section.tab.entra>:nth-child(2){animation-delay:.04s} section.tab.entra>:nth-child(3){animation-delay:.08s}
+section.tab.entra>:nth-child(4){animation-delay:.12s} section.tab.entra>:nth-child(5){animation-delay:.16s} section.tab.entra>:nth-child(n+6){animation-delay:.2s}
+@keyframes sube{from{opacity:0;transform:translateY(16px)}}
+.q{animation:qin .42s var(--sale) backwards} .q.rev{animation-name:qback}
+.q .opt{animation:sube .42s var(--sale) backwards}
+.q .opt:nth-child(2){animation-delay:.03s} .q .opt:nth-child(3){animation-delay:.06s} .q .opt:nth-child(4){animation-delay:.09s}
+.q .opt:nth-child(5){animation-delay:.12s} .q .opt:nth-child(6){animation-delay:.15s} .q .opt:nth-child(n+7){animation-delay:.18s}
+.btn,.big,.opt,.st,.lnk,.x,.back,a.li,button.li{transition:transform .38s var(--resorte),background-color .2s,opacity .2s,box-shadow .2s}
+.btn:active,.big:active,.opt:active,.st:active{transform:scale(.965);transition-duration:.1s}
+.back:active,.x:active,.lnk:active{transform:scale(.9);transition-duration:.1s}
+.opt .ck{transition:background-color .2s,transform .38s var(--resorte)} .opt.on .ck{transform:scale(1.1)}
+.bot-top .prog i{transition:width .6s var(--sale)}
+#sheet{animation:vela .25s ease} #sheet>.card{animation:hoja .46s var(--sale)}
+#sheet.sale{opacity:0;transition:opacity .2s ease} #sheet.sale>.card{transform:translateY(60%);transition:transform .2s cubic-bezier(.5,0,.9,.4)}
+@keyframes vela{from{opacity:0}} @keyframes hoja{from{transform:translateY(100%)}}
+.chev{transition:transform .32s var(--sale)}
+@supports (interpolate-size:allow-keywords){
+  :root{interpolate-size:allow-keywords}
+  details::details-content{height:0;overflow:clip;opacity:0;transition:height .36s var(--sale),opacity .25s,content-visibility .36s allow-discrete}
+  details[open]::details-content{height:auto;opacity:1}
+}
+@media (prefers-reduced-motion:reduce){*,::before,::after,::details-content{animation:none!important;transition:none!important}}
 /* ciudades del mapa */
 .cty{position:absolute;left:0;top:0;pointer-events:none;color:#fff;font-size:10.5px;line-height:13px;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 3px #000}
 .cty.cap{font-weight:700} .cdot{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}

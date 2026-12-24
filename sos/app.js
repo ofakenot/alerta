@@ -202,8 +202,10 @@ function initTabs(){
   route();
 }
 const currentTab=()=>{ const h=(location.hash||'').slice(1); return PAGS.includes(h)||TABS.some(t=>t[0]===h)?h:'ayuda'; };
+/* entrada en cascada: sólo al cambiar de pantalla, no cuando se refrescan los datos */
+function entrar(el){ el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); clearTimeout(el._e); el._e=setTimeout(()=>el.classList.remove('entra'),900); }
 function route(){
-  const k=currentTab(); S.tab=k; if(TB) TB.set(k);
+  const k=currentTab(), otra=k!==S.tab; S.tab=k; if(TB) TB.set(k);
   $$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+k));
   if(k==='mapa') renderMapa();
   if(k==='alertas') renderAlertas();
@@ -213,6 +215,7 @@ function route(){
   if(k==='911') render911();
   if(k==='seguridad') renderSeguridad();
   if(k!=='ayuda'||S.view!=='cuenta') stopPoll();
+  if(otra&&!(k==='ayuda'&&S.view==='flow')) entrar($('#t-'+k));
   window.scrollTo(0,0);
 }
 function go(tab){ if(location.hash==='#'+tab) route(); else location.hash=tab; }
@@ -266,7 +269,7 @@ function openRegion(k){
     `<button class="btn" id="askHere" style="margin-top:8px">${t('Pedir ayuda en esta zona')}</button></div>`;
   sh.hidden=false; document.body.style.overflow='hidden';
   const close=()=>{ sh.hidden=true; sh.innerHTML=''; document.body.style.overflow=''; const bg=$('#burger'); if(bg) bg.setAttribute('aria-expanded','false'); };
-  $('.x',sh).onclick=close; sh.onclick=e=>{ if(e.target===sh) close(); };
+  $('.x',sh).onclick=()=>bajar(sh,close); sh.onclick=e=>{ if(e.target===sh) bajar(sh,close); };
   $('#askHere',sh).onclick=()=>{ close(); gate('pedido',{dep:k}); };
 }
 
@@ -478,54 +481,54 @@ function docCheck(v,F){ const t=F.doctipo||'ci', d=digits(v), a=String(v||'').re
   if(t==='dni') return d.length>=7&&d.length<=8?'':'El DNI tiene 7 u 8 números.';
   return a.length>=5&&a.length<=20?'':'Escribí el número del documento.'; }
 const docName=F=>t(D.DOC_NAMES[F.doctipo||'ci']||'Documento');
-const docQ=F=>F.doctipo==='ci'||!F.doctipo?t('¿Cuál es tu cédula?'):`${t('Número de')} ${docName(F)}`;
+const docQ=F=>F.doctipo==='ci'||!F.doctipo?t('Cuál es tu cédula?'):`${t('Número de')} ${docName(F)}`;
 const ID_STEPS=[
-  {k:'nac',t:'single',q:'¿Cuál es tu nacionalidad?',opts:()=>[['PY','Paraguaya'],['EX','Extranjera']],
+  {k:'nac',t:'single',q:'Cuál es tu nacionalidad?',opts:()=>[['PY','Paraguaya'],['EX','Extranjera']],
     on:(F,v)=>{ if(v==='PY'){ F.pais='PY'; F.doctipo='ci'; F.cc='595'; } else if(F.pais==='PY'){ F.pais=''; F.doctipo=''; } }},
-  {k:'pais',t:'single',q:'¿De qué país?',opts:()=>D.COUNTRIES.filter(c=>c.k!=='PY').map(c=>[c.k,cname(c)]),when:F=>F.nac==='EX',
+  {k:'pais',t:'single',q:'De qué país?',opts:()=>D.COUNTRIES.filter(c=>c.k!=='PY').map(c=>[c.k,cname(c)]),when:F=>F.nac==='EX',
     on:(F,v)=>{ F.doctipo=''; F.ci=''; F.cc=country(v).cc; }},
-  {k:'doctipo',t:'single',q:'¿Qué documento vas a usar?',opts:docOpts,when:F=>F.nac==='EX',on:(F)=>{ F.ci=''; }},
+  {k:'doctipo',t:'single',q:'Qué documento vas a usar?',opts:docOpts,when:F=>F.nac==='EX',on:(F)=>{ F.ci=''; }},
   {k:'ci',t:'doc',q:docQ,p:'Sólo lo recibe el organismo, para verificar damnificados. Nunca pedimos datos bancarios.',check:docCheck},
 ];
 
 const dirOk=v=>String(v||'').trim().length>=5?'':'Escribí tu dirección.';
 const FLOWS={
   pedido:[
-    {k:'gps',t:'gps',q:'¿Dónde estás?',p:'Necesitamos tu ubicación para encontrarte. Sólo la ve el equipo que atiende los pedidos.'},
-    {k:'dep',t:'single',q:'¿En qué departamento?',opts:depOpts,when:F=>!F.depGps},
-    {k:'ciu',t:'single',q:F=>F.dep==='asuncion'?'¿En qué barrio?':'¿En qué ciudad?',opts:F=>(D.CITIES[F.dep]||[]).map(c=>[c,c])},
-    {k:'ref',t:'text',q:'¿Alguna referencia para llegar?',p:'Por ejemplo: frente a la capilla, casa de rejas verdes.',optional:true},
-    {k:'nombre',t:'text',q:'¿Cómo te llamás?',p:'Nombre y apellido.',ac:'name',check:nameOk},
+    {k:'gps',t:'gps',q:'Dónde estás?',p:'Necesitamos tu ubicación para encontrarte. Sólo la ve el equipo que atiende los pedidos.'},
+    {k:'dep',t:'single',q:'En qué departamento?',opts:depOpts,when:F=>!F.depGps},
+    {k:'ciu',t:'single',q:F=>F.dep==='asuncion'?'En qué barrio?':'En qué ciudad?',opts:F=>(D.CITIES[F.dep]||[]).map(c=>[c,c])},
+    {k:'ref',t:'text',q:'Alguna referencia para llegar?',p:'Por ejemplo: frente a la capilla, casa de rejas verdes.',optional:true},
+    {k:'nombre',t:'text',q:'Cómo te llamás?',p:'Nombre y apellido.',ac:'name',check:nameOk},
     ...ID_STEPS,
-    {k:'tel',t:'tel',q:'¿Cuál es tu WhatsApp?',p:'Es el número al que te van a llamar o escribir.',check:telOk},
-    {k:'ppl',t:'stepper',q:'¿Cuántas personas son?',p:'Contando con vos.'},
-    {k:'vuln',t:'multi',q:'¿Quiénes están con vos?',p:'Marcá todas las que correspondan.',opts:()=>D.VULN,optional:true,none:'Ninguna de estas'},
-    {k:'donde',t:'single',q:'¿Dónde están ahora?',opts:()=>D.DONDE},
-    {k:'sits',t:'grid',q:'¿Qué está pasando?',p:'Podés marcar más de una.'},
-    {k:'agua',t:'single',q:'¿Hasta dónde llegó el agua?',opts:()=>D.AGUA,when:F=>has(F,'inundada','aislado')},
-    {k:'desde',t:'single',q:'¿Desde cuándo?',opts:()=>D.DESDE,when:F=>has(F,'sinluz','sinagua')},
-    {k:'dnombre',t:'text',q:'¿Cómo se llama la persona que falta?',when:F=>has(F,'desaparecido'),check:v=>v.trim().length>=2?'':'Escribí el nombre.'},
-    {k:'dedad',t:'single',q:'¿Qué edad tiene, más o menos?',opts:()=>D.EDAD,when:F=>has(F,'desaparecido')},
-    {k:'dvisto',t:'single',q:'¿Cuándo la vieron por última vez?',opts:()=>D.VISTO,when:F=>has(F,'desaparecido')},
-    {k:'needs',t:'multi',q:'¿Qué necesitás ahora?',p:'Marcá todo lo que haga falta.',opts:()=>D.NEEDS},
-    {k:'visible',t:'single',q:'¿Querés que voluntarios te contacten?',p:'Sólo ven tu nombre de pila, tu ciudad o barrio y lo que necesitás. Nunca tu ubicación ni tu documento.',
+    {k:'tel',t:'tel',q:'Cuál es tu WhatsApp?',p:'Es el número al que te van a llamar o escribir.',check:telOk},
+    {k:'ppl',t:'stepper',q:'Cuántas personas son?',p:'Contando con vos.'},
+    {k:'vuln',t:'multi',q:'Quiénes están con vos?',p:'Marcá todas las que correspondan.',opts:()=>D.VULN,optional:true,none:'Ninguna de estas'},
+    {k:'donde',t:'single',q:'Dónde están ahora?',opts:()=>D.DONDE},
+    {k:'sits',t:'grid',q:'Qué está pasando?',p:'Podés marcar más de una.'},
+    {k:'agua',t:'single',q:'Hasta dónde llegó el agua?',opts:()=>D.AGUA,when:F=>has(F,'inundada','aislado')},
+    {k:'desde',t:'single',q:'Desde cuándo?',opts:()=>D.DESDE,when:F=>has(F,'sinluz','sinagua')},
+    {k:'dnombre',t:'text',q:'Cómo se llama la persona que falta?',when:F=>has(F,'desaparecido'),check:v=>v.trim().length>=2?'':'Escribí el nombre.'},
+    {k:'dedad',t:'single',q:'Qué edad tiene, más o menos?',opts:()=>D.EDAD,when:F=>has(F,'desaparecido')},
+    {k:'dvisto',t:'single',q:'Cuándo la vieron por última vez?',opts:()=>D.VISTO,when:F=>has(F,'desaparecido')},
+    {k:'needs',t:'multi',q:'Qué necesitás ahora?',p:'Marcá todo lo que haga falta.',opts:()=>D.NEEDS},
+    {k:'visible',t:'single',q:'Querés que voluntarios te contacten?',p:'Sólo ven tu nombre de pila, tu ciudad o barrio y lo que necesitás. Nunca tu ubicación ni tu documento.',
       opts:()=>[['si','Sí, que me contacten'],['no','No, sólo los organismos']]},
     {k:'review',t:'review',q:'Revisá tu pedido'}
   ],
   ayudar:[
-    {k:'nombre',t:'text',q:'¿Cómo te llamás?',p:'Para ayudar tenés que registrarte una sola vez. La persona sabe quién la contacta.',ac:'name',check:nameOk},
+    {k:'nombre',t:'text',q:'Cómo te llamás?',p:'Para ayudar tenés que registrarte una sola vez. La persona sabe quién la contacta.',ac:'name',check:nameOk},
     ...ID_STEPS,
-    {k:'tel',t:'tel',q:'¿Cuál es tu WhatsApp?',p:'La persona y el organismo pueden verificar quién sos.',check:telOk},
-    {k:'dir',t:'text',q:'¿Cuál es tu dirección?',p:'Calle, barrio y ciudad. La ve sólo el equipo.',ac:'street-address',check:dirOk,when:F=>!F.dirOk},
-    {k:'recursos',t:'multi',q:'¿Qué podés ofrecer?',p:'Marcá sólo lo que tenés de verdad.',opts:()=>D.RECURSOS,optional:true,none:'Sólo mi tiempo'},
+    {k:'tel',t:'tel',q:'Cuál es tu WhatsApp?',p:'La persona y el organismo pueden verificar quién sos.',check:telOk},
+    {k:'dir',t:'text',q:'Cuál es tu dirección?',p:'Calle, barrio y ciudad. La ve sólo el equipo.',ac:'street-address',check:dirOk,when:F=>!F.dirOk},
+    {k:'recursos',t:'multi',q:'Qué podés ofrecer?',p:'Marcá sólo lo que tenés de verdad.',opts:()=>D.RECURSOS,optional:true,none:'Sólo mi tiempo'},
     {k:'review',t:'review',q:'Revisá tu registro'}
   ]
 };
 FLOWS.registro=[
-  {k:'nombre',t:'text',q:'¿Cómo te llamás?',p:'Nombre y apellido.',ac:'name',check:nameOk},
+  {k:'nombre',t:'text',q:'Cómo te llamás?',p:'Nombre y apellido.',ac:'name',check:nameOk},
   ...ID_STEPS,
-  {k:'tel',t:'tel',q:'¿Cuál es tu WhatsApp?',p:'Lo usamos para que el organismo o la persona puedan responderte.',check:telOk},
-  {k:'dir',t:'text',q:'¿Cuál es tu dirección?',p:'Calle, barrio y ciudad. La ve sólo el equipo.',ac:'street-address',optional:true,when:()=>S.gateNext!=='pedido'},
+  {k:'tel',t:'tel',q:'Cuál es tu WhatsApp?',p:'Lo usamos para que el organismo o la persona puedan responderte.',check:telOk},
+  {k:'dir',t:'text',q:'Cuál es tu dirección?',p:'Calle, barrio y ciudad. La ve sólo el equipo.',ac:'street-address',optional:true,when:()=>S.gateNext!=='pedido'},
   {k:'review',t:'review',q:'Revisá tu registro'}
 ];
 const ID_KEYS=['nombre','nac','pais','doctipo','ci','tel'];
@@ -537,6 +540,7 @@ const startPedido=pre=>startFlow('pedido',pre);
 
 function renderAyuda(){
   const el=$('#t-ayuda');
+  if(S.vista!==S.view){ if(S.vista&&S.view!=='flow') entrar(el); S.vista=S.view; }
   if(S.view==='flow') return renderStep(el);
   if(S.view==='confirm') return renderConfirm(el);
   if(S.view==='buscar') return renderBuscar(el);
@@ -545,7 +549,7 @@ function renderAyuda(){
   if(S.view==='perfil') return renderPerfil(el);
   if(S.view==='login') return renderLogin(el);
   el.innerHTML=
-    `<div class="hero"><h1>${t('¿Qué necesitás?')}</h1></div>`+
+    `<div class="hero"><h1>${t('Qué necesitás?')}</h1></div>`+
     sessionCard()+
     `<div class="duo">`+
       `<button class="big pedir" data-f="pedido"><b>${t('Pedir ayuda')}</b><span>${t('Inundación, casa dañada, sin luz o agua')}</span></button>`+
@@ -557,7 +561,7 @@ function renderAyuda(){
       `<a class="li" href="#guia"><span class="tx"><span class="nm">${t('Guía para emergencias')}</span></span>${icon('chevron','chev')}</a>`+
       (standalone()?'':`<button class="li" data-install><span class="tx"><span class="nm">${t('Descargar la app')}</span></span>${icon('chevron','chev')}</button>`)+
     `</div>`+
-    `<div class="sos">${t('¿Peligro de vida ahora?')} <a href="#911">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div>`+footer();
+    `<div class="sos">${t('Peligro de vida ahora?')} <a href="#911">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div>`+footer();
   bindFooter(el); bindInstall(el);
   $$('[data-f]',el).forEach(b=>b.onclick=()=>{ const f=b.dataset.f;
     if(f==='cuenta'){ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); return; }
@@ -650,7 +654,7 @@ function back(){ if(S.qi>0){ S.qi--; S.dir=-1; rerender(); window.scrollTo(0,0);
 function renderStep(el){
   const $=(q,r)=>(r||el).querySelector(q), $$=(q,r)=>[...(r||el).querySelectorAll(q)];   // dos pestañas pueden tener un funil abierto
   const st=steps(); if(S.qi>=st.length) S.qi=st.length-1;
-  const s=st[S.qi], F=S.F, q=s.t==='gps'&&F.gps==='ok'&&depAt(F.coords.lon,F.coords.lat)?'¿Estás acá?':typeof s.q==='function'?s.q(F):s.q;
+  const s=st[S.qi], F=S.F, q=s.t==='gps'&&F.gps==='ok'&&depAt(F.coords.lon,F.coords.lat)?'Estás acá?':typeof s.q==='function'?s.q(F):s.q;
   const pct=Math.round((S.qi+1)/st.length*100);
   let body='', foot='';
   const opt=(v,lb,sub,on,multi,cls)=>`<button type="button" class="opt${on?' on':''}${cls?' '+cls:''}" data-v="${esc(v)}" aria-pressed="${on}">`+
@@ -673,7 +677,7 @@ function renderStep(el){
       `<div class="opts">`+opt('gps',M?'Probar de nuevo':'Compartir mi ubicación','Obligatorio para pedir ayuda',false,false)+
       (F.gps==='falla'?opt('manual','Elegir de la lista','',false,false):'')+`</div>`+
       `<div class="card pymap" style="margin-top:14px">${mapaPy(null)}</div>`+
-      `<div class="sos" style="margin-top:18px">${t('¿Peligro de vida ahora?')} <a href="tel:${esc(C.emergencyTel)}">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div>`;
+      `<div class="sos" style="margin-top:18px">${t('Peligro de vida ahora?')} <a href="tel:${esc(C.emergencyTel)}">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div>`;
   }else if(s.t==='single'){
     const os=s.opts(F); let lastSub=null;
     body=`<div class="opts">`+os.map(o=>{ const sub=o[2]&&o[2]!==lastSub?o[2]:''; lastSub=o[2]||lastSub;
@@ -687,7 +691,7 @@ function renderStep(el){
       return `<button type="button" class="opt${on?' on':''}${x.p===1?' p1':''}" data-v="${x.k}" aria-pressed="${on}">`+
         `<span class="ck">${icon('check')}</span><b>${esc(t(x.t))}</b>`+
         `<span class="to">${x.p===1?esc(t('Prioridad máxima · ')):''}${esc(D.SECTORS[x.s].ab)}</span></button>`; }).join('')+`</div>`;
-    foot=`<div class="sos" id="sos911"${F.sits.some(k=>D.SITS.find(x=>x.k===k).p===1)?'':' hidden'}>${t('¿Peligro de vida ahora?')} <a href="tel:${esc(C.emergencyTel)}">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div><button class="btn" id="go">${t('Siguiente')}</button>`;
+    foot=`<div class="sos" id="sos911"${F.sits.some(k=>D.SITS.find(x=>x.k===k).p===1)?'':' hidden'}>${t('Peligro de vida ahora?')} <a href="tel:${esc(C.emergencyTel)}">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div><button class="btn" id="go">${t('Siguiente')}</button>`;
   }else if(s.t==='tel'){
     const ccs=D.COUNTRIES.filter(c=>c.cc).map(c=>`<option value="${c.cc}"${F.cc===c.cc?' selected':''}>+${c.cc} ${esc(cname(c))}</option>`).join('')+
       `<option value=""${F.cc===''?' selected':''}>${t('Otro país (escribí el código)')}</option>`;
@@ -1015,13 +1019,18 @@ function bindGoogle(el){
 }
 
 /* ---------- términos y privacidad ---------- */
+/* la hoja baja antes de cerrarse; si mientras tanto se abrió otra, no se toca */
+function bajar(sh,close){
+  const hoja=sh.firstElementChild; if(!hoja||sh.classList.contains('sale')) return;
+  sh.classList.add('sale'); setTimeout(()=>{ sh.classList.remove('sale'); if(sh.firstElementChild===hoja) close(); },200);
+}
 function openSheet(html){
   const sh=$('#sheet');
   sh.innerHTML=`<div class="card" role="dialog" aria-modal="true"><div class="grab"></div><button class="x" aria-label="${t('Cerrar')}">${icon('x')}</button>${html}</div>`;
   sh.hidden=false; document.body.style.overflow='hidden';
   const close=()=>{ sh.hidden=true; sh.innerHTML=''; document.body.style.overflow='';
     const bg=$('#burger'); if(bg) bg.setAttribute('aria-expanded','false'); };
-  $('.x',sh).onclick=close; sh.onclick=e=>{ if(e.target===sh) close(); };
+  $('.x',sh).onclick=()=>bajar(sh,close); sh.onclick=e=>{ if(e.target===sh) bajar(sh,close); };
   return close;
 }
 function openTerms(){
@@ -1084,7 +1093,7 @@ function relang(){
 function renderBuscar(el){
   const F=S.F;
   el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div>`+
-    `<div class="q"><div class="say"><div><h1>${t('¿A quién buscás?')}</h1>`+
+    `<div class="q"><div class="say"><div><h1>${t('A quién buscás?')}</h1>`+
     `<p class="small">${t('Escribí el nombre completo o el número de WhatsApp de la persona.')}</p></div></div>`+
     `<input class="field" id="in" autocomplete="off" placeholder="${t('Nombre o 0981 123 456')}" value="${esc(F.q||'')}">`+
     `<div class="err" id="err"></div><button class="btn" id="go" style="margin-top:6px">${t('Buscar')}</button>`+
@@ -1209,7 +1218,7 @@ function renderCuenta(el){
       `<input class="field" id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp" value="${esc(F.tel)}"></div>`+
       `<input class="field" id="code" autocapitalize="characters" autocomplete="off" placeholder="${t('Código, por ejemplo PY-7VUPL')}" value="${esc(F.id)}" style="margin-top:10px">`+
       `<div class="err" id="err"></div><button class="btn" id="go" style="margin-top:6px">${t('Entrar')}</button>`+
-      `<p class="small center" style="margin-top:16px">${t('¿No tenés código? Lo recibís al pedir ayuda.')}</p></div></div>`;
+      `<p class="small center" style="margin-top:16px">${t('No tenés código? Lo recibís al pedir ayuda.')}</p></div></div>`;
     $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); };
     const err=$('#err');
     $('#cc').onchange=e=>F.cc=e.target.value; $('#tel').oninput=e=>F.tel=e.target.value;
@@ -1268,7 +1277,7 @@ function renderCuenta(el){
   stopPoll(); tick(); S.poll=setInterval(tick,20000);
   const h=$('#helped'); if(h) h.onclick=()=>{
     // cerrar un pedido no se puede deshacer: se confirma
-    const close=openSheet(`<div class="cf911"><h2>${t('¿Ya te ayudaron?')}</h2><p class="small">${t('Cerramos el pedido, sale de las listas y dejan de buscarte. Confirmá sólo si todos están bien.')}</p>`+
+    const close=openSheet(`<div class="cf911"><h2>${t('Ya te ayudaron?')}</h2><p class="small">${t('Cerramos el pedido, sale de las listas y dejan de buscarte. Confirmá sólo si todos están bien.')}</p>`+
       `<button class="btn" id="safeY">${t('Sí, ya me ayudaron')}</button><button class="btn ghost" id="safeN" style="margin-top:10px">${t('No, todavía necesito ayuda')}</button></div>`);
     $('#safeN').onclick=close; $('#safeY').onclick=()=>{ close(); safe(); }; };
   const safe=async()=>{
@@ -1377,7 +1386,7 @@ function render911(){
   bindFooter(el);
   $('#b911').onclick=()=>{
     const close=openSheet(`<div class="cf911">`+
-      `<h2>${t('¿Es una emergencia?')}</h2><p class="small">${t('Usá el')} ${T} ${t('sólo si hay peligro de vida o un delito en curso. Las llamadas falsas quitan ayuda a quien la necesita.')}</p>`+
+      `<h2>${t('Es una emergencia?')}</h2><p class="small">${t('Usá el')} ${T} ${t('sólo si hay peligro de vida o un delito en curso. Las llamadas falsas quitan ayuda a quien la necesita.')}</p>`+
       `<a class="btn red" id="yes911" href="tel:${T}">${t('Sí, es una emergencia. Llamar')}</a>`+
       `<button class="btn ghost" id="no911" style="margin-top:10px">${t('No, volver')}</button></div>`);
     $('#no911').onclick=close; $('#yes911').addEventListener('click',()=>setTimeout(close,400));
@@ -1490,7 +1499,7 @@ function renderPerfil(el){
    que otra persona con el teléfono en la mano la borre. */
 async function eliminarCuenta(){
   const g=conGoogle(), ab=!!store.get('session',null)&&mio(store.get('session',null))||(await qAll()).some(x=>x.type==='pedido');
-  const cerrarHoja=openSheet(`<div class="cf911"><h2>${t('¿Eliminar tu cuenta?')}</h2>`+
+  const cerrarHoja=openSheet(`<div class="cf911"><h2>${t('Eliminar tu cuenta?')}</h2>`+
     (ab?`<div class="gpsno" role="alert"><b>${t('Tenés un pedido de ayuda abierto')}</b><br>${t('Si eliminás la cuenta, el pedido se cierra y dejan de buscarte.')}</div>`:'')+
     `<p class="small">${t('Se borran tu nombre, número, documento, dirección y ubicación. De tus pedidos queda sólo un registro sin tus datos. No se puede deshacer.')}</p>`+
     `<div id="dz"><button class="btn red" id="delsi">${t('Sí, eliminar mi cuenta')}</button></div><p class="small" id="delmsg" role="status"></p>`+
@@ -1565,10 +1574,10 @@ async function onGoogle(resp){
 const SEG=[['robo','Robo o asalto','bag'],['violencia','Violencia','fist'],['abuso','Abuso o acoso','eye'],['accidente','Accidente de tránsito','car'],['otro','Otro hecho','alert']];
 const CUANDO=[['ahora','Está pasando ahora'],['1h','Hace menos de 1 hora'],['hoy','Hoy'],['ayer','Ayer']];
 FLOWS.reporte=[
-  {k:'tipo',t:'single',q:'¿Qué pasó?',opts:()=>SEG.map(x=>[x[0],x[1]])},
-  {k:'cuando',t:'single',q:'¿Cuándo?',opts:()=>CUANDO},
-  {k:'dep',t:'single',q:'¿En qué departamento?',opts:depOpts},
-  {k:'ciu',t:'single',q:F=>F.dep==='asuncion'?'¿En qué barrio?':'¿En qué ciudad?',opts:F=>(D.CITIES[F.dep]||[]).map(c=>[c,c]),optional:true,when:F=>(D.CITIES[F.dep]||[]).length>0},
+  {k:'tipo',t:'single',q:'Qué pasó?',opts:()=>SEG.map(x=>[x[0],x[1]])},
+  {k:'cuando',t:'single',q:'Cuándo?',opts:()=>CUANDO},
+  {k:'dep',t:'single',q:'En qué departamento?',opts:depOpts},
+  {k:'ciu',t:'single',q:F=>F.dep==='asuncion'?'En qué barrio?':'En qué ciudad?',opts:F=>(D.CITIES[F.dep]||[]).map(c=>[c,c]),optional:true,when:F=>(D.CITIES[F.dep]||[]).length>0},
   {k:'texto',t:'text',q:'Contá en pocas palabras',p:'Sin nombres, fotos ni datos de personas. Los reportes se revisan antes de publicarse.',optional:true},
   {k:'review',t:'review',q:'Revisá tu reporte'}
 ];
