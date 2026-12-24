@@ -13,6 +13,19 @@ const LANGS = [['es','Español'],['pt','Português'],['en','English']];
 const HTML_LANG = { es:'es-PY', pt:'pt-BR', en:'en' };
 
 const PT = {
+'Tu sesión se cerró':'Sua sessão foi encerrada',
+'Entrá de nuevo para seguir.':'Entre de novo para continuar.',
+'Usalo sólo en una emergencia':'Use somente em caso de emergência',
+'Peligro de vida, accidente, incendio o delito. Las llamadas falsas quitan ayuda a quien la necesita.':'Perigo de vida, acidente, incêndio ou crime. Trotes tiram a ajuda de quem precisa.',
+'Mantené apretado 6 segundos':'Mantenha pressionado por 6 segundos',
+'Mantené apretado':'Mantenha pressionado',
+'Mantené apretado 6 segundos para llamar.':'Mantenha pressionado por 6 segundos para ligar.',
+'No puedo mantener apretado':'Não consigo manter pressionado',
+'Llamando…':'Ligando…',
+'Si no se abrió la llamada, tocá acá':'Se a ligação não abriu, toque aqui',
+'Seguí apretando':'Continue pressionando',
+'Soltá para cancelar.':'Solte para cancelar.',
+'No se llamó. Mantené apretado 6 segundos para llamar.':'A ligação não foi feita. Mantenha pressionado por 6 segundos para ligar.',
 'Reportar un robo, abuso o accidente':'Relatar um roubo, abuso ou acidente',
 'Guía para emergencias':'Guia para emergências',
 'Nubes':'Nuvens',
@@ -493,6 +506,19 @@ const PT = {
 };
 
 const EN = {
+'Tu sesión se cerró':'Your session ended',
+'Entrá de nuevo para seguir.':'Sign in again to continue.',
+'Usalo sólo en una emergencia':'Use only in an emergency',
+'Peligro de vida, accidente, incendio o delito. Las llamadas falsas quitan ayuda a quien la necesita.':'Danger to life, accident, fire or crime. False calls take help away from those who need it.',
+'Mantené apretado 6 segundos':'Press and hold for 6 seconds',
+'Mantené apretado':'Press and hold',
+'Mantené apretado 6 segundos para llamar.':'Press and hold for 6 seconds to call.',
+'No puedo mantener apretado':'I cannot press and hold',
+'Llamando…':'Calling…',
+'Si no se abrió la llamada, tocá acá':'If the call did not open, tap here',
+'Seguí apretando':'Keep holding',
+'Soltá para cancelar.':'Release to cancel.',
+'No se llamó. Mantené apretado 6 segundos para llamar.':'No call was made. Press and hold for 6 seconds to call.',
 'Reportar un robo, abuso o accidente':'Report a robbery, abuse or accident',
 'Guía para emergencias':'Emergency guide',
 'Nubes':'Clouds',

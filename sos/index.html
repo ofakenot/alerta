@@ -756,6 +756,20 @@ body::before{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;ba
 #sheet>.card{border-radius:26px 26px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 120px),rgba(13,18,27,.86);-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7)}
 #sheet>.card::after{display:none} #sheet .card .card{border-radius:18px}
 
+/* 911: vidrio rojo con un aro que se llena mientras se aprieta */
+.e911{padding-top:8px;gap:20px} .av911{width:100%;margin:0;text-align:center} .av911 b{color:#ff9a9a;font-weight:600}
+.big911{--p:0;position:relative;margin-top:12px;width:min(62vw,236px);touch-action:none;-webkit-touch-callout:none;
+  background:radial-gradient(70% 46% at 50% 10%,rgba(255,255,255,.34),transparent 72%),radial-gradient(90% 70% at 50% 108%,rgba(255,120,120,.34),transparent 70%),linear-gradient(165deg,rgba(232,48,60,.88),rgba(132,10,22,.82));
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  box-shadow:0 0 70px -8px rgba(232,48,60,.5),0 26px 50px -22px rgba(0,0,0,.9),inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -10px 26px rgba(70,0,8,.45),inset 0 0 0 1px rgba(255,255,255,.16);
+  transition:transform .4s var(--resorte),box-shadow .4s}
+.big911:active{transform:none} .big911.va{transform:scale(.955);box-shadow:0 0 100px 4px rgba(232,48,60,.75),inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -10px 26px rgba(70,0,8,.45)}
+.big911.ya{transform:scale(1.03)}
+.big911 em{font-size:70px;font-variant-numeric:tabular-nums} .big911 b{font-weight:500;font-size:15.5px}
+.aro{position:absolute;inset:-15px;width:calc(100% + 30px);height:calc(100% + 30px);transform:rotate(-90deg);pointer-events:none}
+.aro circle{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4.5} .aro .pr{stroke:#fff;stroke-linecap:round;stroke-dasharray:var(--p) 100;opacity:0;transition:opacity .2s} .va .aro .pr,.ya .aro .pr{opacity:1}
+#h911{min-height:24px;margin-top:6px} #alt911{margin-top:-14px;font-size:14.5px}
+
 /* ---------- movimiento ---------- */
 section.tab.on{animation:none}
 section.tab.entra>*{animation:sube .5s var(--sale) backwards}

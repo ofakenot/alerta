@@ -1379,18 +1379,55 @@ function alertBox(msg){ const b=$('#vlist'); if(b) b.insertAdjacentHTML('afterbe
    ============================================================ */
 function render911(){
   const el=$('#t-911'), T=esc(C.emergencyTel);
-  el.innerHTML=`<div class="e911"><p class="small">${t('Peligro de vida, accidente, incendio o delito.')}</p>`+
-    `<button class="big911" id="b911" aria-label="${t('Llamá al')} ${T}"><em>${T}</em><b>${t('Llamá ahora')}</b></button>`+
-    `<p class="small">${t('Te vamos a pedir que confirmes antes de llamar.')}</p></div>`+
+  el.innerHTML=`<div class="e911"><div class="gpsno av911" role="note"><b>${t('Usalo sólo en una emergencia')}</b><br>${t('Peligro de vida, accidente, incendio o delito. Las llamadas falsas quitan ayuda a quien la necesita.')}</div>`+
+    `<button class="big911" id="b911" type="button" aria-label="${t('Llamá al')} ${T}. ${t('Mantené apretado 6 segundos')}" aria-describedby="h911">`+
+      `<svg class="aro" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="95"/><circle class="pr" cx="100" cy="100" r="95" pathLength="100"/></svg><em>${T}</em><b>${t('Mantené apretado')}</b></button>`+
+    `<p class="small" id="h911" aria-live="polite">${t('Mantené apretado 6 segundos para llamar.')}</p>`+
+    `<button class="lnk" id="alt911" type="button">${t('No puedo mantener apretado')}</button></div>`+
     `<h2 class="sub">${t('Servicios públicos')}</h2>`+groupedContacts()+footer();
   bindFooter(el);
-  $('#b911').onclick=()=>{
+  $('#alt911').onclick=()=>{
     const close=openSheet(`<div class="cf911">`+
       `<h2>${t('Es una emergencia?')}</h2><p class="small">${t('Usá el')} ${T} ${t('sólo si hay peligro de vida o un delito en curso. Las llamadas falsas quitan ayuda a quien la necesita.')}</p>`+
       `<a class="btn red" id="yes911" href="tel:${T}">${t('Sí, es una emergencia. Llamar')}</a>`+
       `<button class="btn ghost" id="no911" style="margin-top:10px">${t('No, volver')}</button></div>`);
     $('#no911').onclick=close; $('#yes911').addEventListener('click',()=>setTimeout(close,400));
   };
+  apretar911($('#b911'),$('#h911'),T);
+}
+/* 6 segundos con el dedo (o con Enter/Espacio) antes de llamar, para evitar llamadas sin querer.
+   Algunos teléfonos sólo dejan llamar cuando se levanta el dedo: por eso se intenta a los 6 segundos y,
+   si la app sigue adelante, otra vez al soltar. Y queda un enlace para tocar. */
+const APRETAR=6000;
+function apretar911(b,h,T){
+  const em=b.querySelector('em'), tx=b.querySelector('b'), num=em.textContent;
+  let ini=0, raf=0, listo=false, tecla=false, ult=0;
+  const vibra=p=>{ try{ navigator.vibrate&&navigator.vibrate(p); }catch(_){} };
+  const llamar=()=>{ location.href='tel:'+T; };
+  const cero=()=>{ cancelAnimationFrame(raf); ini=0; ult=0; b.classList.remove('va'); b.style.setProperty('--p',0); em.textContent=num; tx.textContent=t('Mantené apretado'); };
+  const paso=()=>{
+    if(!ini) return; if(!b.isConnected){ ini=0; return; }
+    const p=Math.min(1,(performance.now()-ini)/APRETAR), q=Math.max(1,Math.ceil((1-p)*APRETAR/1000));
+    b.style.setProperty('--p',p*100);
+    if(q!==ult&&p<1){ ult=q; em.textContent=q; vibra(25); }
+    if(p<1){ raf=requestAnimationFrame(paso); return; }
+    listo=true; cero(); b.classList.add('ya'); tx.textContent=t('Llamando…'); vibra([90,60,90]);
+    h.innerHTML=`<a class="tl" href="tel:${T}">${t('Si no se abrió la llamada, tocá acá')}</a>`; llamar();
+  };
+  const empieza=()=>{ if(ini) return; listo=false; b.classList.remove('ya'); ini=performance.now(); b.classList.add('va'); tx.textContent=t('Seguí apretando'); h.textContent=t('Soltá para cancelar.'); paso(); };
+  const suelta=()=>{
+    if(listo){ listo=false; if(!document.hidden&&document.hasFocus()) llamar(); setTimeout(()=>{ b.classList.remove('ya'); cero(); },1500); return; }
+    if(!ini) return; cero(); h.textContent=t('No se llamó. Mantené apretado 6 segundos para llamar.');
+  };
+  const corta=()=>{ if(ini){ cero(); h.textContent=t('No se llamó. Mantené apretado 6 segundos para llamar.'); } };
+  b.addEventListener('pointerdown',e=>{ if(e.button) return; try{ b.setPointerCapture(e.pointerId); }catch(_){} empieza(); });
+  b.addEventListener('pointermove',e=>{ if(!ini) return; const r=b.getBoundingClientRect(); if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)>r.width/2+30) corta(); });
+  b.addEventListener('pointerup',suelta); b.addEventListener('pointercancel',corta);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; e.preventDefault(); if(!e.repeat&&!tecla){ tecla=true; empieza(); } });
+  b.addEventListener('keyup',e=>{ if(tecla&&(e.key==='Enter'||e.key===' ')){ tecla=false; suelta(); } });
+  b.addEventListener('blur',()=>{ tecla=false; corta(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) corta(); });
 }
 function groupedContacts(){
   return D.CGROUPS.map(([g,n])=>{ const l=D.CONTACTS.filter(c=>c.g===g); return l.length?`<div class="eyebrow cg">${esc(t(n))}</div>`+contactsHtml(l):''; }).join('');
@@ -1673,6 +1710,12 @@ window.addEventListener('appinstalled',()=>{ S.bip=null; $$('.inst').forEach(x=>
 { // si la sesión guardada ya no es la de esa cuenta de Google, hay que volver a entrar
   const u=API.user(), au=store.get('auth',null);
   if(au&&au.uid&&u&&u.uid!==au.uid){ store.set('auth',null); API.call('sign_out').catch(()=>{}); } }
+window.addEventListener('sesion-perdida',()=>{
+  if(!store.get('auth',null)) return;
+  store.set('auth',null); store.set('vol',null); renderAcct();
+  if(['ayudar','perfil','cuenta'].includes(S.view)){ S.view='home'; if(S.tab==='ayuda') renderAyuda(); }
+  const c=openSheet(`<div class="cf911"><h2>${t('Tu sesión se cerró')}</h2><p class="small">${t('Entrá de nuevo para seguir.')}</p><button class="btn" id="okS">${t('Entendido')}</button></div>`); $('#okS').onclick=c;
+});
 renderAcct();
 initTabs();
 initGoogle();

@@ -74,7 +74,9 @@ async function token(){
     if(a&&a.refreshToken){
       try{ return keep(await post(`https://securetoken.googleapis.com/v1/token?key=${KEY}`,
         'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refreshToken),true)); }
-      catch(e){ if(e.status!==400) throw e; S.set(null); }
+      catch(e){ if(e.status!==400) throw e; S.set(null);
+        // la cuenta de Google ya no existe o se cerró: no se sigue como anónimo sin avisar
+        if(a.anon===false){ self.dispatchEvent(new Event('sesion-perdida')); throw new Error('SESION_PERDIDA'); } }
     }
     return keep(await post(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${KEY}`,{returnSecureToken:true}),{anon:true});
   })().finally(()=>{ pending=null; });
