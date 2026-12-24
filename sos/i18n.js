@@ -227,7 +227,7 @@ const PT = {
 'Otro país':'Outro país','Número':'Número','+código y número':'+código e número',
 
 /* ---- revisión ---- */
-'Situación':'Situação','Va a':'Vai para','Lugar':'Local','Personas':'Pessoas','Agua':'Água',
+'Situación':'Situação','Servicio':'Serviço','Lugar':'Local','Personas':'Pessoas','Agua':'Água',
 'Persona que falta':'Pessoa que falta','Necesitás':'Você precisa','Voluntarios':'Voluntários',
 'Pueden contactarte':'Podem te contatar','Sólo organismos':'Só os órgãos','Nombre':'Nome',
 'Ofrecés':'Você oferece','Mi tiempo':'Meu tempo','Hecho':'Fato','Cuándo':'Quando','Detalle':'Detalhe',
@@ -713,7 +713,7 @@ const EN = {
 'Código de país':'Country code','Otro país (escribí el código)':'Another country (type the code)',
 'Otro país':'Another country','Número':'Number','+código y número':'+code and number',
 
-'Situación':'Situation','Va a':'Goes to','Lugar':'Place','Personas':'People','Agua':'Water',
+'Situación':'Situation','Servicio':'Service','Lugar':'Place','Personas':'People','Agua':'Water',
 'Persona que falta':'Missing person','Necesitás':'You need','Voluntarios':'Volunteers',
 'Pueden contactarte':'They can contact you','Sólo organismos':'Agencies only','Nombre':'Name',
 'Ofrecés':'You offer','Mi tiempo':'My time','Hecho':'Incident','Cuándo':'When','Detalle':'Details',

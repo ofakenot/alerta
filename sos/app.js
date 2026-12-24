@@ -772,7 +772,7 @@ function reviewRows(F){
   const r=[];
   if(S.flow==='pedido'){
     r.push([t('Situación'),D.SITS.filter(s=>F.sits.includes(s.k)).map(s=>t(s.t)).join(', ')]);
-    r.push([t('Va a'),t(D.SECTORS[primarySit(F).s].n)]);
+    r.push([t('Servicio'),t(D.SECTORS[primarySit(F).s].n)]);
     r.push([t('Lugar'),[F.ciu,depName(F.dep)].filter(Boolean).join(', ')]);
     r.push([t('Personas'),String(F.ppl)]);
     if(F.agua) r.push([t('Agua'),lbl(D.AGUA,F.agua)]);
