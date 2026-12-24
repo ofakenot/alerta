@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-24T10:28:24-03:00",
+ "leido": "2026-12-24T10:40:33-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -17,9 +17,9 @@
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
      "fecha": "24-12-2026",
-     "nivel": "2.73 m",
-     "var": "1 cm",
-     "dir": "sube"
+     "nivel": "2.72 m",
+     "var": "0 cm",
+     "dir": "igual"
     },
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
