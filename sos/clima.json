@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "24 de Diciembre, 10:01 h.",
- "leido": "2026-12-24T10:52:08-03:00",
+ "leido": "2026-12-24T11:04:46-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -18,13 +18,7 @@
    },
    "periodos": [
     {
-     "nombre": "MAÑANA",
-     "rango": "30 a 35 °C",
-     "texto": "Caluroso y húmedo, cielo escasamente nublado, vientos moderados del norte.",
-     "icono": "nublado"
-    },
-    {
-     "nombre": "TARDE",
+     "nombre": "Tarde",
      "rango": "36 a 38 °C",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "parcial"
@@ -33,6 +27,12 @@
      "nombre": "NOCHE",
      "rango": "34 a 30 °C",
      "texto": "Caluroso y húmedo, cielo escasamente nublado, vientos moderados del norte.",
+     "icono": "nublado"
+    },
+    {
+     "nombre": "Madrugada",
+     "rango": "30 a 28 °C",
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado, vientos moderados del norte.",
      "icono": "nublado"
     }
    ],
@@ -81,11 +81,11 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "32.0",
+   "temp": "33.0",
    "estado": "Despejado",
-   "presion": "982.8 hPa",
-   "sensacion": "40.0°C",
-   "humedad": "69 %",
+   "presion": "983.2 hPa",
+   "sensacion": "42.2°C",
+   "humedad": "67 %",
    "viento": {
     "vel": "9",
     "unidad": "Km/h",
