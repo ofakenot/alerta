@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-24T07:10:25-03:00",
+ "leido": "2026-12-24T07:22:36-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -24,8 +24,8 @@
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
      "fecha": "24-12-2026",
-     "nivel": "1.33 m",
-     "var": "-3 cm",
+     "nivel": "1.32 m",
+     "var": "-4 cm",
      "dir": "baja"
     },
     {
@@ -45,8 +45,8 @@
     {
      "nombre": "Pilar",
      "fecha": "19-12-2026",
-     "nivel": "8.03 m",
-     "var": "22 cm",
+     "nivel": "8.04 m",
+     "var": "23 cm",
      "dir": "sube"
     }
    ]
