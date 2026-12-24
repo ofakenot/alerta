@@ -17,7 +17,7 @@ self.CONFIG = {
   donacion : {
     titulo      : 'Ayudá a las familias afectadas por las inundaciones',
     destino     : 'Muchas familias pierden todo cuando sube el agua. Tu aporte ayuda a que vuelvan a empezar.',
-    foto        : 'img/colecta.jpg',
+    foto        : 'img/colecta-2.jpg',
     enlaces     : [],   // [{ nombre:'Donar con tarjeta', url:'https://…' }]
     cuentas     : [],   // [{ nombre:'Transferencia en Paraguay', titular:'…', datos:[['Banco','…'],['Alias','…']], copiar:'…' }]
     responsable : '',   // quién administra el dinero
