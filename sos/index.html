@@ -772,9 +772,9 @@ body::before{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;ba
 
 /* ---------- movimiento ---------- */
 section.tab.on{animation:none}
-section.tab.entra>*{animation:sube .5s var(--sale) backwards}
-section.tab.entra>:nth-child(2){animation-delay:.04s} section.tab.entra>:nth-child(3){animation-delay:.08s}
-section.tab.entra>:nth-child(4){animation-delay:.12s} section.tab.entra>:nth-child(5){animation-delay:.16s} section.tab.entra>:nth-child(n+6){animation-delay:.2s}
+/* cambio de pestaña: fundido corto, sin mover nada de lugar (como las pestañas de iOS) */
+section.tab.entra{animation:aparece .26s ease-out}
+@keyframes aparece{from{opacity:.15}}
 @keyframes sube{from{opacity:0;transform:translateY(16px)}}
 .q{animation:qin .42s var(--sale) backwards} .q.rev{animation-name:qback}
 .q .opt{animation:sube .42s var(--sale) backwards}

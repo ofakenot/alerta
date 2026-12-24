@@ -202,8 +202,8 @@ function initTabs(){
   route();
 }
 const currentTab=()=>{ const h=(location.hash||'').slice(1); return PAGS.includes(h)||TABS.some(t=>t[0]===h)?h:'ayuda'; };
-/* entrada en cascada: sólo al cambiar de pantalla, no cuando se refrescan los datos */
-function entrar(el){ el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); clearTimeout(el._e); el._e=setTimeout(()=>el.classList.remove('entra'),900); }
+/* fundido de entrada: sólo al cambiar de pantalla, no cuando se refrescan los datos */
+function entrar(el){ el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); clearTimeout(el._e); el._e=setTimeout(()=>el.classList.remove('entra'),300); }
 function route(){
   const k=currentTab(), otra=k!==S.tab; S.tab=k; if(TB) TB.set(k);
   $$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+k));
