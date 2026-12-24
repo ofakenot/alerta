@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-23T21:29:42-03:00",
+ "leido": "2026-12-23T21:41:52-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -9,10 +9,10 @@
    "estaciones": [
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
-     "fecha": "22-12-2026",
-     "nivel": "0.96 m",
-     "var": "0 cm",
-     "dir": "igual"
+     "fecha": "24-12-2026",
+     "nivel": "0.95 m",
+     "var": "-1 cm",
+     "dir": "baja"
     },
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
@@ -65,9 +65,9 @@
     {
      "nombre": "Villa Florida - Río Tebicuary",
      "fecha": "24-12-2026",
-     "nivel": "5.82 m",
-     "var": "0 cm",
-     "dir": "igual"
+     "nivel": "5.81 m",
+     "var": "-1 cm",
+     "dir": "baja"
     }
    ]
   },
@@ -78,8 +78,8 @@
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
      "fecha": "24-12-2026",
-     "nivel": "1.21 m",
-     "var": "-1 cm",
+     "nivel": "1.20 m",
+     "var": "-2 cm",
      "dir": "baja"
     }
    ]
