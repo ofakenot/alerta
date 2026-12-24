@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-23T21:07:24-03:00",
+ "leido": "2026-12-23T21:18:03-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -9,7 +9,7 @@
    "estaciones": [
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
-     "fecha": "23-12-2026",
+     "fecha": "22-12-2026",
      "nivel": "0.96 m",
      "var": "0 cm",
      "dir": "igual"
@@ -23,10 +23,10 @@
     },
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
-     "fecha": "23-12-2026",
-     "nivel": "1.36 m",
-     "var": "0 cm",
-     "dir": "igual"
+     "fecha": "24-12-2026",
+     "nivel": "1.34 m",
+     "var": "-2 cm",
+     "dir": "baja"
     },
     {
      "nombre": "Naranjahai - Arroyos y Esteros Dpto. Cordillera",
@@ -64,10 +64,10 @@
     },
     {
      "nombre": "Villa Florida - Río Tebicuary",
-     "fecha": "23-12-2026",
-     "nivel": "5.82 m",
-     "var": "0 cm",
-     "dir": "igual"
+     "fecha": "24-12-2026",
+     "nivel": "5.81 m",
+     "var": "-1 cm",
+     "dir": "baja"
     }
    ]
   },
@@ -77,9 +77,9 @@
    "estaciones": [
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
-     "fecha": "23-12-2026",
-     "nivel": "1.22 m",
-     "var": "-5 cm",
+     "fecha": "24-12-2026",
+     "nivel": "1.21 m",
+     "var": "-1 cm",
      "dir": "baja"
     }
    ]
