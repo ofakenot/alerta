@@ -266,7 +266,7 @@ const COUNTRIES = [
 ];
 const DOC_NAMES = Object.fromEntries(COUNTRIES.flatMap(c=>c.docs).concat(FOREIGN_DOCS));
 
-const TERMS_DATE = '23 de diciembre de 2026, versión 2';
+const TERMS_DATE = '24 de diciembre de 2026';
 const TERMS = [
   ['Qué es Rescate Paraguay', 'Rescate Paraguay no es un servicio del gobierno. Es una institución de ayuda en emergencias, interconectada con los servicios públicos: recibe pedidos de ayuda, los ordena por prioridad y los entrega a los organismos públicos responsables. No responde pedidos, no envía rescates y no reemplaza al 911. Si hay peligro de vida, llamá al 911.'],
   ['Qué datos pedimos', 'Nombre, nacionalidad, documento de identidad (cédula, CPF, DNI, pasaporte u otro), número de WhatsApp, ubicación del teléfono (obligatoria para pedir ayuda), dirección, la situación que estás viviendo y lo que necesitás. Nunca pedimos datos bancarios, contraseñas ni pagos.'],
@@ -277,6 +277,7 @@ const TERMS = [
   ['Quién ve tu ubicación', 'Tu ubicación exacta sólo la reciben los organismos públicos que atienden tu pedido. Nunca se muestra en el mapa público ni en la búsqueda de personas. El mapa sólo muestra avisos agrupados por departamento.'],
   ['Búsqueda de personas', 'Quien te busque por tu nombre o tu número puede ver únicamente si pediste ayuda, si ya te ayudaron, cuándo y en qué departamento. Nunca ve tu dirección, tu ubicación ni tu documento.'],
   ['Voluntarios', 'Sólo si lo aceptás, voluntarios registrados con documento y WhatsApp pueden ver tu pedido (nombre de pila, ciudad o barrio, cantidad de personas y lo que necesitás) y contactarte para ayudarte. Nunca ven tu ubicación exacta ni tu documento. Si hay peligro de vida, tu pedido no se muestra a voluntarios. La app no avisa al 911 por vos: llamá al 911.'],
+  ['Notificaciones', 'Si activás los avisos guardamos la dirección que tu navegador usa para recibirlos y, si sos voluntario, el departamento que elegiste. Los entrega el servicio de tu navegador (Google, Apple, Mozilla o Microsoft). El texto no incluye nombres ni teléfonos. Podés dejar de recibirlos cuando quieras. Un aviso puede demorar o no llegar: no dependas de él en una emergencia.'],
   ['Tu responsabilidad', 'Al enviar declarás que la información es verdadera. Un pedido falso quita recursos a personas en peligro real y puede tener consecuencias legales.'],
   ['Cuánto tiempo se guardan', 'Los datos se guardan mientras dure la emergencia y el período de asistencia posterior, y luego se eliminan, salvo que la ley obligue a conservarlos.'],
   ['Eliminar tu cuenta', 'Podés eliminar tu cuenta cuando quieras desde Mi perfil. Se borran tu nombre, número, documento, dirección, ubicación, IP y foto, tu registro de voluntario y tu lugar en el registro de personas. Si tenías un pedido abierto, se cierra. De tus pedidos queda un registro sin datos tuyos (fecha, departamento y qué se necesitaba). Si como voluntario viste el teléfono de alguien, queda anotado que esa consulta existió, sin tu nombre.'],

@@ -642,6 +642,18 @@ const PT = {
 'Y no tomes agua de la canilla hasta que avisen que es segura: hervila 5 minutos.':'E não beba água da torneira até avisarem que é segura: ferva por 5 minutos.',
 'Ventilá, lavá y secá':'Ventile, lave e seque',
 'Abrí puertas y ventanas. No uses un generador adentro de la casa: el humo puede matar.':'Abra portas e janelas. Não use gerador dentro de casa: a fumaça pode matar.',
+'Te avisamos cuando cambie tu pedido':'Avisamos quando seu pedido mudar',
+'Recibir un aviso cuando alguien vaya':'Receber um aviso quando alguém for',
+'Te avisamos de pedidos nuevos en':'Avisamos sobre pedidos novos em',
+'Recibir avisos de pedidos nuevos en':'Receber avisos de pedidos novos em',
+'En iPhone, los avisos llegan si la app está instalada en la pantalla de inicio.':'No iPhone, os avisos chegam se o app estiver instalado na tela inicial.',
+'Llega aunque la app esté cerrada. Puede demorar: si es urgente, llamá al 911.':'Chega mesmo com o app fechado. Pode demorar: se for urgente, ligue para o 911.',
+'Llega aunque la app esté cerrada, como mucho uno cada 10 minutos.':'Chega mesmo com o app fechado, no máximo um a cada 10 minutos.',
+'Dejar de recibir':'Parar de receber',
+'Activar avisos':'Ativar avisos',
+'No pudimos activar los avisos. Probá de nuevo.':'Não foi possível ativar os avisos. Tente de novo.',
+'Notificaciones':'Notificações',
+'Si activás los avisos guardamos la dirección que tu navegador usa para recibirlos y, si sos voluntario, el departamento que elegiste. Los entrega el servicio de tu navegador (Google, Apple, Mozilla o Microsoft). El texto no incluye nombres ni teléfonos. Podés dejar de recibirlos cuando quieras. Un aviso puede demorar o no llegar: no dependas de él en una emergencia.':'Se você ativar os avisos, guardamos o endereço que seu navegador usa para recebê-los e, se for voluntário, o departamento que escolheu. Eles são entregues pelo serviço do seu navegador (Google, Apple, Mozilla ou Microsoft). O texto não inclui nomes nem telefones. Você pode parar de recebê-los quando quiser. Um aviso pode demorar ou não chegar: não dependa dele em uma emergência.',
 };
 
 const EN = {
@@ -1252,6 +1264,18 @@ const EN = {
 'Y no tomes agua de la canilla hasta que avisen que es segura: hervila 5 minutos.':'And don\'t drink tap water until told it is safe: boil it for 5 minutes.',
 'Ventilá, lavá y secá':'Air out, wash and dry',
 'Abrí puertas y ventanas. No uses un generador adentro de la casa: el humo puede matar.':'Open doors and windows. Don\'t use a generator indoors: the fumes can kill.',
+'Te avisamos cuando cambie tu pedido':'We\'ll notify you when your request changes',
+'Recibir un aviso cuando alguien vaya':'Get notified when someone is coming',
+'Te avisamos de pedidos nuevos en':'We\'ll notify you of new requests in',
+'Recibir avisos de pedidos nuevos en':'Get notified of new requests in',
+'En iPhone, los avisos llegan si la app está instalada en la pantalla de inicio.':'On iPhone, notifications arrive if the app is installed on the home screen.',
+'Llega aunque la app esté cerrada. Puede demorar: si es urgente, llamá al 911.':'It arrives even with the app closed. It may be delayed: if it is urgent, call 911.',
+'Llega aunque la app esté cerrada, como mucho uno cada 10 minutos.':'It arrives even with the app closed, at most one every 10 minutes.',
+'Dejar de recibir':'Stop receiving',
+'Activar avisos':'Turn on notifications',
+'No pudimos activar los avisos. Probá de nuevo.':'We could not turn on notifications. Try again.',
+'Notificaciones':'Notifications',
+'Si activás los avisos guardamos la dirección que tu navegador usa para recibirlos y, si sos voluntario, el departamento que elegiste. Los entrega el servicio de tu navegador (Google, Apple, Mozilla o Microsoft). El texto no incluye nombres ni teléfonos. Podés dejar de recibirlos cuando quieras. Un aviso puede demorar o no llegar: no dependas de él en una emergencia.':'If you turn on notifications we store the address your browser uses to receive them and, if you are a volunteer, the department you chose. They are delivered by your browser\'s service (Google, Apple, Mozilla or Microsoft). The text never includes names or phone numbers. You can stop receiving them at any time. A notification may be delayed or not arrive: don\'t rely on it in an emergency.',
 };
 
 const DICT = { es:null, pt:PT, en:EN };
