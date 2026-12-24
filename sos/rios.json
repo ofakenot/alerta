@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-23T17:52:41-03:00",
+ "leido": "2026-12-23T21:07:24-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -17,16 +17,16 @@
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
      "fecha": "23-12-2026",
-     "nivel": "2.71 m",
-     "var": "25 cm",
+     "nivel": "2.72 m",
+     "var": "26 cm",
      "dir": "sube"
     },
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
      "fecha": "23-12-2026",
-     "nivel": "1.37 m",
-     "var": "1 cm",
-     "dir": "sube"
+     "nivel": "1.36 m",
+     "var": "0 cm",
+     "dir": "igual"
     },
     {
      "nombre": "Naranjahai - Arroyos y Esteros Dpto. Cordillera",
@@ -38,15 +38,15 @@
     {
      "nombre": "Alberdi",
      "fecha": "23-12-2026",
-     "nivel": "9.67 m",
-     "var": "23 cm",
+     "nivel": "9.68 m",
+     "var": "24 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
-     "fecha": "17-12-2026",
-     "nivel": "7.58 m",
-     "var": "16 cm",
+     "fecha": "18-12-2026",
+     "nivel": "7.72 m",
+     "var": "13 cm",
      "dir": "sube"
     }
    ]
@@ -58,8 +58,8 @@
     {
      "nombre": "Yuty - Río Tebicuary",
      "fecha": "23-12-2026",
-     "nivel": "4.60 m",
-     "var": "-7 cm",
+     "nivel": "4.59 m",
+     "var": "-8 cm",
      "dir": "baja"
     },
     {
