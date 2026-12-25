@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-25T04:29:42-03:00",
+ "leido": "2026-12-25T04:41:51-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -38,8 +38,8 @@
     {
      "nombre": "Alberdi",
      "fecha": "25-12-2026",
-     "nivel": "10.03 m",
-     "var": "13 cm",
+     "nivel": "10.04 m",
+     "var": "14 cm",
      "dir": "sube"
     },
     {
