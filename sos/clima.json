@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "25 de Diciembre, 17:02 h.",
- "leido": "2026-12-25T17:21:27-03:00",
+ "leido": "2026-12-25T17:34:07-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -18,21 +18,21 @@
    },
    "periodos": [
     {
-     "nombre": "TARDE",
-     "rango": "36 a 39 °C",
-     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "NOCHE",
-     "rango": "34 a 31 °C",
-     "texto": "Muy caluroso y húmedo, cielo escasamente nublado, vientos del noreste.",
+     "rango": "35 a 31 °C",
+     "texto": "Caluroso y húmedo, cielo escasamente nublado, vientos moderados del norte.",
      "icono": "nublado"
     },
     {
      "nombre": "MADRUGADA",
      "rango": "31 a 27 °C",
      "texto": "Caluroso y húmedo, cielo escasamente nublado, vientos del noreste.",
+     "icono": "nublado"
+    },
+    {
+     "nombre": "MAÑANA",
+     "rango": "27 a 35 °C",
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
      "icono": "nublado"
     }
    ],
