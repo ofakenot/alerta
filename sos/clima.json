@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "25 de Diciembre, 04:51 h.",
- "leido": "2026-12-25T05:27:42-03:00",
+ "leido": "2026-12-25T05:40:21-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -41,7 +41,7 @@
      "nombre": "Viernes",
      "fecha": "25",
      "max": "38º",
-     "min": "28º",
+     "min": "29º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
      "icono": "nublado"
     },
@@ -65,14 +65,14 @@
      "nombre": "Lunes",
      "fecha": "28",
      "max": "31º",
-     "min": "25º",
+     "min": "24º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, luego del noreste. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
      "nombre": "Martes",
      "fecha": "29",
-     "max": "33º",
+     "max": "32º",
      "min": "25º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -97,7 +97,7 @@
      "nombre": "Viernes",
      "fecha": "25",
      "max": "36º",
-     "min": "27º",
+     "min": "26º",
      "texto": "",
      "icono": "lluvia"
     },
@@ -256,7 +256,7 @@
     {
      "nombre": "Viernes",
      "fecha": "25",
-     "min": "28º",
+     "min": "27º",
      "max": "37º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
      "icono": "nublado"
@@ -296,7 +296,7 @@
     {
      "nombre": "Viernes",
      "fecha": "25",
-     "min": "28º",
+     "min": "27º",
      "max": "38º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
      "icono": "nublado"
@@ -336,7 +336,7 @@
     {
      "nombre": "Viernes",
      "fecha": "25",
-     "min": "28º",
+     "min": "27º",
      "max": "38º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
      "icono": "nublado"
@@ -376,7 +376,7 @@
     {
      "nombre": "Viernes",
      "fecha": "25",
-     "min": "28º",
+     "min": "27º",
      "max": "37º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
      "icono": "nublado"
@@ -456,7 +456,7 @@
     {
      "nombre": "Viernes",
      "fecha": "25",
-     "min": "28º",
+     "min": "29º",
      "max": "38º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
      "icono": "nublado"
@@ -496,7 +496,7 @@
     {
      "nombre": "Viernes",
      "fecha": "25",
-     "min": "28º",
+     "min": "29º",
      "max": "37º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
      "icono": "nublado"
@@ -576,7 +576,7 @@
     {
      "nombre": "Viernes",
      "fecha": "25",
-     "min": "27º",
+     "min": "26º",
      "max": "36º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte, chaparrones.",
      "icono": "lluvia"
@@ -616,7 +616,7 @@
     {
      "nombre": "Viernes",
      "fecha": "25",
-     "min": "29º",
+     "min": "28º",
      "max": "41º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados a fuertes del norte.",
      "icono": "nublado"
@@ -696,7 +696,7 @@
     {
      "nombre": "Viernes",
      "fecha": "25",
-     "min": "30º",
+     "min": "29º",
      "max": "42º",
      "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados a fuertes del norte.",
      "icono": "nublado"
