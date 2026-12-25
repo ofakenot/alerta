@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-24T22:09:22-03:00",
+ "leido": "2026-12-24T22:23:48-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -11,7 +11,7 @@
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
      "fecha": "24-12-2026",
      "nivel": "0.96 m",
-     "var": "3 cm",
+     "var": "2 cm",
      "dir": "sube"
     },
     {
@@ -24,8 +24,8 @@
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
      "fecha": "25-12-2026",
-     "nivel": "0.81 m",
-     "var": "-50 cm",
+     "nivel": "0.76 m",
+     "var": "-55 cm",
      "dir": "baja"
     },
     {
