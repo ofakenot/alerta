@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-24T21:06:00-03:00",
+ "leido": "2026-12-24T21:19:10-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -9,7 +9,7 @@
    "estaciones": [
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
-     "fecha": "23-12-2026",
+     "fecha": "24-12-2026",
      "nivel": "0.96 m",
      "var": "0 cm",
      "dir": "igual"
@@ -37,16 +37,16 @@
     },
     {
      "nombre": "Alberdi",
-     "fecha": "24-12-2026",
-     "nivel": "9.90 m",
-     "var": "22 cm",
+     "fecha": "25-12-2026",
+     "nivel": "10.00 m",
+     "var": "10 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
-     "fecha": "24-12-2026",
-     "nivel": "9.04 m",
-     "var": "17 cm",
+     "fecha": "25-12-2026",
+     "nivel": "9.11 m",
+     "var": "7 cm",
      "dir": "sube"
     }
    ]
@@ -57,15 +57,15 @@
    "estaciones": [
     {
      "nombre": "Yuty - Río Tebicuary",
-     "fecha": "24-12-2026",
+     "fecha": "25-12-2026",
      "nivel": "4.55 m",
-     "var": "-4 cm",
-     "dir": "baja"
+     "var": "0 cm",
+     "dir": "igual"
     },
     {
      "nombre": "Villa Florida - Río Tebicuary",
-     "fecha": "24-12-2026",
-     "nivel": "5.79 m",
+     "fecha": "25-12-2026",
+     "nivel": "5.76 m",
      "var": "-3 cm",
      "dir": "baja"
     }
@@ -77,10 +77,10 @@
    "estaciones": [
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
-     "fecha": "24-12-2026",
-     "nivel": "1.20 m",
-     "var": "-2 cm",
-     "dir": "baja"
+     "fecha": "25-12-2026",
+     "nivel": "1.21 m",
+     "var": "1 cm",
+     "dir": "sube"
     }
    ]
   },
