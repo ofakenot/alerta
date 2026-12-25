@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-25T10:34:37-03:00",
+ "leido": "2026-12-25T10:46:46-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -24,8 +24,8 @@
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
      "fecha": "25-12-2026",
-     "nivel": "1.13 m",
-     "var": "-18 cm",
+     "nivel": "1.14 m",
+     "var": "-17 cm",
      "dir": "baja"
     },
     {
@@ -78,8 +78,8 @@
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
      "fecha": "25-12-2026",
-     "nivel": "1.21 m",
-     "var": "1 cm",
+     "nivel": "1.22 m",
+     "var": "2 cm",
      "dir": "sube"
     }
    ]
