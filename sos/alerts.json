@@ -1,1 +1,20 @@
-[]
+[
+ {
+  "id": "dmh-20261226110351-itapua",
+  "region": "Itapúa",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-26T11:03:51-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas y ráfagas de vientos moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261226110351-misiones",
+  "region": "Misiones",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-26T11:03:51-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas y ráfagas de vientos moderadas a fuertes.",
+  "fuente": "DMH"
+ }
+]
