@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-26T02:26:17-03:00",
+ "leido": "2026-12-26T02:38:25-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -45,8 +45,8 @@
     {
      "nombre": "Pilar",
      "fecha": "26-12-2026",
-     "nivel": "9.27 m",
-     "var": "8 cm",
+     "nivel": "9.28 m",
+     "var": "9 cm",
      "dir": "sube"
     }
    ]
