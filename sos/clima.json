@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "25 de Diciembre, 22:56 h.",
- "leido": "2026-12-25T23:04:34-03:00",
+ "leido": "2026-12-25T23:18:14-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -18,22 +18,22 @@
    },
    "periodos": [
     {
-     "nombre": "NOCHE",
-     "rango": "35 a 31 °C",
-     "texto": "Caluroso y húmedo, cielo escasamente nublado, vientos moderados del norte.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "MADRUGADA",
-     "rango": "31 a 27 °C",
-     "texto": "Caluroso y húmedo, cielo escasamente nublado, vientos del noreste.",
+     "rango": "31 a 26 °C",
+     "texto": "Caluroso a cálido y húmedo, cielo escasamente nublado, vientos del noreste.",
      "icono": "nublado"
     },
     {
      "nombre": "MAÑANA",
-     "rango": "27 a 35 °C",
-     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos moderados del norte.",
+     "rango": "26 a 35 °C",
+     "texto": "Cálido a caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte.",
      "icono": "nublado"
+    },
+    {
+     "nombre": "TARDE",
+     "rango": "35 a 37 °C",
+     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego del sur. Lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
     }
    ],
    "dias": [
@@ -81,22 +81,22 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "27.2",
+   "temp": "26.6",
    "estado": "Despejado",
-   "presion": "979.0 hPa",
-   "sensacion": "30.3°C",
-   "humedad": "81 %",
+   "presion": "978.0 hPa",
+   "sensacion": "29.0°C",
+   "humedad": "82 %",
    "viento": {
-    "vel": "9",
+    "vel": "5",
     "unidad": "Km/h",
-    "dir": "Noreste"
+    "dir": "Norte"
    },
    "periodos": [],
    "dias": [
     {
      "nombre": "Sábado",
      "fecha": "26",
-     "max": "35º",
+     "max": "36º",
      "min": "26º",
      "texto": "",
      "icono": "tormenta"
@@ -104,7 +104,15 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "max": "29º",
+     "max": "31º",
+     "min": "24º",
+     "texto": "",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "28",
+     "max": "30º",
      "min": "24º",
      "texto": "",
      "icono": "tormenta"
