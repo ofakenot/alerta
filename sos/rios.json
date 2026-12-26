@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-25T20:55:58-03:00",
+ "leido": "2026-12-25T21:09:26-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -9,10 +9,10 @@
    "estaciones": [
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
-     "fecha": "24-12-2026",
-     "nivel": "0.96 m",
-     "var": "1 cm",
-     "dir": "sube"
+     "fecha": "25-12-2026",
+     "nivel": "0.95 m",
+     "var": "-2 cm",
+     "dir": "baja"
     },
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
@@ -23,10 +23,10 @@
     },
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
-     "fecha": "25-12-2026",
-     "nivel": "1.22 m",
-     "var": "-9 cm",
-     "dir": "baja"
+     "fecha": "26-12-2026",
+     "nivel": "1.35 m",
+     "var": "12 cm",
+     "dir": "sube"
     },
     {
      "nombre": "Naranjahai - Arroyos y Esteros Dpto. Cordillera",
@@ -37,16 +37,16 @@
     },
     {
      "nombre": "Alberdi",
-     "fecha": "25-12-2026",
-     "nivel": "10.10 m",
-     "var": "20 cm",
+     "fecha": "26-12-2026",
+     "nivel": "10.19 m",
+     "var": "9 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
-     "fecha": "25-12-2026",
-     "nivel": "9.19 m",
-     "var": "15 cm",
+     "fecha": "26-12-2026",
+     "nivel": "9.26 m",
+     "var": "7 cm",
      "dir": "sube"
     }
    ]
@@ -64,9 +64,9 @@
     },
     {
      "nombre": "Villa Florida - Río Tebicuary",
-     "fecha": "25-12-2026",
-     "nivel": "5.72 m",
-     "var": "-7 cm",
+     "fecha": "26-12-2026",
+     "nivel": "5.68 m",
+     "var": "-4 cm",
      "dir": "baja"
     }
    ]
@@ -77,8 +77,8 @@
    "estaciones": [
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
-     "fecha": "25-12-2026",
-     "nivel": "1.22 m",
+     "fecha": "26-12-2026",
+     "nivel": "1.24 m",
      "var": "2 cm",
      "dir": "sube"
     }
