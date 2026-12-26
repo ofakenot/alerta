@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "26 de Diciembre, 04:53 h.",
- "leido": "2026-12-26T05:35:27-03:00",
+ "leido": "2026-12-26T05:48:06-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -72,7 +72,7 @@
     {
      "nombre": "Miércoles",
      "fecha": "30",
-     "max": "37º",
+     "max": "36º",
      "min": "26º",
      "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -81,30 +81,30 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "25.8",
+   "temp": "25.0",
    "estado": "Despejado",
-   "presion": "977.4 hPa",
-   "sensacion": "27.4°C",
-   "humedad": "85 %",
+   "presion": "976.6 hPa",
+   "sensacion": "25.7°C",
+   "humedad": "90 %",
    "viento": {
-    "vel": "7",
+    "vel": "4",
     "unidad": "Km/h",
-    "dir": "Norte"
+    "dir": "Noroeste"
    },
    "periodos": [],
    "dias": [
     {
      "nombre": "Sábado",
      "fecha": "26",
-     "max": "36º",
-     "min": "26º",
+     "max": "37º",
+     "min": "25º",
      "texto": "",
      "icono": "tormenta"
     },
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "max": "31º",
+     "max": "32º",
      "min": "24º",
      "texto": "",
      "icono": "tormenta"
@@ -112,7 +112,7 @@
     {
      "nombre": "Lunes",
      "fecha": "28",
-     "max": "30º",
+     "max": "31º",
      "min": "24º",
      "texto": "",
      "icono": "tormenta"
