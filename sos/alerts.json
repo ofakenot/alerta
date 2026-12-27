@@ -1,55 +1,37 @@
 [
  {
-  "id": "dmh-20261227122838-alto-paraguay",
+  "id": "dmh-20261227151852-alto-paraguay",
   "region": "Alto Paraguay",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T12:28:38-03:00",
+  "desde": "2026-12-27T15:18:52-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227122838-boqueron",
-  "region": "Boquerón",
+  "id": "dmh-20261227151852-amambay",
+  "region": "Amambay",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T12:28:38-03:00",
+  "desde": "2026-12-27T15:18:52-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227122838-caazapa",
-  "region": "Caazapá",
-  "hazard": "tormenta",
-  "level": "amarillo",
-  "desde": "2026-12-27T12:28:38-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261227122838-itapua",
+  "id": "dmh-20261227151852-itapua",
   "region": "Itapúa",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T12:28:38-03:00",
+  "desde": "2026-12-27T15:18:52-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227122838-misiones",
-  "region": "Misiones",
+  "id": "dmh-20261227151852-san-pedro",
+  "region": "San Pedro",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T12:28:38-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261227122838-neembucu",
-  "region": "Ñeembucú",
-  "hazard": "tormenta",
-  "level": "amarillo",
-  "desde": "2026-12-27T12:28:38-03:00",
+  "desde": "2026-12-27T15:18:52-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  }
