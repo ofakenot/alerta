@@ -1,39 +1,39 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "27 de Diciembre, 03:51 h.",
- "leido": "2026-12-27T05:44:44-03:00",
+ "actualizado": "27 de Diciembre, 05:54 h.",
+ "leido": "2026-12-27T05:54:54-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "25.2",
-   "estado": "Nublado",
-   "presion": "1000.6 hPa",
-   "sensacion": "26.1°C",
-   "humedad": "87 %",
+   "temp": "24.4",
+   "estado": "Cubierto",
+   "presion": "1000.2 hPa",
+   "sensacion": "24.4°C",
+   "humedad": "91 %",
    "viento": {
-    "vel": "14",
+    "vel": "22",
     "unidad": "Km/h",
-    "dir": "Sur sureste"
+    "dir": "Sur"
    },
    "periodos": [
     {
-     "nombre": "Madrugada",
-     "rango": "27 a 24 °C",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste. Lluvias con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Mañana",
-     "rango": "25 a 28 °C",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste. Lluvias dispersas con ocasionales tormentas eléctricas.",
+     "rango": "25 a 29 °C",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
      "nombre": "Tarde",
      "rango": "29 a 31 °C",
-     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste. Lluvias dispersas.",
-     "icono": "lluvia"
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del sureste. Lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Noche",
+     "rango": "30 a 27 °C",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste, luego variables.",
+     "icono": "nublado"
     }
    ],
    "dias": [
@@ -42,7 +42,7 @@
      "fecha": "27",
      "max": "31º",
      "min": "24º",
-     "texto": "Caluroso, cielo mayormente nublado, vientos del sureste. Lluvias con ocasionales tormentas eléctricas, luego mejorando.",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del sureste. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -85,7 +85,7 @@
    "estado": "Parcialmente Nublado",
    "presion": "983.0 hPa",
    "sensacion": "23.0°C",
-   "humedad": "89 %",
+   "humedad": "88 %",
    "viento": {
     "vel": "9",
     "unidad": "Km/h",
