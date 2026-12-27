@@ -1,37 +1,46 @@
 [
  {
-  "id": "dmh-20261227151852-alto-paraguay",
+  "id": "dmh-20261227161502-alto-paraguay",
   "region": "Alto Paraguay",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T15:18:52-03:00",
+  "desde": "2026-12-27T16:15:02-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227151852-amambay",
+  "id": "dmh-20261227161502-amambay",
   "region": "Amambay",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T15:18:52-03:00",
+  "desde": "2026-12-27T16:15:02-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227151852-itapua",
-  "region": "Itapúa",
+  "id": "dmh-20261227161502-canindeyu",
+  "region": "Canindeyú",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T15:18:52-03:00",
+  "desde": "2026-12-27T16:15:02-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227151852-san-pedro",
+  "id": "dmh-20261227161502-concepcion",
+  "region": "Concepción",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-27T16:15:02-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261227161502-san-pedro",
   "region": "San Pedro",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T15:18:52-03:00",
+  "desde": "2026-12-27T16:15:02-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  }
