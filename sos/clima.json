@@ -1,18 +1,18 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "27 de Diciembre, 18:51 h.",
- "leido": "2026-12-27T19:47:35-03:00",
+ "actualizado": "27 de Diciembre, 19:50 h.",
+ "leido": "2026-12-27T20:00:15-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "28.2",
+   "temp": "26.6",
    "estado": "Nublado",
-   "presion": "999.7 hPa",
-   "sensacion": "32.6°C",
-   "humedad": "80 %",
+   "presion": "999.9 hPa",
+   "sensacion": "29.3°C",
+   "humedad": "86 %",
    "viento": {
-    "vel": "14",
+    "vel": "11",
     "unidad": "Km/h",
     "dir": "Sur Suroeste"
    },
