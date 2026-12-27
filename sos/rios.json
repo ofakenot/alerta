@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-27T10:36:59-03:00",
+ "leido": "2026-12-27T10:49:39-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -17,8 +17,8 @@
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
      "fecha": "27-12-2026",
-     "nivel": "2.11 m",
-     "var": "-15 cm",
+     "nivel": "2.10 m",
+     "var": "-16 cm",
      "dir": "baja"
     },
     {
@@ -105,7 +105,7 @@
      "nombre": "Puerto Ladario - Brasil",
      "fecha": "27-12-2026",
      "nivel": "1.43 m",
-     "var": "-3 cm",
+     "var": "-2 cm",
      "dir": "baja",
      "min": {
       "nivel": "-0.68 m",
@@ -120,7 +120,7 @@
      "nombre": "Puerto Murtinho - Brasil",
      "fecha": "27-12-2026",
      "nivel": "7.14 m",
-     "var": "-14 cm",
+     "var": "-8 cm",
      "dir": "baja",
      "min": {
       "nivel": "0.53 m",
@@ -135,7 +135,7 @@
      "nombre": "Cáceres - Brasil",
      "fecha": "27-12-2026",
      "nivel": "2.53 m",
-     "var": "-4 cm",
+     "var": "-3 cm",
      "dir": "baja",
      "min": {
       "nivel": "0.26 m",
@@ -379,9 +379,9 @@
     },
     {
      "nombre": "Ciudad del Este",
-     "fecha": "25-12-2026",
-     "nivel": "32.71 m",
-     "var": "-37 cm",
+     "fecha": "26-12-2026",
+     "nivel": "31.53 m",
+     "var": "-118 cm",
      "dir": "baja",
      "min": {
       "nivel": "2.71 m",
@@ -514,9 +514,9 @@
     },
     {
      "nombre": "Encarnación",
-     "fecha": "25-12-2026",
-     "nivel": "10.26 m",
-     "var": "9 cm",
+     "fecha": "26-12-2026",
+     "nivel": "10.28 m",
+     "var": "2 cm",
      "dir": "sube",
      "min": {
       "nivel": "3.10 m",
