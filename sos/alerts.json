@@ -1,37 +1,46 @@
 [
  {
-  "id": "dmh-20261227061503-alto-paraguay",
-  "region": "Alto Paraguay",
+  "id": "dmh-20261227075127-asuncion",
+  "region": "Asunción",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T06:15:03-03:00",
+  "desde": "2026-12-27T07:51:27-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227061503-boqueron",
+  "id": "dmh-20261227075127-boqueron",
   "region": "Boquerón",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T06:15:03-03:00",
+  "desde": "2026-12-27T07:51:27-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227061503-concepcion",
-  "region": "Concepción",
+  "id": "dmh-20261227075127-caaguazu",
+  "region": "Caaguazú",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T06:15:03-03:00",
+  "desde": "2026-12-27T07:51:27-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227061503-san-pedro",
-  "region": "San Pedro",
+  "id": "dmh-20261227075127-central",
+  "region": "Central",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T06:15:03-03:00",
+  "desde": "2026-12-27T07:51:27-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261227075127-cordillera",
+  "region": "Cordillera",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-27T07:51:27-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  }
