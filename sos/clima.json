@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "27 de Diciembre, 03:51 h.",
- "leido": "2026-12-27T05:32:03-03:00",
+ "leido": "2026-12-27T05:44:44-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -97,7 +97,7 @@
      "nombre": "Domingo",
      "fecha": "27",
      "max": "32º",
-     "min": "24º",
+     "min": "23º",
      "texto": "",
      "icono": "tormenta"
     },
@@ -136,7 +136,7 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "min": "27º",
+     "min": "25º",
      "max": "35º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -176,7 +176,7 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "min": "26º",
+     "min": "24º",
      "max": "34º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -218,7 +218,7 @@
      "fecha": "27",
      "min": "23º",
      "max": "31º",
-     "texto": "Caluroso, cielo mayormente nublado, vientos del sureste, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -256,9 +256,9 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "min": "24º",
+     "min": "23º",
      "max": "30º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -296,7 +296,7 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "min": "24º",
+     "min": "23º",
      "max": "31º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -338,7 +338,7 @@
      "fecha": "27",
      "min": "23º",
      "max": "28º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -376,9 +376,9 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "min": "23º",
+     "min": "22º",
      "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -418,7 +418,7 @@
      "fecha": "27",
      "min": "23º",
      "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -456,9 +456,9 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "min": "24º",
+     "min": "23º",
      "max": "30º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -496,9 +496,9 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "min": "22º",
+     "min": "23º",
      "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -576,7 +576,7 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "min": "24º",
+     "min": "23º",
      "max": "33º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -616,7 +616,7 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "min": "25º",
+     "min": "24º",
      "max": "33º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del sureste, luego variables, lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -658,7 +658,7 @@
      "fecha": "27",
      "min": "26º",
      "max": "37º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
