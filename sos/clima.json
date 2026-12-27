@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "26 de Diciembre, 23:55 h.",
- "leido": "2026-12-27T00:39:24-03:00",
+ "leido": "2026-12-27T00:52:40-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -19,20 +19,20 @@
    "periodos": [
     {
      "nombre": "Madrugada",
-     "rango": "27 a 25 °C",
+     "rango": "27 a 24 °C",
      "texto": "Cálido, cielo mayormente nublado, vientos del sureste. Lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
      "nombre": "Mañana",
-     "rango": "25 a 24 °C",
+     "rango": "25 a 28 °C",
      "texto": "Cálido, cielo mayormente nublado, vientos del sureste. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
      "nombre": "Tarde",
-     "rango": "25 a 28 °C",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste. Lluvias dispersas.",
+     "rango": "29 a 31 °C",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste. Lluvias dispersas.",
      "icono": "lluvia"
     }
    ],
@@ -83,13 +83,13 @@
    "ciudad": "Ciudad del Este",
    "temp": "24.0",
    "estado": "Parcialmente Nublado",
-   "presion": "981.4 hPa",
+   "presion": "982.4 hPa",
    "sensacion": "24.0°C",
    "humedad": "88 %",
    "viento": {
-    "vel": "9",
+    "vel": "0",
     "unidad": "Km/h",
-    "dir": "Noreste"
+    "dir": "Calma"
    },
    "periodos": [],
    "dias": [
