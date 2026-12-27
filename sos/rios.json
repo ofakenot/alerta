@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-26T22:01:02-03:00",
+ "leido": "2026-12-26T22:11:42-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -45,8 +45,8 @@
     {
      "nombre": "Pilar",
      "fecha": "27-12-2026",
-     "nivel": "9.37 m",
-     "var": "6 cm",
+     "nivel": "9.36 m",
+     "var": "5 cm",
      "dir": "sube"
     }
    ]
@@ -65,8 +65,8 @@
     {
      "nombre": "Villa Florida - Río Tebicuary",
      "fecha": "27-12-2026",
-     "nivel": "5.62 m",
-     "var": "-3 cm",
+     "nivel": "5.63 m",
+     "var": "-2 cm",
      "dir": "baja"
     }
    ]
