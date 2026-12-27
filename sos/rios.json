@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-27T04:29:05-03:00",
+ "leido": "2026-12-27T04:41:45-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -38,8 +38,8 @@
     {
      "nombre": "Alberdi",
      "fecha": "27-12-2026",
-     "nivel": "10.38 m",
-     "var": "10 cm",
+     "nivel": "10.39 m",
+     "var": "11 cm",
      "dir": "sube"
     },
     {
@@ -58,8 +58,8 @@
     {
      "nombre": "Yuty - Río Tebicuary",
      "fecha": "27-12-2026",
-     "nivel": "4.50 m",
-     "var": "-3 cm",
+     "nivel": "4.49 m",
+     "var": "-4 cm",
      "dir": "baja"
     },
     {
