@@ -1,38 +1,38 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "27 de Diciembre, 09:57 h.",
- "leido": "2026-12-27T10:47:34-03:00",
+ "actualizado": "27 de Diciembre, 10:59 h.",
+ "leido": "2026-12-27T11:00:14-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "23.2",
+   "temp": "24.0",
    "estado": "Cubierto",
-   "presion": "1004.5 hPa",
-   "sensacion": "23.2°C",
-   "humedad": "98 %",
+   "presion": "1003.5 hPa",
+   "sensacion": "24.0°C",
+   "humedad": "97 %",
    "viento": {
-    "vel": "9",
+    "vel": "13",
     "unidad": "Km/h",
     "dir": "Sur"
    },
    "periodos": [
     {
-     "nombre": "Mañana",
-     "rango": "25 a 29 °C",
+     "nombre": "Tarde",
+     "rango": "25 a 30 °C",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
-     "nombre": "Tarde",
-     "rango": "29 a 31 °C",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del sureste. Lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
-     "nombre": "Noche",
+     "nombre": "NOCHE",
      "rango": "30 a 27 °C",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste, luego variables.",
+     "icono": "nublado"
+    },
+    {
+     "nombre": "Madrugada",
+     "rango": "27 a 24 °C",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables.",
      "icono": "nublado"
     }
    ],
@@ -40,9 +40,9 @@
     {
      "nombre": "Domingo",
      "fecha": "27",
-     "max": "31º",
+     "max": "30º",
      "min": "24º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del sureste. Lluvias dispersas con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -81,15 +81,15 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "28.2",
+   "temp": "30.0",
    "estado": "Nublado",
-   "presion": "985.8 hPa",
-   "sensacion": "32.1°C",
-   "humedad": "77 %",
+   "presion": "986.0 hPa",
+   "sensacion": "35.5°C",
+   "humedad": "72 %",
    "viento": {
-    "vel": "7",
+    "vel": "4",
     "unidad": "Km/h",
-    "dir": "Norte"
+    "dir": "Este"
    },
    "periodos": [],
    "dias": [
@@ -217,8 +217,8 @@
      "nombre": "Domingo",
      "fecha": "27",
      "min": "23º",
-     "max": "31º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "max": "30º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {

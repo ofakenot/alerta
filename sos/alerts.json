@@ -1,73 +1,100 @@
 [
  {
-  "id": "dmh-20261227092559-asuncion",
-  "region": "Asunción",
-  "hazard": "tormenta",
-  "level": "amarillo",
-  "desde": "2026-12-27T09:25:59-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261227092559-alto-parana",
+  "id": "dmh-20261227104736-alto-parana",
   "region": "Alto Paraná",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T09:25:59-03:00",
+  "desde": "2026-12-27T10:47:36-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227092559-boqueron",
+  "id": "dmh-20261227104736-boqueron",
   "region": "Boquerón",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T09:25:59-03:00",
+  "desde": "2026-12-27T10:47:36-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227092559-caaguazu",
+  "id": "dmh-20261227104736-caaguazu",
   "region": "Caaguazú",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T09:25:59-03:00",
+  "desde": "2026-12-27T10:47:36-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227092559-central",
+  "id": "dmh-20261227104736-caazapa",
+  "region": "Caazapá",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-27T10:47:36-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261227104736-central",
   "region": "Central",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T09:25:59-03:00",
+  "desde": "2026-12-27T10:47:36-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227092559-cordillera",
+  "id": "dmh-20261227104736-cordillera",
   "region": "Cordillera",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T09:25:59-03:00",
+  "desde": "2026-12-27T10:47:36-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227092559-guaira",
+  "id": "dmh-20261227104736-guaira",
   "region": "Guairá",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T09:25:59-03:00",
+  "desde": "2026-12-27T10:47:36-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261227092559-paraguari",
+  "id": "dmh-20261227104736-itapua",
+  "region": "Itapúa",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-27T10:47:36-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261227104736-misiones",
+  "region": "Misiones",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-27T10:47:36-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261227104736-neembucu",
+  "region": "Ñeembucú",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-27T10:47:36-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261227104736-paraguari",
   "region": "Paraguarí",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-27T09:25:59-03:00",
+  "desde": "2026-12-27T10:47:36-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes y ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  }
