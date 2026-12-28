@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-28T03:36:47-03:00",
+ "leido": "2026-12-28T03:49:57-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -24,8 +24,8 @@
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
      "fecha": "28-12-2026",
-     "nivel": "1.39 m",
-     "var": "4 cm",
+     "nivel": "1.38 m",
+     "var": "3 cm",
      "dir": "sube"
     },
     {
@@ -58,8 +58,8 @@
     {
      "nombre": "Yuty - Río Tebicuary",
      "fecha": "28-12-2026",
-     "nivel": "4.42 m",
-     "var": "-5 cm",
+     "nivel": "4.41 m",
+     "var": "-6 cm",
      "dir": "baja"
     },
     {
