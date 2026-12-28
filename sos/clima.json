@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "28 de Diciembre, 04:51 h.",
- "leido": "2026-12-28T05:02:19-03:00",
+ "leido": "2026-12-28T05:15:30-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -18,14 +18,8 @@
    },
    "periodos": [
     {
-     "nombre": "MADRUGADA",
-     "rango": "26 a 24 °C",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables. Lluvias dispersas.",
-     "icono": "lluvia"
-    },
-    {
      "nombre": "MAÑANA",
-     "rango": "24 a 29 °C",
+     "rango": "24 a 30 °C",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del norte. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -34,6 +28,12 @@
      "rango": "30 a 32 °C",
      "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos del norte. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
+    },
+    {
+     "nombre": "NOCHE",
+     "rango": "31 a 26 °C",
+     "texto": "Caluroso a cálido y húmedo, cielo mayoemente nublado, vientos del norte. Lluvias dispersas.",
+     "icono": "lluvia"
     }
    ],
    "dias": [
