@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "28 de Diciembre, 16:58 h.",
- "leido": "2026-12-28T17:13:04-03:00",
+ "leido": "2026-12-28T17:27:14-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -18,22 +18,22 @@
    },
    "periodos": [
     {
-     "nombre": "TARDE",
-     "rango": "30 a 32 °C",
-     "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos del norte. Lluvias dispersas.",
-     "icono": "lluvia"
-    },
-    {
      "nombre": "NOCHE",
-     "rango": "29 a 26 °C",
-     "texto": "Cálido húmedo, cielo mayormente nublado, vientos del norte, luego variables. Lluvias dispersas con ocasionales tormentas eléctricas.",
+     "rango": "31 a 27 °C",
+     "texto": "Caluroso a cálido y húmedo, cielo mayormente nublado, vientos variables. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
      "nombre": "MADRUGADA",
-     "rango": "26 a 25 °C",
-     "texto": "Cálido y húmedo, cielo mayoemente nublado, vientos del norte. Lluvias leves y dispersas.",
+     "rango": "27 a 25 °C",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del noreste. Lluvias leves y dispersas.",
      "icono": "lluvia"
+    },
+    {
+     "nombre": "MAÑANA",
+     "rango": "27 a 31 °C",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste. Lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
     }
    ],
    "dias": [
