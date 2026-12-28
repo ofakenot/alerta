@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-28T15:00:52-03:00",
+ "leido": "2026-12-28T15:11:31-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -78,8 +78,8 @@
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
      "fecha": "28-12-2026",
-     "nivel": "1.36 m",
-     "var": "6 cm",
+     "nivel": "1.37 m",
+     "var": "7 cm",
      "dir": "sube"
     }
    ]
