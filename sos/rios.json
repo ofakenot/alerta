@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-28T12:06:13-03:00",
+ "leido": "2026-12-28T14:12:44-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -38,15 +38,15 @@
     {
      "nombre": "Alberdi",
      "fecha": "28-12-2026",
-     "nivel": "10.55 m",
-     "var": "11 cm",
+     "nivel": "10.56 m",
+     "var": "12 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
      "fecha": "28-12-2026",
-     "nivel": "9.51 m",
-     "var": "9 cm",
+     "nivel": "9.52 m",
+     "var": "10 cm",
      "dir": "sube"
     }
    ]
@@ -58,15 +58,15 @@
     {
      "nombre": "Yuty - Río Tebicuary",
      "fecha": "28-12-2026",
-     "nivel": "4.40 m",
-     "var": "-7 cm",
+     "nivel": "4.39 m",
+     "var": "-8 cm",
      "dir": "baja"
     },
     {
      "nombre": "Villa Florida - Río Tebicuary",
      "fecha": "28-12-2026",
-     "nivel": "5.56 m",
-     "var": "-5 cm",
+     "nivel": "5.55 m",
+     "var": "-6 cm",
      "dir": "baja"
     }
    ]
