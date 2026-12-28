@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-28T14:36:32-03:00",
+ "leido": "2026-12-28T14:49:13-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -103,10 +103,10 @@
    "estaciones": [
     {
      "nombre": "Puerto Ladario - Brasil",
-     "fecha": "27-12-2026",
+     "fecha": "28-12-2026",
      "nivel": "1.43 m",
-     "var": "-2 cm",
-     "dir": "baja",
+     "var": "0 cm",
+     "dir": "igual",
      "min": {
       "nivel": "-0.68 m",
       "fecha": "16-10-2024"
@@ -118,9 +118,9 @@
     },
     {
      "nombre": "Puerto Murtinho - Brasil",
-     "fecha": "27-12-2026",
-     "nivel": "7.14 m",
-     "var": "-8 cm",
+     "fecha": "28-12-2026",
+     "nivel": "7.04 m",
+     "var": "-10 cm",
      "dir": "baja",
      "min": {
       "nivel": "0.53 m",
@@ -133,9 +133,9 @@
     },
     {
      "nombre": "Cáceres - Brasil",
-     "fecha": "27-12-2026",
-     "nivel": "2.53 m",
-     "var": "-3 cm",
+     "fecha": "28-12-2026",
+     "nivel": "2.43 m",
+     "var": "-10 cm",
      "dir": "baja",
      "min": {
       "nivel": "0.26 m",
