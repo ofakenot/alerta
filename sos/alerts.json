@@ -1,38 +1,56 @@
 [
  {
-  "id": "dmh-20261228172404-itapua",
+  "id": "dmh-20261228185555-alto-parana",
+  "region": "Alto Paraná",
+  "hazard": "tormenta",
+  "level": "naranja",
+  "desde": "2026-12-28T18:55:55-03:00",
+  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261228185555-caazapa",
+  "region": "Caazapá",
+  "hazard": "tormenta",
+  "level": "naranja",
+  "desde": "2026-12-28T18:55:55-03:00",
+  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261228185555-itapua",
   "region": "Itapúa",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-28T17:24:04-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
+  "desde": "2026-12-28T18:55:55-03:00",
+  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261228172404-misiones",
+  "id": "dmh-20261228185555-misiones",
   "region": "Misiones",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-28T17:24:04-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
+  "desde": "2026-12-28T18:55:55-03:00",
+  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261228172404-neembucu",
+  "id": "dmh-20261228185555-neembucu",
   "region": "Ñeembucú",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-28T17:24:04-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
+  "desde": "2026-12-28T18:55:55-03:00",
+  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261228172404-paraguari",
+  "id": "dmh-20261228185555-paraguari",
   "region": "Paraguarí",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-28T17:24:04-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caída de granizos.",
+  "desde": "2026-12-28T18:55:55-03:00",
+  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos fuertes a muy fuertes y la ocasional caída de granizos.",
   "fuente": "DMH"
  }
 ]
