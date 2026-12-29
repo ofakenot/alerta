@@ -61,3 +61,30 @@ test('sólo se envía a servicios de notificaciones conocidos', () => {
   assert.ok(!subValida({ endpoint: 'http://fcm.googleapis.com/x', keys: { p256dh: 'a', auth: 'b' } }));
   assert.ok(!subValida(null));
 });
+
+test('aviso del tiempo: cada teléfono recibe sólo su departamento', async () => {
+  const { N, env } = armar(), A = (h, r) => ({ id: h + r, desde: `2026-12-28T${h}:00:00-03:00`, region: r, hazard: 'lluvia', texto: 'x' });
+  N.sub('c1', { uid: 'c1', tema: 'clima', dep: 'Central', sub: sub() }); N.sub('c2', { uid: 'c2', tema: 'clima', dep: 'Amambay', sub: sub() });
+  N.sub('c3', { uid: 'c3', tema: 'clima', dep: null, sub: sub() });
+  await N.clima([A('10', 'Central')]); await N.clima([A('19', 'Central'), A('19', 'Itapúa')]);
+  assert.deepEqual(env, [['c1', 'Lluvia intensa · Central'], ['c3', 'Lluvia intensa · Central e Itapúa']]);
+});
+const L = (N, id, uid, sits, ms, dep = 'Central') => N.publico(id, P({ uid, sits, dep }), ms);
+test('falta de luz: tres personas distintas, una vez, sólo a ese departamento', async () => {
+  const { N, env, pasar } = armar();
+  N.sub('c1', { uid: 'c1', tema: 'clima', dep: 'Central', sub: sub() }); N.sub('c2', { uid: 'c2', tema: 'clima', dep: 'Amambay', sub: sub() });
+  N.sub('c3', { uid: 'c3', tema: 'clima', dep: null, sub: sub() });
+  L(N, '1', 'a', ['sinluz'], 1e6); L(N, '2', 'a', ['sinluz'], 1e6); L(N, '3', 'b', ['sinluz'], 1e6); L(N, '4', 'z', ['sinluz'], 1e6, 'Itapúa');
+  await N.vecinos(); assert.equal(env.length, 0);
+  L(N, '5', 'c', ['sinluz', 'sinagua'], 1e6); await N.vecinos(); await N.vecinos();
+  L(N, '6', 'd', ['sinluz'], 1e6); await N.vecinos();
+  assert.deepEqual(env, [['c1', 'Falta de luz en Central']]);
+  pasar(7 * 3600e3); await N.vecinos(); assert.equal(env.length, 1);
+});
+test('tras un reinicio no repite el corte ya avisado, pero completa el que faltaba', async () => {
+  const { N, env } = armar(); N.sub('c1', { uid: 'c1', tema: 'clima', dep: 'Central', sub: sub() });
+  for (const u of ['a', 'b', 'c']) L(N, u, u, ['sinluz'], 900);
+  L(N, 'd', 'd', ['sinluz'], 2000);
+  for (const u of ['e', 'f']) L(N, u, u, ['inundada'], 900); L(N, 'g', 'g', ['aislado'], 2000);
+  await N.vecinos(); assert.deepEqual(env, [['c1', 'Inundación en Central']]);
+});

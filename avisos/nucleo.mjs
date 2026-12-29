@@ -1,7 +1,9 @@
 /* Decide los envíos a partir de los cambios. No sabe de Firestore ni de la red: así se puede probar. */
-import { avisoClima, avisoPersona, avisoVoluntario, libre, subValida } from './textos.mjs';
+import { avisoClima, avisoPersona, avisoVecinos, avisoVoluntario, libre, subValida, VECINOS } from './textos.mjs';
 
-export function crearNucleo({ enviar, desde, clima = '', espera = 10 * 60e3, reloj = Date.now }) {
+export function crearNucleo({ enviar, desde, clima = '', espera = 10 * 60e3, minimo = 3, ventana = 6 * 3600e3, reloj = Date.now }) {
+  /* pedidos por situación: id -> { uid, dep, ciu, tipos, ms } con la hora en que se vio por primera vez */
+  const casos = new Map(), avisado = new Map();
   const subs = new Map(), vistos = new Map(), cola = new Map(), ultimo = new Map();
   /* true sólo la primera vez que se ve ese cambio, y sólo si es posterior al último arranque */
   const nuevo = (id, d, ms) => {
@@ -18,7 +20,9 @@ export function crearNucleo({ enviar, desde, clima = '', espera = 10 * 60e3, rel
       await Promise.all([...subs].filter(([, s]) => s.tema === 'pedido' && s.uid === d.uid).map(([k, s]) => enviar(k, s.sub, a)));
     },
     publico(id, d, ms) {
-      const n = nuevo('p:' + id, d, ms);
+      const n = nuevo('p:' + id, d, ms), sits = Array.isArray(d.sits) ? d.sits : [];
+      const tipos = Object.keys(VECINOS).filter(k => VECINOS[k].sits.some(s => sits.includes(s)));
+      if (tipos.length && typeof d.dep === 'string' && !casos.has(id)) casos.set(id, { uid: d.uid, dep: d.dep, ciu: d.ciu, tipos, ms });
       if (!libre(d)) { for (const q of cola.values()) q.delete(id); return; }   // ya lo tomó alguien
       if (!n) return;
       for (const [k, s] of subs) if (s.tema === 'voluntario' && s.dep === d.dep && s.uid !== d.uid) {
@@ -35,9 +39,31 @@ export function crearNucleo({ enviar, desde, clima = '', espera = 10 * 60e3, rel
       const max = l.reduce((m, a) => ms(a.desde) > ms(m) ? a.desde : m, l[0].desde), nuevos = l.filter(a => ms(a.desde) > ms(clima));
       const primera = !clima; if (ms(max) > ms(clima)) clima = max;
       if (primera || !nuevos.length) return clima;
-      const a = avisoClima(nuevos.filter(x => x.desde === max));
-      await Promise.all([...subs].filter(([, s]) => s.tema === 'clima').map(([k, s]) => enviar(k, s.sub, a)));
+      // cada teléfono recibe sólo lo de su departamento; si no se sabe cuál es, todo
+      const emision = nuevos.filter(x => x.desde === max);
+      await Promise.all([...subs].filter(([, s]) => s.tema === 'clima').map(([k, s]) => {
+        const suyos = s.dep ? emision.filter(x => x.region === s.dep) : emision;
+        return suyos.length && enviar(k, s.sub, avisoClima(suyos));
+      }));
       return clima;
+    },
+    /* corte o inundación: varias personas distintas del mismo departamento en pocas horas.
+       Uno por tipo y departamento en cada ventana. Tras un reinicio no se repite lo que ya se había juntado. */
+    async vecinos() {
+      const t = reloj(), g = new Map(), l = [];
+      for (const [id, c] of casos) {
+        if (t - c.ms > ventana) { casos.delete(id); continue; }
+        for (const k of c.tipos) { const q = k + '|' + c.dep; if (!g.has(q)) g.set(q, []); g.get(q).push(c); }
+      }
+      for (const [q, cs] of g) {
+        const cuantos = x => new Set(x.map(c => c.uid)).size;
+        if (cuantos(cs) < minimo || t - (avisado.get(q) ?? -Infinity) < ventana) continue;
+        avisado.set(q, t);
+        if (cuantos(cs.filter(c => c.ms <= desde)) >= minimo) continue;   // ya se avisó en el turno anterior
+        const i = q.indexOf('|'), dep = q.slice(i + 1), a = avisoVecinos(q.slice(0, i), dep, [...new Set(cs.map(c => c.ciu).filter(Boolean))]);
+        for (const [k, s] of subs) if (s.tema === 'clima' && s.dep === dep) l.push(enviar(k, s.sub, a));
+      }
+      await Promise.all(l);
     },
     quitar(id) { for (const q of cola.values()) q.delete(id); },
     /* a cada voluntario, como mucho un aviso cada diez minutos, con todo lo que se juntó */

@@ -25,8 +25,18 @@ export function avisoVoluntario(dep, casos) {
 export function avisoClima(lista) {
   const a = lista[0], regs = [...new Set(lista.map(x => x.region))];
   const h = { inundacion: 'Inundación', lluvia: 'Lluvia intensa', viento: 'Viento fuerte', tormenta: 'Tormenta' }[a.hazard] || 'Aviso';
-  return { title: `${h} · ${regs.length > 2 ? regs.length + ' departamentos' : regs.join(' y ')}`,
+  return { title: `${h} · ${regs.length > 2 ? regs.length + ' departamentos' : regs.join(/^I/.test(regs[1]) ? ' e ' : ' y ')}`,
     body: String(a.texto || '').slice(0, 300), url: '#alertas', tag: 'dmh-' + a.desde, ids: lista.map(x => x.id).filter(Boolean) };
+}
+/* corte o inundación contados por los pedidos de la app: no es un aviso oficial y el texto lo dice */
+export const VECINOS = {
+  luz: { sits: ['sinluz'], t: 'Falta de luz', b: 'Vecinos avisaron en la app que están sin luz. No es un aviso oficial de la ANDE. No toques cables caídos.' },
+  agua: { sits: ['sinagua'], t: 'Falta de agua', b: 'Vecinos avisaron en la app que están sin agua. No es un aviso oficial de la ESSAP. Guardá agua limpia si todavía tenés.' },
+  inundacion: { sits: ['inundada', 'aislado'], t: 'Inundación', b: 'Vecinos avisaron en la app que entró agua o que están aislados. Si el agua sube donde estás, andá a un lugar alto y llamá al 911.' }
+};
+export function avisoVecinos(tipo, dep, ciudades) {
+  const v = VECINOS[tipo], ciu = ciudades.slice(0, 3).join(', ');
+  return { title: `${v.t} en ${dep}`, body: (ciu ? ciu + '. ' : '') + v.b, url: '#ahora', tag: `vecinos-${tipo}-${dep}` };
 }
 /* sólo servicios de notificaciones conocidos: la dirección la escribe el teléfono y no se da por buena */
 const HOSTS = [/^fcm\.googleapis\.com$/, /\.push\.apple\.com$/, /^updates\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/];
