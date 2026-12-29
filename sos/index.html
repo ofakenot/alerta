@@ -562,7 +562,8 @@ img{-webkit-user-drag:none;pointer-events:none}
 .liviano *,.liviano *::before,.liviano *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important;transition:none!important} .liviano .lg-base,.liviano #top,.liviano #offline{background:#0b1018!important} .liviano #sheet>.card{background:#0f1520!important}
 .menu h2{font-size:22px;letter-spacing:-.022em;margin:2px 0 14px}
 .menu .eyebrow{margin-top:18px}
-.langs{display:flex;gap:7px;margin-bottom:4px}
+.langs:has(:nth-child(4)) button{flex:1 1 45%}
+.langs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px}
 .langs button{flex:1;min-height:42px;border-radius:14px;font-size:15px;font-weight:600;color:var(--ink2);
   background:rgba(0,0,0,.05);border:0;cursor:pointer}
 .langs button.on{background:var(--blue);color:#fff;box-shadow:0 6px 16px -8px rgba(79,142,247,.7)}

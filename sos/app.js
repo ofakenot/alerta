@@ -1709,7 +1709,7 @@ function renderCodigo(el){
         err.textContent=t(e&&e.status===404?'No encontramos un pedido con esos datos. Revisá el número y el código.':'No pudimos entrar ahora. Probá de nuevo.'); }
     };
 }
-const cuandoFue=d=>new Date(d).toLocaleString({es:'es-PY',pt:'pt-BR',en:'en-GB'}[I.lang()],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const cuandoFue=d=>new Date(d).toLocaleString({es:'es-PY',pt:'pt-BR',en:'en-GB'}[I.lang()]||'es-PY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 /* con WhatsApp y código se ve sólo número, estado, nota y fecha */
 function renderConsulta(el){
   const r=S.consulta, E=ESTADOS[r.estado]||ESTADOS.recibido;
@@ -1778,7 +1778,7 @@ function renderCuenta(el){
   const off=unsent(ss.id), conf=porConfirmar(ss), E=estadoDe(ss), fin=E.n===3;
   const sits=(ss.sits||[]).map(k=>{ const f=D.SITS.find(x=>x.k===k); return f?t(f.t):''; }).filter(Boolean).join(', ')||ss.label;
   const agua=(ss.sits||[]).some(k=>k==='inundada');
-  const cuando=d=>new Date(d).toLocaleString({es:'es-PY',pt:'pt-BR',en:'en-GB'}[I.lang()],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const cuando=d=>new Date(d).toLocaleString({es:'es-PY',pt:'pt-BR',en:'en-GB'}[I.lang()]||'es-PY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   el.innerHTML=top+
     `<div class="resc ${fin?'fin':off?'off':'n'+E.n}"><div class="rk">${t('Pedido de rescate')} · ${esc(ss.id)}</div>`+
       `<h1>${t(off?'Tu pedido todavía no se envió':E.h)}</h1><p>${t(off?'Está guardado en este teléfono y se envía solo. Mientras tanto, llamá.':E.p)}</p>`+

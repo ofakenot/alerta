@@ -10,7 +10,7 @@
 'use strict';
 
 const LANGS = [['es','Español'],['pt','Português'],['en','English']];
-const HTML_LANG = { es:'es-PY', pt:'pt-BR', en:'en' };
+const HTML_LANG = { es:'es-PY', pt:'pt-BR', en:'en', gn:'gn' };
 
 const PT = {
 'Tu sesión se cerró':'Sua sessão foi encerrada',
@@ -1088,6 +1088,38 @@ const PT = {
 'Detener':'Parar',
 'Avance':'Progresso',
 'Agranda los textos y los botones, y aumenta el contraste.':'Aumenta os textos e os botões e reforça o contraste.',
+'Cuál es la dirección?':'Qual é o endereço?',
+'Calle, número y barrio o compañía. Si no hay calle, escribí el camino o el lugar.':'Rua, número e bairro ou compañía. Se não houver rua, escreva o caminho ou o lugar.',
+'Escribí la dirección completa.':'Escreva o endereço completo.',
+'Qué referencia ayuda a llegar?':'Que referência ajuda a chegar?',
+'Escribí una referencia para llegar.':'Escreva uma referência para chegar.',
+'Sin GPS necesitamos más detalle: qué hay cerca, color de la casa, cómo se llega.':'Sem GPS precisamos de mais detalhes: o que há por perto, cor da casa, como se chega.',
+'Cuántas necesitan cuidado especial?':'Quantas precisam de cuidado especial?',
+'Bebés, niños, mayores, embarazadas, enfermas o con movilidad reducida.':'Bebês, crianças, idosos, grávidas, doentes ou com mobilidade reduzida.',
+'Contanos qué pasa':'Conte o que está acontecendo',
+'Con tus palabras: qué pasó, cómo están y qué es lo más urgente. No pongas tu nombre ni tu número acá.':'Com suas palavras: o que aconteceu, como vocês estão e o que é mais urgente. Não coloque seu nome nem seu número aqui.',
+'Contanos un poco más, en una frase.':'Conte um pouco mais, em uma frase.',
+'Sólo la persona aprobada que el equipo te asigne. Puede ver tu nombre, WhatsApp, dirección y ubicación. Nunca tu documento.':'Só a pessoa aprovada que a equipe designar. Ela pode ver seu nome, WhatsApp, endereço e localização. Nunca seu documento.',
+'A qué se dedica?':'Qual é a atividade?',
+'A qué WhatsApp te escribimos?':'Em qual WhatsApp falamos com você?',
+'Lo usamos para que el organismo o la persona puedan responderte.':'Usamos para que o órgão ou a pessoa possam responder.',
+'Permitila en el navegador y probá de nuevo. Si no podés, seguí y escribí la dirección completa.':'Permita no navegador e tente de novo. Se não conseguir, continue e escreva o endereço completo.',
+'Probá de nuevo cerca de una ventana o afuera. Si no funciona, seguí y escribí la dirección completa.':'Tente de novo perto de uma janela ou do lado de fora. Se não funcionar, continue e escreva o endereço completo.',
+'Seguir y escribir la dirección':'Continuar e escrever o endereço',
+'Acepto que el equipo me llame o me escriba por WhatsApp para confirmar el pedido.':'Aceito que a equipe me ligue ou me escreva pelo WhatsApp para confirmar o pedido.',
+'Acepto que mi teléfono y mi dirección se compartan sólo con el equipo asignado.':'Aceito que meu telefone e meu endereço sejam compartilhados só com a equipe designada.',
+'Con el GPS del teléfono':'Com o GPS do celular',
+'Escrita, sin GPS':'Escrita, sem GPS',
+'Nombre y apellido de la persona':'Nome e sobrenome da pessoa',
+'Su WhatsApp, si lo sabés':'O WhatsApp dela, se você souber',
+'Qué relación tenés con esa persona':'Qual é a sua relação com essa pessoa',
+'Dónde la viste o hablaste por última vez':'Onde você a viu ou falou com ela pela última vez',
+'Tu nombre y apellido':'Seu nome e sobrenome',
+'Escribí nombre y apellido.':'Escreva nome e sobrenome.',
+'El equipo recibió tu búsqueda':'A equipe recebeu sua busca',
+'La respuesta aparece en esta misma pantalla. Puede demorar.':'A resposta aparece nesta mesma tela. Pode demorar.',
+'Recibimos tu denuncia':'Recebemos sua denúncia',
+'El administrador la va a revisar.':'O administrador vai analisar.',
 };
 
 const EN = {
@@ -2174,9 +2206,46 @@ const EN = {
 'Avance':'Progress',
 'Letra grande':'Large text',
 'Agranda los textos y los botones, y aumenta el contraste.':'Makes text and buttons bigger and increases the contrast.',
+'Cuál es la dirección?':'What is the address?',
+'Calle, número y barrio o compañía. Si no hay calle, escribí el camino o el lugar.':'Street, number and neighbourhood or compañía. If there is no street, write the road or the place.',
+'Escribí la dirección completa.':'Write the full address.',
+'Qué referencia ayuda a llegar?':'What landmark helps people get there?',
+'Escribí una referencia para llegar.':'Write a landmark to help people get there.',
+'Sin GPS necesitamos más detalle: qué hay cerca, color de la casa, cómo se llega.':'Without GPS we need more detail: what is nearby, the colour of the house, how to get there.',
+'Cuántas necesitan cuidado especial?':'How many need special care?',
+'Bebés, niños, mayores, embarazadas, enfermas o con movilidad reducida.':'Babies, children, older people, pregnant, ill or with reduced mobility.',
+'Contanos qué pasa':'Tell us what is happening',
+'Con tus palabras: qué pasó, cómo están y qué es lo más urgente. No pongas tu nombre ni tu número acá.':'In your own words: what happened, how you are and what is most urgent. Do not write your name or number here.',
+'Contanos un poco más, en una frase.':'Tell us a little more, in one sentence.',
+'Sólo la persona aprobada que el equipo te asigne. Puede ver tu nombre, WhatsApp, dirección y ubicación. Nunca tu documento.':'Only the approved person the team assigns to you. They can see your name, WhatsApp, address and location. Never your ID.',
+'A qué se dedica?':'What does it do?',
+'A qué WhatsApp te escribimos?':'Which WhatsApp should we write to?',
+'Lo usamos para que el organismo o la persona puedan responderte.':'We use it so the agency or the person can reply to you.',
+'Permitila en el navegador y probá de nuevo. Si no podés, seguí y escribí la dirección completa.':'Allow it in the browser and try again. If you cannot, continue and write the full address.',
+'Probá de nuevo cerca de una ventana o afuera. Si no funciona, seguí y escribí la dirección completa.':'Try again near a window or outside. If it does not work, continue and write the full address.',
+'Seguir y escribir la dirección':'Continue and write the address',
+'Acepto que el equipo me llame o me escriba por WhatsApp para confirmar el pedido.':'I agree that the team may call me or message me on WhatsApp to confirm the request.',
+'Acepto que mi teléfono y mi dirección se compartan sólo con el equipo asignado.':'I agree that my phone and address are shared only with the assigned team.',
+'Con el GPS del teléfono':'With the phone\'s GPS',
+'Escrita, sin GPS':'Written, without GPS',
+'Nombre y apellido de la persona':'Person\'s first and last name',
+'Su WhatsApp, si lo sabés':'Their WhatsApp, if you know it',
+'Qué relación tenés con esa persona':'Your relationship to that person',
+'Dónde la viste o hablaste por última vez':'Where you last saw or spoke to them',
+'Tu nombre y apellido':'Your first and last name',
+'Escribí nombre y apellido.':'Write the first and last name.',
+'El equipo recibió tu búsqueda':'The team received your search',
+'La respuesta aparece en esta misma pantalla. Puede demorar.':'The answer appears on this same screen. It may take a while.',
+'Recibimos tu denuncia':'We received your report',
+'El administrador la va a revisar.':'The administrator will review it.',
 };
 
+/* Guaraní: lo escribe scripts/guarani.mjs, sólo con textos que revisó una persona que lo habla.
+   Vacío, el idioma no aparece. Lo que falte se muestra en español. */
+const GN = {
+};
 const DICT = { es:null, pt:PT, en:EN };
+if(Object.keys(GN).length){ DICT.gn=GN; LANGS.push(['gn','Guaraní']); }
 
 function pick(){
   /* el app abre siempre en español: es el idioma del país.
