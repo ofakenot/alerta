@@ -3,3 +3,6 @@ __pycache__/
 *.pem
 *serviceAccount*.json
 node_modules/
+
+rescate-respaldos/
+respaldos/

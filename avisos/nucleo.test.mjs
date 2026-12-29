@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearNucleo } from './nucleo.mjs';
-import { subValida } from './textos.mjs';
+import { subValida, casoPublico } from './textos.mjs';
 
 const sub = h => ({ endpoint: `https://${h || 'fcm.googleapis.com'}/x`, keys: { p256dh: 'a', auth: 'b' } });
 function armar() {
@@ -87,4 +87,26 @@ test('tras un reinicio no repite el corte ya avisado, pero completa el que falta
   L(N, 'd', 'd', ['sinluz'], 2000);
   for (const u of ['e', 'f']) L(N, u, u, ['inundada'], 900); L(N, 'g', 'g', ['aislado'], 2000);
   await N.vecinos(); assert.deepEqual(env, [['c1', 'Inundación en Central']]);
+});
+
+test('pedido con código: avisa sólo al teléfono que guardó ese hash, una vez por cambio', async () => {
+  const { N, env } = armar(), h = 'a'.repeat(64);
+  N.sub('p1', { uid: 'x', tema: 'pedido', hash: h, sub: sub() }); N.sub('p2', { uid: 'y', tema: 'pedido', hash: 'b'.repeat(64), sub: sub() });
+  assert.deepEqual([...N.hashes].length, 2);
+  await N.codigo(h, { status: 'recibido', publicNote: '' }, 2000); await N.codigo(h, { status: 'en_camino', publicNote: '' }, 900);
+  assert.equal(env.length, 0);
+  await N.codigo(h, { status: 'en_camino', publicNote: 'x' }, 3000); await N.codigo(h, { status: 'en_camino', publicNote: 'x' }, 3000);
+  assert.deepEqual(env, [['p1', 'La ayuda está en camino']]);
+});
+test('pedido nuevo ya revisado: avisa una vez, y no si ya tiene equipo', async () => {
+  const { N, env, pasar } = armar(), d = (status, x = {}) => casoPublico({ status, city: 'Areguá', department: 'Central', ...x });
+  N.publico('r1', d('en_revision'), 2000); await N.repartir(); pasar(20 * 60e3);
+  N.publico('r1', d('en_revision'), 2000); await N.repartir();
+  N.publico('r2', d('equipo_asignado'), 2000); await N.repartir();
+  assert.deepEqual(env, [['vera', 'Pedido de ayuda en Central']]);
+});
+test('modo discreto: el aviso no dice que hubo un pedido', async () => {
+  const { N, env } = armar(), h = 'd'.repeat(64);
+  N.sub('dis', { uid: 'd', tema: 'pedido', hash: h, discreto: true, sub: sub() }); await N.codigo(h, { status: 'en_camino', publicNote: '' }, 2000);
+  assert.deepEqual(env, [['dis', 'Tenés una novedad']]);
 });

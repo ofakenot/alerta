@@ -1,11 +1,12 @@
 /* Rescate Paraguay — envía las notificaciones con la app cerrada.
-   Entra a Firebase con una cuenta propia que, según las reglas, sólo puede leer estados/, publico/ y push/:
+   Entra a Firebase con una cuenta propia que, según las reglas, sólo puede leer estados/, publico/, public_requests/ y push/:
    no ve teléfonos, documentos ni ubicaciones. Este registro es público: nunca imprimir datos de personas. */
 import { createECDH } from 'node:crypto';
 import { Firestore, Timestamp } from '@google-cloud/firestore';
 import grpc from '@grpc/grpc-js';
 import webpush from 'web-push';
 import { crearNucleo } from './nucleo.mjs';
+import { casoPublico } from './textos.mjs';
 
 const E = process.env, MINUTOS = +(E.MINUTOS || 340), PROYECTO = 'resgatepy', API = E.FIREBASE_API_KEY;
 const EMU = E.FIRESTORE_EMULADOR, REF = { Referer: 'https://opro.ac/', 'Content-Type': 'application/json' };
@@ -64,6 +65,16 @@ async function main() {
   const corte6 = new Date(Date.now() - 6 * 3600e3).toISOString();   // los cortes se juntan en seis horas
   db.collection('publico').where('actualizado', '>', corte6).onSnapshot(s => s.docChanges().forEach(c => {
     if (c.type === 'removed') N.quitar(c.doc.id); else N.publico(c.doc.id, c.doc.data(), c.doc.updateTime.toMillis()); }), caer);
+  /* pedidos nuevos ya revisados por el equipo: versión pública, sin nombre ni contacto. Se avisa una sola vez por pedido */
+  db.collection('public_requests').where('updatedAt', '>', Timestamp.fromMillis(Date.now() - 6 * 3600e3)).onSnapshot(s => s.docChanges().forEach(c => {
+    if (c.type === 'removed') N.quitar(c.doc.id); else N.publico(c.doc.id, casoPublico(c.doc.data()), c.doc.createTime.toMillis()); }), caer);
+  const oidos = new Map();   // un oído por pedido con avisos activados; se cierran cuando el teléfono se da de baja
+  const oir = () => {
+    const hs = N.hashes;
+    for (const [h, fin] of oidos) if (!hs.has(h)) { fin(); oidos.delete(h); }
+    for (const h of hs) if (!oidos.has(h)) oidos.set(h, db.doc('status_by_code/' + h).onSnapshot(d => { if (d.exists) N.codigo(h, d.data(), d.updateTime.toMillis()); }, caer));
+  };
+  oir();
   console.log('escuchando;', N.suscripciones, 'suscripciones');
   const vivo = () => yo.update(clima ? { hasta: Timestamp.now(), clima } : { hasta: Timestamp.now() });
   const tiempo = async () => {   // los avisos de la DMH que publica el otro robot (dmh-avisos.yml)
@@ -76,7 +87,7 @@ async function main() {
   const fin = Date.now() + MINUTOS * 60e3; let k = 0;
   while (Date.now() < fin) {
     await new Promise(r => setTimeout(r, +(E.PASO || 10000)));
-    await N.repartir(); await N.vecinos();
+    oir(); await N.repartir(); await N.vecinos();
     if (k % 12 === 0) await tiempo();   // cada 2 minutos
     if (++k % 30 === 0) { await vivo(); console.log(new Date().toISOString(), 'suscripciones', N.suscripciones, 'enviados', enviados, 'fallas', fallas); }
   }

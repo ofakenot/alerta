@@ -1,5 +1,5 @@
 /* Decide los envíos a partir de los cambios. No sabe de Firestore ni de la red: así se puede probar. */
-import { avisoClima, avisoPersona, avisoVecinos, avisoVoluntario, libre, subValida, VECINOS } from './textos.mjs';
+import { avisoEstado, avisoClima, avisoPersona, avisoVecinos, avisoVoluntario, libre, subValida, VECINOS, DISCRETO } from './textos.mjs';
 
 export function crearNucleo({ enviar, desde, clima = '', espera = 10 * 60e3, minimo = 3, ventana = 6 * 3600e3, reloj = Date.now }) {
   /* pedidos por situación: id -> { uid, dep, ciu, tipos, ms } con la hora en que se vio por primera vez */
@@ -19,6 +19,13 @@ export function crearNucleo({ enviar, desde, clima = '', espera = 10 * 60e3, min
       const a = avisoPersona(d); if (!a) return;
       await Promise.all([...subs].filter(([, s]) => s.tema === 'pedido' && s.uid === d.uid).map(([k, s]) => enviar(k, s.sub, a)));
     },
+    /* pedidos de la fase 1: el teléfono guardó el hash de su pedido y se escucha sólo ese estado */
+    async codigo(hash, d, ms) {
+      if (!nuevo('c:' + hash, { estado: d.status, por: d.publicNote, actualizado: ms }, ms)) return;
+      const a = avisoEstado(d); if (!a) return;
+      await Promise.all([...subs].filter(([, s]) => s.tema === 'pedido' && s.hash === hash).map(([k, s]) => enviar(k, s.sub, s.discreto ? DISCRETO : a)));
+    },
+    get hashes() { return new Set([...subs.values()].filter(s => s.tema === 'pedido' && /^[0-9a-f]{64}$/.test(s.hash || '')).map(s => s.hash)); },
     publico(id, d, ms) {
       const n = nuevo('p:' + id, d, ms), sits = Array.isArray(d.sits) ? d.sits : [];
       const tipos = Object.keys(VECINOS).filter(k => VECINOS[k].sits.some(s => sits.includes(s)));
