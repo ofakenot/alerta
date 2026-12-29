@@ -4,7 +4,7 @@
    El panel (admin.html) va siempre directo a la red.
    Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
 importScripts('config.js');
-const VERSION='rescatepy-v43';
+const VERSION='rescatepy-v44';
 const SHELL=['./','index.html','app.js','map.js','data.js','ficha.js','geo.js','config.js','manifest.json',
   'tabbar.js','api.js','i18n.js','arranque.js','icons/logo.png','icons/org/policia.png','icons/org/bomberos.png','icons/org/gobierno.png','icons/org/ande.png','icons/org/essap.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
 
@@ -54,6 +54,7 @@ self.addEventListener('sync',e=>{ if(e.tag==='sospy-sync') e.waitUntil(flush());
 /* ---------- push ---------- */
 self.addEventListener('push',e=>{
   let d={}; try{ d=e.data?e.data.json():{}; }catch(_){ d={body:e.data&&e.data.text()}; }
+  if(Array.isArray(d.ids)) e.waitUntil(seenGet().then(s=>seenSet(s.concat(d.ids))));   // que la revisión propia no lo repita
   e.waitUntil(self.registration.showNotification(d.title||'Rescate Paraguay · Aviso',{
     body:d.body||'Hay un aviso nuevo en tu zona.', icon:'icons/icon-192.png', badge:'icons/icon-192.png', tag:d.tag||'sospy', renotify:!!d.tag,
     data:{url:/^#[a-z]+$/.test(d.url||'')?d.url:'#alertas'} }));

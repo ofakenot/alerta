@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency: dmh-avisos
 jobs:
   avisos:
@@ -33,3 +34,7 @@ jobs:
             [ "$SECONDS" -ge "$fin" ] && break
             sleep 600
           done
+      - name: Arrancar el próximo turno   # sin esto quedaban horas sin revisar
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: sleep 30; gh workflow run dmh-avisos.yml --repo "$GITHUB_REPOSITORY" --ref main

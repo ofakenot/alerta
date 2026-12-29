@@ -1,9 +1,8 @@
 name: Notificaciones
 # Escucha los cambios de los pedidos y manda las notificaciones (avisos/robot.mjs).
-# Cada turno dura casi 6 horas (el máximo por trabajo) y al terminar arranca el siguiente; el horario es el respaldo.
+# Cada turno dura casi 6 horas (el máximo por trabajo) y al terminar arranca el siguiente.
 on:
-  schedule:
-    - cron: '*/15 * * * *'
+  # al activar el robot, agregar:  schedule: [{ cron: '*/15 * * * *' }]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +21,7 @@ jobs:
       - name: Escuchar y avisar
         working-directory: avisos
         env:
+          AVISOS_URL: https://raw.githubusercontent.com/ofakenot/alerta/main/sos/alerts.json
           ROBOT_CORREO: avisos@opro.ac
           METADATA_SERVER_DETECTION: none
           ROBOT_CLAVE: ${{ secrets.ROBOT_CLAVE }}

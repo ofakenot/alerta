@@ -46,6 +46,15 @@ test('si alguien lo toma antes, no se avisa; si lo suelta, sí', async () => {
   N.publico('PY-1', P({ estado: 'en_atencion', por: 'libre', actualizado: 'c' }), 2002); await N.repartir();
   assert.equal(env.length, 1);
 });
+test('aviso del tiempo: uno por emisión y nada al arrancar por primera vez', async () => {
+  const { N, env } = armar(), A = (h, r) => ({ id: h + r, desde: `2026-12-28T${h}:00:00-03:00`, region: r, hazard: 'tormenta', texto: 'x' });
+  N.sub('c', { uid: 'c', tema: 'clima', sub: sub() });
+  await N.clima([A('10', 'Central')]); assert.equal(env.length, 0);
+  await N.clima([A('10', 'Central')]); await N.clima([]); assert.equal(env.length, 0);
+  assert.equal(await N.clima([A('19', 'Central'), A('19', 'Itapúa'), A('19', 'Guairá')]), '2026-12-28T19:00:00-03:00');
+  await N.clima([A('19', 'Central')]);
+  assert.deepEqual(env, [['c', 'Tormenta · 3 departamentos']]);
+});
 test('sólo se envía a servicios de notificaciones conocidos', () => {
   assert.ok(subValida(sub('web.push.apple.com')));
   for (const h of ['127.0.0.1', 'ejemplo.com', 'fcm.googleapis.com.ejemplo.com']) assert.ok(!subValida(sub(h)));

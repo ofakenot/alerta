@@ -41,7 +41,8 @@ async function main() {
   // sin marca, o si estuvo parado más de 2 horas, no se mandan avisos viejos
   const desde = Math.max(hasta ? hasta.toMillis() : Date.now(), Date.now() - 2 * 3600e3);
   let enviados = 0, fallas = 0;
-  const N = crearNucleo({ desde, async enviar(id, sub, aviso) {
+  let clima = marca.get('clima') || '';
+  const N = crearNucleo({ desde, clima, async enviar(id, sub, aviso) {
     try { await webpush.sendNotification(sub, JSON.stringify(aviso), { TTL: 3600, urgency: 'high', timeout: 15000 }); enviados++; }
     catch (e) {
       if (e.statusCode === 404 || e.statusCode === 410) await db.doc('push/' + id).delete().catch(() => {});   // ese teléfono ya no recibe
@@ -50,7 +51,7 @@ async function main() {
   } });
   const caer = e => { console.error('escucha cortada:', e.code, e.details || ''); process.exit(1); };
   // primero las suscripciones; recién después, los cambios
-  await new Promise(ok => db.collection('push').where('tema', 'in', ['pedido', 'voluntario']).onSnapshot(s => {
+  await new Promise(ok => db.collection('push').where('tema', 'in', ['pedido', 'voluntario', 'clima']).onSnapshot(s => {
     s.docChanges().forEach(c => N.sub(c.doc.id, c.type === 'removed' ? null : c.doc.data())); ok(); }, caer));
   const corte = new Date(Date.now() - 2 * 3600e3).toISOString();
   db.collection('estados').where('actualizado', '>', corte).onSnapshot(s => s.docChanges().forEach(c => {
@@ -58,12 +59,19 @@ async function main() {
   db.collection('publico').where('actualizado', '>', corte).onSnapshot(s => s.docChanges().forEach(c => {
     if (c.type === 'removed') N.quitar(c.doc.id); else N.publico(c.doc.id, c.doc.data(), c.doc.updateTime.toMillis()); }), caer);
   console.log('escuchando;', N.suscripciones, 'suscripciones');
-  const vivo = () => yo.update({ hasta: Timestamp.now() });
-  await vivo();
+  const vivo = () => yo.update(clima ? { hasta: Timestamp.now(), clima } : { hasta: Timestamp.now() });
+  const tiempo = async () => {   // los avisos de la DMH que publica el otro robot (dmh-avisos.yml)
+    try {
+      const r = await fetch(E.AVISOS_URL + '?t=' + Date.now(), { signal: AbortSignal.timeout(15000) }); if (!r.ok) return;
+      const antes = clima; clima = await N.clima(await r.json()); if (clima !== antes) await vivo();
+    } catch (e) { console.log('no se pudieron leer los avisos del tiempo'); }
+  };
+  await tiempo(); await vivo();
   const fin = Date.now() + MINUTOS * 60e3; let k = 0;
   while (Date.now() < fin) {
     await new Promise(r => setTimeout(r, +(E.PASO || 10000)));
     await N.repartir();
+    if (k % 12 === 0) await tiempo();   // cada 2 minutos
     if (++k % 30 === 0) { await vivo(); console.log(new Date().toISOString(), 'suscripciones', N.suscripciones, 'enviados', enviados, 'fallas', fallas); }
   }
   await vivo();

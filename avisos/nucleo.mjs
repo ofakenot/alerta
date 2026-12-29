@@ -1,7 +1,7 @@
 /* Decide los envíos a partir de los cambios. No sabe de Firestore ni de la red: así se puede probar. */
-import { avisoPersona, avisoVoluntario, libre, subValida } from './textos.mjs';
+import { avisoClima, avisoPersona, avisoVoluntario, libre, subValida } from './textos.mjs';
 
-export function crearNucleo({ enviar, desde, espera = 10 * 60e3, reloj = Date.now }) {
+export function crearNucleo({ enviar, desde, clima = '', espera = 10 * 60e3, reloj = Date.now }) {
   const subs = new Map(), vistos = new Map(), cola = new Map(), ultimo = new Map();
   /* true sólo la primera vez que se ve ese cambio, y sólo si es posterior al último arranque */
   const nuevo = (id, d, ms) => {
@@ -25,6 +25,19 @@ export function crearNucleo({ enviar, desde, espera = 10 * 60e3, reloj = Date.no
         if (!cola.has(k)) cola.set(k, new Map());
         cola.get(k).set(id, d);
       }
+    },
+    /* lista = sos/alerts.json. Devuelve la emisión ya avisada, para recordarla en el próximo turno.
+       La primera vez (sin marca) sólo se anota: no se avisa algo que ya estaba. */
+    async clima(lista) {
+      if (!Array.isArray(lista)) return clima;
+      const l = lista.filter(a => a && a.desde && a.region), ms = x => Date.parse(x) || 0;
+      if (!l.length) return clima;
+      const max = l.reduce((m, a) => ms(a.desde) > ms(m) ? a.desde : m, l[0].desde), nuevos = l.filter(a => ms(a.desde) > ms(clima));
+      const primera = !clima; if (ms(max) > ms(clima)) clima = max;
+      if (primera || !nuevos.length) return clima;
+      const a = avisoClima(nuevos.filter(x => x.desde === max));
+      await Promise.all([...subs].filter(([, s]) => s.tema === 'clima').map(([k, s]) => enviar(k, s.sub, a)));
+      return clima;
     },
     quitar(id) { for (const q of cola.values()) q.delete(id); },
     /* a cada voluntario, como mucho un aviso cada diez minutos, con todo lo que se juntó */

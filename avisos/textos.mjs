@@ -20,6 +20,14 @@ export function avisoVoluntario(dep, casos) {
   return { title: n > 1 ? `${n} pedidos de ayuda en ${dep}` : `Pedido de ayuda en ${dep}`,
     body: (ciu ? ciu + '. ' : '') + 'Abrí la app para verlo.', url: '#voluntario', tag: 'voluntario' };
 }
+/* aviso del tiempo de la DMH: uno por emisión, para todos los departamentos juntos. La etiqueta es la misma
+   que usa la app abierta: si llegan los dos, el teléfono muestra uno solo. */
+export function avisoClima(lista) {
+  const a = lista[0], regs = [...new Set(lista.map(x => x.region))];
+  const h = { inundacion: 'Inundación', lluvia: 'Lluvia intensa', viento: 'Viento fuerte', tormenta: 'Tormenta' }[a.hazard] || 'Aviso';
+  return { title: `${h} · ${regs.length > 2 ? regs.length + ' departamentos' : regs.join(' y ')}`,
+    body: String(a.texto || '').slice(0, 300), url: '#alertas', tag: 'dmh-' + a.desde, ids: lista.map(x => x.id).filter(Boolean) };
+}
 /* sólo servicios de notificaciones conocidos: la dirección la escribe el teléfono y no se da por buena */
 const HOSTS = [/^fcm\.googleapis\.com$/, /\.push\.apple\.com$/, /^updates\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/];
 export function subValida(s) {

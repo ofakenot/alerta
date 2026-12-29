@@ -30,7 +30,7 @@ service cloud.firestore {
     // se crea a mano en la consola; el robot sólo anota hasta cuándo estuvo escuchando
     match /robots/{uid} {
       allow get: if signed() && uid == me();
-      allow update: if signed() && uid == me() && only(['hasta']) && dato().hasta is timestamp;
+      allow update: if signed() && uid == me() && only(['hasta','clima']) && dato().hasta is timestamp && txt('clima',40);
     }
 
     match /perfiles/{uid} {
