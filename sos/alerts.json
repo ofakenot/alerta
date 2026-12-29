@@ -1,55 +1,73 @@
 [
  {
-  "id": "dmh-20261229141105-alto-paraguay",
+  "id": "dmh-20261229151243-alto-paraguay",
   "region": "Alto Paraguay",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-29T14:11:05-03:00",
+  "desde": "2026-12-29T15:12:43-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261229141105-alto-parana",
+  "id": "dmh-20261229151243-alto-parana",
   "region": "Alto Paraná",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-29T14:11:05-03:00",
+  "desde": "2026-12-29T15:12:43-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261229141105-amambay",
+  "id": "dmh-20261229151243-amambay",
   "region": "Amambay",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-29T14:11:05-03:00",
+  "desde": "2026-12-29T15:12:43-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261229141105-caaguazu",
+  "id": "dmh-20261229151243-caaguazu",
   "region": "Caaguazú",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-29T14:11:05-03:00",
+  "desde": "2026-12-29T15:12:43-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261229141105-caazapa",
+  "id": "dmh-20261229151243-caazapa",
   "region": "Caazapá",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-29T14:11:05-03:00",
+  "desde": "2026-12-29T15:12:43-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261229141105-misiones",
-  "region": "Misiones",
+  "id": "dmh-20261229151243-canindeyu",
+  "region": "Canindeyú",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-29T14:11:05-03:00",
+  "desde": "2026-12-29T15:12:43-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261229151243-guaira",
+  "region": "Guairá",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-29T15:12:43-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261229151243-itapua",
+  "region": "Itapúa",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-29T15:12:43-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
   "fuente": "DMH"
  }
