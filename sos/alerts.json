@@ -1,28 +1,28 @@
 [
  {
-  "id": "dmh-20261229085556-misiones",
+  "id": "dmh-20261229124959-itapua",
+  "region": "Itapúa",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-29T12:49:59-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261229124959-misiones",
   "region": "Misiones",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-29T08:55:56-03:00",
+  "desde": "2026-12-29T12:49:59-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261229085556-neembucu",
+  "id": "dmh-20261229124959-neembucu",
   "region": "Ñeembucú",
   "hazard": "tormenta",
   "level": "amarillo",
-  "desde": "2026-12-29T08:55:56-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261229085556-paraguari",
-  "region": "Paraguarí",
-  "hazard": "tormenta",
-  "level": "amarillo",
-  "desde": "2026-12-29T08:55:56-03:00",
+  "desde": "2026-12-29T12:49:59-03:00",
   "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderados a fuertes.",
   "fuente": "DMH"
  }
