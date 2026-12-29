@@ -1,6 +1,7 @@
 /* Rescate Paraguay — envía las notificaciones con la app cerrada.
    Entra a Firebase con una cuenta propia que, según las reglas, sólo puede leer estados/, publico/ y push/:
    no ve teléfonos, documentos ni ubicaciones. Este registro es público: nunca imprimir datos de personas. */
+import { createECDH } from 'node:crypto';
 import { Firestore, Timestamp } from '@google-cloud/firestore';
 import grpc from '@grpc/grpc-js';
 import webpush from 'web-push';
@@ -33,7 +34,11 @@ const creds = grpc.credentials.combineChannelCredentials(grpc.credentials.create
   grpc.credentials.createFromMetadataGenerator((_, cb) => token().then(t => { const m = new grpc.Metadata(); m.set('authorization', 'Bearer ' + t); cb(null, m); }, cb)));
 
 async function main() {
-  webpush.setVapidDetails('https://opro.ac/rescate/', E.VAPID_PUBLICA, E.VAPID_PRIVADA);
+  // la clave privada tiene que ser la pareja de la pública del sitio: si no, los teléfonos rechazan todo
+  const par = createECDH('prime256v1'); par.setPrivateKey(Buffer.from(E.VAPID_PRIVADA.trim(), 'base64url'));
+  if (par.getPublicKey('base64url') !== E.VAPID_PUBLICA) throw new Error('VAPID_PRIVADA no es la pareja de la clave pública del sitio');
+  console.log('claves de notificación: correctas');
+  webpush.setVapidDetails('https://opro.ac/rescate/', E.VAPID_PUBLICA, E.VAPID_PRIVADA.trim());
   const t0 = await token(), uid = uidDe(t0);
   const db = new Firestore(EMU ? { projectId: PROYECTO, host: EMU, ssl: false, customHeaders: { Authorization: 'Bearer ' + t0 } }
     : { projectId: PROYECTO, sslCreds: creds });
