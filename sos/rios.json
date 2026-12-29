@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-29T05:12:40-03:00",
+ "leido": "2026-12-29T05:24:49-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -11,7 +11,7 @@
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
      "fecha": "28-12-2026",
      "nivel": "0.96 m",
-     "var": "2 cm",
+     "var": "1 cm",
      "dir": "sube"
     },
     {
