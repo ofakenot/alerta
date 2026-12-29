@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "29 de Diciembre, 17:06 h.",
- "leido": "2026-12-29T17:27:22-03:00",
+ "leido": "2026-12-29T17:39:33-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -38,14 +38,6 @@
    ],
    "dias": [
     {
-     "nombre": "Martes",
-     "fecha": "29",
-     "max": "35º",
-     "min": "26º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte. Lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
-    {
      "nombre": "Miércoles",
      "fecha": "30",
      "max": "34º",
@@ -56,7 +48,7 @@
     {
      "nombre": "Jueves",
      "fecha": "31",
-     "max": "27º",
+     "max": "26º",
      "min": "23º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur. Lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -65,29 +57,37 @@
      "nombre": "Viernes",
      "fecha": "01",
      "max": "30º",
-     "min": "23º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sureste, luego variables. Lluvias dispersas.",
+     "min": "22º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste. Lluvias dispersas.",
      "icono": "lluvia"
     },
     {
-     "nombre": "Sábado",
+     "nombre": "Miércoles",
      "fecha": "02",
-     "max": "31º",
+     "max": "32º",
+     "min": "22º",
+     "texto": "Caluroso, cielo mayormente nublado, vientos del sureste, luego variables. Chaparrones.",
+     "icono": "lluvia"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "03",
+     "max": "33º",
      "min": "23º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables. Chaparrones.",
+     "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos variables, luego del noreste. Chaparrones.",
      "icono": "lluvia"
     }
    ]
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "32.2",
+   "temp": "32.4",
    "estado": "Nublado",
-   "presion": "980.7 hPa",
-   "sensacion": "39.5°C",
-   "humedad": "66 %",
+   "presion": "979.5 hPa",
+   "sensacion": "37.4°C",
+   "humedad": "58 %",
    "viento": {
-    "vel": "12",
+    "vel": "16",
     "unidad": "Km/h",
     "dir": "Norte"
    },
