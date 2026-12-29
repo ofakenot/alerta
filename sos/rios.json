@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-29T09:45:16-03:00",
+ "leido": "2026-12-29T09:57:57-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -26,13 +26,6 @@
      "fecha": "29-12-2026",
      "nivel": "1.34 m",
      "var": "1 cm",
-     "dir": "sube"
-    },
-    {
-     "nombre": "Naranjahai - Arroyos y Esteros Dpto. Cordillera",
-     "fecha": "24-10-2026",
-     "nivel": "12.27 m",
-     "var": "543 cm",
      "dir": "sube"
     },
     {
