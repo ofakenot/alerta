@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "29 de Diciembre, 10:58 h.",
- "leido": "2026-12-29T12:05:08-03:00",
+ "leido": "2026-12-29T12:17:19-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -137,9 +137,9 @@
      "nombre": "Martes",
      "fecha": "29",
      "min": "26º",
-     "max": "36º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, chaparrones con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "max": "37º",
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte, chaparrones.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Miércoles",
@@ -178,8 +178,8 @@
      "fecha": "29",
      "min": "26º",
      "max": "36º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, chaparrones con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, lluvias dispersas.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Miércoles",
@@ -217,8 +217,8 @@
      "nombre": "Martes",
      "fecha": "29",
      "min": "26º",
-     "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "max": "35º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -274,7 +274,7 @@
      "fecha": "31",
      "min": "23º",
      "max": "27º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
      "icono": "tormenta"
     }
    ]
@@ -297,8 +297,8 @@
      "nombre": "Martes",
      "fecha": "29",
      "min": "25º",
-     "max": "35º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "max": "36º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -337,7 +337,7 @@
      "nombre": "Martes",
      "fecha": "29",
      "min": "25º",
-     "max": "33º",
+     "max": "32º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -394,7 +394,7 @@
      "fecha": "31",
      "min": "23º",
      "max": "26º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
      "icono": "tormenta"
     }
    ]
@@ -417,7 +417,7 @@
      "nombre": "Martes",
      "fecha": "29",
      "min": "24º",
-     "max": "31º",
+     "max": "30º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -434,7 +434,7 @@
      "fecha": "31",
      "min": "23º",
      "max": "26º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
      "icono": "tormenta"
     }
    ]
@@ -474,7 +474,7 @@
      "fecha": "31",
      "min": "23º",
      "max": "27º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
      "icono": "tormenta"
     }
    ]
@@ -497,7 +497,7 @@
      "nombre": "Martes",
      "fecha": "29",
      "min": "24º",
-     "max": "31º",
+     "max": "26º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -514,7 +514,7 @@
      "fecha": "31",
      "min": "23º",
      "max": "26º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
      "icono": "tormenta"
     }
    ]
@@ -537,8 +537,8 @@
      "nombre": "Martes",
      "fecha": "29",
      "min": "23º",
-     "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, chaparrones con ocasionales tormentas eléctricas.",
+     "max": "35º",
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte, chaparrones con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -577,9 +577,9 @@
      "nombre": "Martes",
      "fecha": "29",
      "min": "24º",
-     "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables.",
-     "icono": "nublado"
+     "max": "36º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
     },
     {
      "nombre": "Miércoles",
@@ -657,8 +657,8 @@
      "nombre": "Martes",
      "fecha": "29",
      "min": "27º",
-     "max": "38º",
-     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte, chaparrones con ocasionales tormentas eléctricas.",
+     "max": "37º",
+     "texto": "Muy caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del norte, chaparrones con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
