@@ -5,6 +5,8 @@ const D=self.SOS, $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||doc
 const esc=v=>String(v==null?'':v).replace(/[&<>"'`=\/]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;','=':'&#61;','/':'&#47;'}[c]));
 const app=$('#app');
 const ESTADOS={recibido:'Recibido',derivado:'Derivado',en_atencion:'En atención',ayudado:'Ayudado'};
+const NUEVOS={recibido:'Recibido',en_revision:'En revisión',equipo_asignado:'Equipo asignado',en_camino:'En camino',resuelto:'Resuelto',cerrado:'Cerrado'};   // pedidos desde la fase 1
+const TODOS=Object.assign({},ESTADOS,NUEVOS), listoYa=e=>['ayudado','resuelto','cerrado'].includes(e), enCurso=e=>['en_atencion','equipo_asignado','en_camino'].includes(e);
 const SEGT={robo:'Robo o asalto',violencia:'Violencia',abuso:'Abuso o acoso',accidente:'Accidente de tránsito',otro:'Otro hecho'};
 const S={tab:'pedidos',dep:'',estado:'',rec:'',srv:'',q:'',data:{},full:0,seq:0};
 const F=self.FICHA;
@@ -15,7 +17,7 @@ function ago(ts){ const t=Date.parse(ts); if(!t) return '';
   const d=Math.round(h/24); return 'hace '+d+(d===1?' día':' días'); }
 const fecha=ts=>{ const d=new Date(ts); return isNaN(d)?'':d.toLocaleString('es-PY',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); };
 const prio=p=>p===1?'<span class="pill p1">Máxima</span>':p===2?'<span class="pill p2">Alta</span>':'<span class="pill p3">Normal</span>';
-const estadoPill=(e,dudoso)=>dudoso?'<span class="pill p2">Falta confirmar</span>':e==='ayudado'?'<span class="pill ok">Ayudado</span>':`<span class="pill ${e==='en_atencion'?'p2':'p3'}">${esc(ESTADOS[e]||e||'—')}</span>`;
+const estadoPill=(e,dudoso)=>dudoso?'<span class="pill p2">Falta confirmar</span>':listoYa(e)?`<span class="pill ok">${esc(TODOS[e])}</span>`:`<span class="pill ${enCurso(e)?'p2':'p3'}">${esc(TODOS[e]||e||'—')}</span>`;
 
 /* ---------- acceso: usuario y contraseña ---------- */
 function loginView(msg,uid){
@@ -56,17 +58,21 @@ async function sync(full){
     const old=S.data[col]||{};
     // una hora de margen: la fecha la pone el teléfono y puede estar atrasada
     const ult=Object.values(old).reduce((m,x)=>x[campo]>m?x[campo]:m,''), t=Math.min(Date.parse(ult)||0,Date.now());
-    const inc=!full&&t>0, l=await API.call('admin_sync',{col,campo,lim:TOPE,desde:inc?new Date(t-3600000).toISOString():null});
+    const inc=!full&&t>0, l=await API.call('admin_sync',{col,campo,lim:TOPE,desde:inc?new Date(t-3600000).toISOString():null}).catch(e=>{ if(e.status===403) return []; throw e; });   // un operador no ve los pedidos anteriores a la fase 1
     const m=inc?Object.assign({},old):{}; l.forEach(x=>{ m[x._id]=x; }); S.data[col]=m;
     if(!inc) S.tope=Object.assign(S.tope||{},{[col]:l.length>=TOPE});
   }));
+  /* pedidos nuevos: sólo admin u operator. La hora es del servidor, alcanza con pedir desde la última */
+  const ant=S.data.solicitudes||{}, u2=Object.values(ant).reduce((m,x)=>x.actualizado>m?x.actualizado:m,'');
+  try{ const l=await API.call('admin_solicitudes',{desde:!full&&u2?u2:null}), m=full?{}:Object.assign({},ant); l.forEach(x=>{ m[x._id]=Object.assign({},ant[x._id],x); }); S.data.solicitudes=m; S.sinRol=false; }
+  catch(e){ if(e.status!==403) throw e; S.sinRol=true; }
   if(full) S.full=inicio;
 }
 const vals=c=>Object.values(S.data[c]||{});
 /* un voluntario no puede tocar pedidos/, sólo su vista en publico/: vale el cambio más nuevo */
 function pedidos(){ return vals('pedidos').map(p=>{ const u=(S.data.publico||{})[p._id];
   return u&&String(u.actualizado)>String(p.actualizado)?Object.assign({},p,{estado:u.estado==='en_atencion'&&u.por==='libre'?'recibido':u.estado,voy:u.estado==='en_atencion'&&u.por==='voy',actualizado:u.actualizado,
-    dudoso:u.estado==='ayudado'&&u.por==='voluntario'}):p; }); }   // dudoso: lo dijo el voluntario, falta que la persona confirme
+    dudoso:u.estado==='ayudado'&&u.por==='voluntario'}):p; }).concat(vals('solicitudes')); }   // dudoso: lo dijo el voluntario, falta que la persona confirme
 const quienesContactaron=id=>[...new Set(vals('accesos').filter(a=>a.caso===id).map(a=>a.uid))].map(u=>(S.data.voluntarios||{})[u]).filter(Boolean);
 const casosDe=uid=>[...new Set(vals('accesos').filter(a=>a.uid===uid).map(a=>a.caso))];
 
@@ -80,7 +86,7 @@ function render(){
       `<button class="o btn" id="reload" style="margin-left:auto">Actualizar</button></div>`+
     `<div class="kpis" id="kpis"></div>`+
     `<div class="filters">`+(t==='revisar'?'':sel('fdep','Todos los departamentos',deps,S.dep))+
-      (t==='pedidos'?sel('festado','Todos los estados',Object.entries(ESTADOS),S.estado):'')+
+      (t==='pedidos'?sel('festado','Todos los estados',Object.entries(TODOS),S.estado):'')+
       (t==='pedidos'?sel('fsrv','Todos los servicios',Object.entries(D.SECTORS).map(([k,x])=>[k,x.n]),S.srv):'')+
       (t==='voluntarios'?sel('frec','Todo lo que ofrecen',D.RECURSOS,S.rec):'')+
       `<input type="search" id="q" aria-label="Buscar" placeholder="${t==='voluntarios'?'Buscar nombre o teléfono':'Buscar nombre, código, teléfono o ciudad'}" value="${esc(S.q)}">`+
@@ -106,7 +112,7 @@ async function load(full){
 }
 function kpis(l){
   const k=$('#kpis'); if(!k) return; let r=[];
-  if(S.tab==='pedidos'){ const ab=l.filter(p=>p.estado!=='ayudado'||p.dudoso);
+  if(S.tab==='pedidos'){ const ab=l.filter(p=>!listoYa(p.estado)||p.dudoso);
     r=[['Pedidos abiertos',ab.length],['Prioridad máxima',ab.filter(p=>p.prio===1).length],['Personas en esos pedidos',ab.reduce((a,p)=>a+(+p.ppl||1),0)],['Ya ayudados',l.length-ab.length]]; }
   else if(S.tab==='voluntarios'){ const act=l.filter(v=>casosDe(v._id).length);
     r=[['Voluntarios',l.length],['Contactaron a alguien',act.length],['Con bote o 4x4',l.filter(v=>(v.recursos||[]).some(x=>x==='bote'||x==='4x4')).length],['Personal de salud',l.filter(v=>(v.recursos||[]).includes('salud')).length]]; }
@@ -123,11 +129,11 @@ function match(o){
 }
 function cardPedido(p){
   const c=quienesContactaron(p._id);
-  return `<button class="per" data-ped="${esc(p._id)}"><div class="top"><div><b>${esc(F.nombre(p.nombre)||(p.cuentaEliminada?'Cuenta eliminada':'Sin nombre'))}</b><br><small>${esc([p.ciu,p.dep].filter(Boolean).join(', ')||'Sin lugar')} · ${esc(ago(p.ts))}</small></div>${prio(p.prio)}</div>`+
+  return `<button class="per" data-ped="${esc(p._id)}"><div class="top"><div><b>${esc(F.nombre(p.nombre)||(p.nuevo?p.id:p.cuentaEliminada?'Cuenta eliminada':'Sin nombre'))}</b><br><small>${esc([p.ciu,p.dep].filter(Boolean).join(', ')||'Sin lugar')} · ${esc(ago(p.ts))}</small></div>${prio(p.prio)}</div>`+
     `<p class="lead">${esc((p.sitLabels||[p.sitLabel]).filter(Boolean).join(', '))}</p>`+
     `<p class="gente">${plural(p.ppl||1,'persona','personas')}${(p.vuln||[]).length?' · '+esc(F.lista(D.VULN,p.vuln)):''}</p>`+
     chips((p.needs||[]).map(n=>F.lista(D.NEEDS,[n])))+
-    `<div class="pie">${estadoPill(p.estado,p.dudoso)}<small>${p.voy?'Un voluntario avisó que va · '+esc(ago(p.actualizado))+'<br>':''}${c.length?'Lo contactó '+esc(c.map(v=>F.nombre(v.nombre)).join(', ')):p.coords||p.cuentaEliminada?'':'Sin GPS'}</small></div></button>`;
+    `<div class="pie">${estadoPill(p.estado,p.dudoso)}<small>${p.voy?'Un voluntario avisó que va · '+esc(ago(p.actualizado))+'<br>':''}${c.length?'Lo contactó '+esc(c.map(v=>F.nombre(v.nombre)).join(', ')):p.nuevo||p.coords||p.cuentaEliminada?'':'Sin GPS'}</small></div></button>`;
 }
 function cardVol(v){
   const n=casosDe(v._id).length;
@@ -144,13 +150,13 @@ function paint(){
   if(S.tab==='pedidos'&&S.estado) list=list.filter(p=>p.estado===S.estado&&!(p.dudoso&&S.estado==='ayudado'));
   if(S.tab==='voluntarios'&&S.rec) list=list.filter(v=>(v.recursos||[]).includes(S.rec));
   if(!list.length){ box.innerHTML=`<div class="card empty">${S.dep||S.q||S.estado||S.rec||S.srv?'Nadie coincide con los filtros.':S.tab==='voluntarios'?'Todavía no se registró ningún voluntario.':'Nada por acá.'}</div>`; return; }
-  const aviso=S.tope&&S.tope[S.tab]?`<p class="warn">Se muestran los ${TOPE} más recientes. Hay más en el servidor.</p>`:'';
+  const aviso=(S.sinRol&&S.tab==='pedidos'?'<p class="warn">Esta cuenta no puede ver los pedidos nuevos: falta darle el papel de admin u operator (scripts/equipo).</p>':'')+(S.tope&&S.tope[S.tab]?`<p class="warn">Se muestran los ${TOPE} más recientes. Hay más en el servidor.</p>`:'');
   if(S.tab==='pedidos'){
     list.sort((a,b)=>(a.prio||9)-(b.prio||9)||String(a.ts).localeCompare(String(b.ts)));   // primero lo grave, después quien más espera
-    const ab=list.filter(p=>p.estado!=='ayudado'&&p.estado!=='en_atencion');
+    const ab=list.filter(p=>!listoYa(p.estado)&&!enCurso(p.estado));
     box.innerHTML=aviso+grupo('Peligro de vida',ab.filter(p=>p.prio===1),cardPedido)+grupo('Esperan respuesta',ab.filter(p=>p.prio!==1),cardPedido)+
-      grupo('En atención',list.filter(p=>p.estado==='en_atencion'),cardPedido)+grupo('Un voluntario dice que ya ayudó, falta que la persona confirme',list.filter(p=>p.dudoso),cardPedido)+
-      grupo('Ya ayudados',list.filter(p=>p.estado==='ayudado'&&!p.dudoso).reverse(),cardPedido);
+      grupo('En atención',list.filter(p=>enCurso(p.estado)),cardPedido)+grupo('Un voluntario dice que ya ayudó, falta que la persona confirme',list.filter(p=>p.dudoso),cardPedido)+
+      grupo('Ya ayudados',list.filter(p=>listoYa(p.estado)&&!p.dudoso).reverse(),cardPedido);
   }else if(S.tab==='voluntarios'){
     list.sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
     const con=v=>casosDe(v._id).length>0;
@@ -202,7 +208,25 @@ const conex=(o,g)=>sec('Para verificar quién es',[...(g['Persona']||[]).filter(
 const SERV=k=>(D.SECTORS[k]||{}).ab||k;
 const servicios=p=>(p.sectores&&p.sectores.length?p.sectores:[...new Set((p.sits||[]).map(k=>(D.SITS.find(x=>x.k===k)||{}).s).filter(Boolean).concat(p.sector||[]))]);
 const persona=(attr,id,n,der)=>`<button class="lin" ${attr}="${esc(id)}"><span>${esc(n)}</span>${der}</button>`;
+/* pedido de la fase 1: el contacto está aparte y se pide al abrir la ficha */
+async function verNuevo(id){
+  const p=S.data.solicitudes[id];
+  try{ if(!p.tel) Object.assign(p,await API.call('admin_contacto',{rid:id})); }catch(_){ $('#upd').textContent='No pudimos abrir el pedido. Probá de nuevo.'; return; }
+  let h=[]; try{ h=await API.call('admin_historial',{rid:id}); }catch(_){}
+  const g=grupos(F.pedido(p),['Mapa','Prioridad','Situación','Necesita','Servicio que corresponde']);
+  const {d,close}=ficha(p,`Pide ayuda · ${esc(p.id)} · ${esc(ago(p.ts))}<br>${prio(p.prio)} ${estadoPill(p.estado)}`,
+    sec('Qué está pasando',g['Emergencia'],`<p class="lead">${esc((p.sitLabels||[]).join(', '))}</p>`)+
+    ((p.needs||[]).length?sec('Qué necesita',[],chips(p.needs.map(n=>F.lista(D.NEEDS,[n])))):'')+
+    sec('Dónde está',g['Lugar'])+sec('Quiénes son',g['Grupo'])+sec('Servicios que corresponden',[],chips(servicios(p).map(SERV)))+conex(p,g)+
+    sec('Historial',[],h.length?h.map(x=>`<p class="nota"><b>${esc(NUEVOS[x.estado]||x.estado)}</b> · ${esc(fecha(x.ts))}${x.nota?'<br>Nota pública: '+esc(x.nota):''}${x.interna?'<br>Nota interna: '+esc(x.interna):''}</p>`).join(''):nota('Sin cambios todavía.'))+
+    `<section><h3>Notas para el próximo cambio</h3><input id="npub" maxlength="500" placeholder="Nota pública: la ve la persona que pidió ayuda" aria-label="Nota pública"><input id="nint" maxlength="1000" placeholder="Nota interna: sólo el equipo" aria-label="Nota interna" style="margin-top:8px"></section>`,
+    Object.keys(NUEVOS).map(k=>`<button class="btn ${listoYa(k)?'g':'o'}" data-e="${k}">${NUEVOS[k]}${k===p.estado?' (sólo nota)':''}</button>`).join(''),F.mapa(p.coords));
+  $$('[data-e]',d).forEach(b=>b.onclick=async()=>{ const e=b.dataset.e, bs=$$('[data-e]',d), tx=b.textContent; bs.forEach(x=>x.disabled=true); b.textContent='Guardando…';
+    try{ await API.call('admin_estado',{rid:id,estado:e,nota:$('#npub',d).value.trim(),interna:$('#nint',d).value.trim()}); p.estado=e; close(); paint(); }
+    catch(_){ bs.forEach(x=>x.disabled=false); b.textContent=tx; const m=$('#ferr',d); m.hidden=false; m.textContent='No pudimos guardar el cambio. Probá de nuevo.'; } });
+}
 function verPedido(id){
+  if((S.data.solicitudes||{})[id]) return verNuevo(id);
   const p=pedidos().find(x=>x._id===id); if(!p) return;
   const g=grupos(F.pedido(p),['Mapa','Prioridad','Situación','Necesita','Servicio que corresponde']), c=quienesContactaron(id);
   const {d,close}=ficha(p,`Pide ayuda · ${esc(p.id)} · ${esc(ago(p.ts))}<br>${prio(p.prio)} ${estadoPill(p.estado,p.dudoso)}`,

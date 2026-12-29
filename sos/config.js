@@ -13,6 +13,7 @@ self.CONFIG = {
   googleOrigins  : ['https://opro.ac','https://ofakenot.github.io'], // deben figurar en Google Cloud > Clientes > Orígenes de JavaScript
   vapidKey       : 'BN9YcgvRL8u1KVuHMKjA4QiijDqk8J8cmQz1SjgreZkzWBxyB5KS5a5orcyJiyBkE8BDZEM6HCOBZRvAsjori3E',
   avisos         : true,          // el robot de avisos/ manda las notificaciones con la app cerrada (28 dic 2026)
+  correoEquipo   : '',            // correo real del equipo para recuperar cuentas; vacío: no se muestra el botón
   emergencyTel   : '911',
   /* Colecta. La app no recibe dinero: sólo muestra adónde donar, sin pedir cuenta.
      Mientras no haya cuentas ni enlaces, los botones de Donar están bloqueados y dicen "Próximamente".

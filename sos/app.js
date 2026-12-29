@@ -101,6 +101,10 @@ function ago(ts){
   const h=Math.round(m/60); if(h<24) return unit(h,'h');
   const d=Math.round(h/24); return unit(d,d===1?'día':'días');
 }
+/* azar sin sesgo y sin letras que se confunden (0 O 1 I L) */
+function azar(n,A){ const r=[]; while(r.length<n) for(const b of crypto.getRandomValues(new Uint8Array(n*2))) if(b<256-256%A.length&&r.length<n) r.push(A[b%A.length]); return r.join(''); }
+const CLARAS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const codigoNuevo=()=>`PY-${azar(5,CLARAS)}-${azar(4,CLARAS)}-${azar(4,CLARAS)}`;
 function caseId(){
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r=new Uint8Array(5);
   (self.crypto||{}).getRandomValues ? crypto.getRandomValues(r) : r.forEach((_,i)=>r[i]=Math.random()*256);
@@ -546,10 +550,10 @@ const ID_STEPS=[
 const dirOk=v=>String(v||'').trim().length>=5?'':'Escribí tu dirección.';
 const FLOWS={
   pedido:[
-    {k:'gps',t:'gps',q:'Dónde estás?',p:'Necesitamos tu ubicación para encontrarte. Sólo la ve el equipo que atiende los pedidos.'},
+    {k:'gps',t:'gps',q:'Dónde estás?',p:'Con tu ubicación te encuentran más rápido. Sólo la ve el equipo que atiende los pedidos. Si no querés compartirla, elegí el lugar de la lista.'},
     {k:'dep',t:'single',q:'En qué departamento?',opts:depOpts,when:F=>!F.depGps},
     {k:'ciu',t:'single',q:F=>F.dep==='asuncion'?'En qué barrio?':'En qué ciudad?',opts:F=>(D.CITIES[F.dep]||[]).map(c=>[c,c])},
-    {k:'ref',t:'text',q:'Alguna referencia para llegar?',p:'Por ejemplo: frente a la capilla, casa de rejas verdes.',optional:true},
+    {k:'ref',t:'text',q:'Dirección o referencia para llegar?',p:'Por ejemplo: calle y número, frente a la capilla, casa de rejas verdes.',optional:true},
     {k:'nombre',t:'text',q:'Cómo te llamás?',p:'Nombre y apellido.',ac:'name',check:nameOk},
     ...ID_STEPS,
     {k:'tel',t:'tel',q:'Cuál es tu WhatsApp?',p:'Es el número al que te van a llamar o escribir.',check:telOk},
@@ -599,6 +603,8 @@ function renderAyuda(){
   if(S.view==='buscar') return renderBuscar(el);
   if(S.view==='ayudar') return renderVoluntario(el);
   if(S.view==='cuenta') return renderCuenta(el);
+  if(S.view==='codigo') return renderCodigo(el);
+  if(S.view==='mis') return renderMis(el);
   if(S.view==='perfil') return renderPerfil(el);
   if(S.view==='login') return renderLogin(el);
   el.innerHTML=
@@ -610,6 +616,8 @@ function renderAyuda(){
     `</div></div><div>`+
     `<a class="card act ahora" href="#ahora"><span class="tx"><b>${t('Qué hago ahora?')}</b><span>${t('Elegí lo que está pasando y seguí un paso por vez')}</span></span>${icon('chevron','chev')}</a>`+
     `<div class="card list minor">`+
+      `<button class="li" data-v="mis"><span class="tx"><span class="nm">${t('Mis pedidos')}</span></span>${icon('chevron','chev')}</button>`+
+      `<button class="li" data-v="codigo"><span class="tx"><span class="nm">${t('Entrar a mi pedido con código')}</span></span>${icon('chevron','chev')}</button>`+
       `<button class="li" data-f="buscar"><span class="tx"><span class="nm">${t('Localizar a un conocido')}</span></span>${icon('chevron','chev')}</button>`+
       `<a class="li" href="#seguridad"><span class="tx"><span class="nm">${t('Reportar un robo, abuso o accidente')}</span></span>${icon('chevron','chev')}</a>`+
       `<a class="li" href="#guia"><span class="tx"><span class="nm">${t('Guía para emergencias')}</span></span>${icon('chevron','chev')}</a>`+
@@ -617,6 +625,7 @@ function renderAyuda(){
     `</div>`+
     `<div class="sos">${t('Peligro de vida ahora?')} <a href="#911">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div></div></div>`+footer();
   bindFooter(el); bindInstall(el);
+  $$('button[data-v]',el).forEach(b=>b.onclick=()=>{ S.view=b.dataset.v; renderAyuda(); window.scrollTo(0,0); });
   $$('[data-f]',el).forEach(b=>b.onclick=()=>{ const f=b.dataset.f;
     if(f==='cuenta'){ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); return; }
     gate(f);
@@ -665,7 +674,7 @@ function renderDonar(el){
    ------------------------------------------------------------ */
 const logged=()=>!!(store.get('auth',null)||profileOk(store.get('me',null)));
 /* Quien ayuda ve el teléfono de otras personas: tiene que entrar con Google. */
-const conGoogle=()=>!!store.get('auth',null);
+const conGoogle=()=>{ const a=store.get('auth',null); if(!a||a.provider==='correo') return false; const u=API.on()&&API.user(); return !u||!u.prov||u.prov==='google.com'; };
 function runAction(f){
   if(f==='pedido'){ S.pendingContact=null;
     if(pedidoAbierto()){ S.gatePre=null; avisoAbierto(); return; }
@@ -679,6 +688,7 @@ function runAction(f){
   window.scrollTo(0,0);
 }
 function gate(f,pre){
+  if(f==='pedido'){ if(API.on()&&navigator.onLine) API.call('entrar_anonimo').catch(()=>{}); go('ayuda'); S.gatePre=pre||null; runAction(f); return; }   // sin cuenta ni formulario previo
   if(f==='ayudar'?conGoogle():logged()){ S.gatePre=pre||null; runAction(f); return; }
   S.gateNext=f; S.gatePre=pre||null; S.view='login'; go('ayuda'); renderAyuda(); window.scrollTo(0,0);
 }
@@ -692,15 +702,15 @@ function renderLogin(el){
   el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div>`+
     `<div class="q"><div class="say"><div><h1>${t('Entrá para continuar')}</h1>`+
     `<p class="small">${t(ayuda?'Quien ayuda ve el teléfono de otras personas. Por eso hay que entrar con una cuenta de Google.':'Necesitamos saber quién sos. Es una sola vez.')}</p></div></div>`+
-    `<div class="card glog" style="margin-top:4px"><div id="gbtn">`+gButton()+`</div><p class="small" id="gmsg"></p>${avisoTerminos('Al entrar')}</div>`+
-    (ayuda?'':`<button class="btn ghost" id="lreg">${t('Continuar sin Google')}</button>`+
-    `<button class="lnk" id="lcode" style="margin:10px auto 0;display:flex">${t('Entrar a un pedido con código')}</button>`)+
+    (ayuda?`<div class="card glog" style="margin-top:4px"><div id="gbtn">`+gButton()+`</div><p class="small" id="gmsg"></p>${avisoTerminos('Al entrar')}</div>`
+    :`<button class="btn" id="lreg">${t('Continuar')}</button><button class="btn ghost" data-entrar style="margin-top:10px">${t('Entrar a mi cuenta')}</button>`+
+    `<button class="lnk" id="lcode" style="margin:10px auto 0;display:flex">${t('Entrar a mi pedido')}</button>`)+
     `<div class="sos" style="margin-top:18px">${t('Si hay peligro de vida, no esperes: llamá al')} <a href="tel:${esc(C.emergencyTel)}">${esc(C.emergencyTel)}</a></div>`+
     `</div></div>`;
   $('.back',el).onclick=()=>{ S.gateNext=null; S.pendingContact=S.pendingVoy=null; S.view='home'; renderAyuda(); };
   if(!ayuda) $('#lreg').onclick=()=>{ startFlow('registro'); renderAyuda(); window.scrollTo(0,0); };
-  if(!ayuda) $('#lcode').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
-  bindFooter(el); bindGoogle(el);
+  if(!ayuda) $('#lcode').onclick=()=>{ S.view='codigo'; renderAyuda(); window.scrollTo(0,0); };
+  bindFooter(el); bindCuenta(el); if(ayuda) bindGoogle(el);
 }
 
 function next(){ const st=steps(); if(S.qi<st.length-1){ S.qi++; S.dir=1; rerender(); window.scrollTo(0,0); } }
@@ -717,8 +727,8 @@ function renderStep(el){
     (multi?`<span class="ck">${icon('check')}</span>`:'')+`</button>`;
 
   if(s.t==='gps'){
-    // obligatoria: sin permiso no se sigue; la lista aparece sólo si el teléfono no logra ubicarse
-    const M={denegada:['Falta tu permiso para la ubicación','Activá la ubicación del teléfono, permitila para esta página en el navegador y tocá de nuevo.'],
+    // optativa: siempre se puede elegir el lugar de la lista
+    const M={denegada:['Falta tu permiso para la ubicación','Podés permitirla en el navegador y tocar de nuevo, o elegir el lugar de la lista.'],
       falla:['Tu teléfono no logró ubicarse','Probá de nuevo cerca de una ventana o afuera. Si no funciona, elegí el lugar de la lista.']}[F.gps];
     if(F.gps==='ok'){
       const enPy=!!depAt(F.coords.lon,F.coords.lat);
@@ -729,8 +739,8 @@ function renderStep(el){
         (enPy?`<button class="btn ghost" id="noaca" style="margin-top:10px">${t('No, elegir de la lista')}</button>`:'')+
         `<button class="lnk" id="otra" type="button" style="margin:10px auto 0;display:flex">${t('Actualizar mi ubicación')}</button>`;
     }else body=(M?`<div class="gpsno" role="alert"><b>${t(M[0])}</b><br>${t(M[1])}</div>`:'')+
-      `<div class="opts">`+opt('gps',M?'Probar de nuevo':'Compartir mi ubicación','Obligatorio para pedir ayuda',false,false)+
-      (F.gps==='falla'?opt('manual','Elegir de la lista','',false,false):'')+`</div>`+
+      `<div class="opts">`+opt('gps',M?'Probar de nuevo':'Compartir mi ubicación','Así te encuentran más rápido',false,false)+
+      opt('manual','Elegir de la lista','',false,false)+`</div>`+
       `<div class="card pymap" style="margin-top:14px">${mapaPy(null)}</div>`+
       `<div class="sos" style="margin-top:18px">${t('Peligro de vida ahora?')} <a href="tel:${esc(C.emergencyTel)}">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div>`;
   }else if(s.t==='single'){
@@ -778,7 +788,7 @@ function renderStep(el){
   const opts=$$('.opt',el);
   if(s.t==='gps'){
     if(opts[0]) opts[0].onclick=()=>locate(opts[0]);
-    if(opts[1]) opts[1].onclick=()=>next();
+    if(opts[1]) opts[1].onclick=()=>{ F.depGps=false; next(); };
     if(F.gps==='ok'){
       const dep=depAt(F.coords.lon,F.coords.lat);
       $('#go').onclick=()=>{ if(dep) F.coords.confirmada=true; else F.coords.fuera=true; F.depGps=!!dep; next(); };
@@ -889,16 +899,15 @@ function depAt(lon,lat){
   return null;
 }
 function submitPedido(){
-  if(!S.F.coords&&S.F.gps!=='falla'){ S.qi=0; S.dir=-1; rerender(); window.scrollTo(0,0); return; }   // la ubicación es obligatoria
   const F=S.F, sit=primarySit(F), sec=D.SECTORS[sit.s], t=normTel(F.tel,F.cc), chosen=D.SITS.filter(s=>F.sits.includes(s.k));
-  finish({ id:caseId(), type:'pedido', ts:new Date().toISOString(),
+  finish({ id:'RP-'+azar(6,CLARAS), rid:azar(20,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'), codigo:codigoNuevo(), type:'pedido', ts:new Date().toISOString(),
     sit:sit.k, sitLabel:sit.t, sits:chosen.map(s=>s.k), sitLabels:chosen.map(s=>s.t),
     prio:priority(F), sector:sit.s, sectorNombre:sec.n,
     needs:F.needs.slice(), agua:F.agua||null, desde:F.desde||null,
     desaparecido:has(F,'desaparecido')?{nombre:F.dnombre.trim(),edad:F.dedad||null,visto:F.dvisto||null}:null,
     dep:depName(F.dep), ciu:F.ciu, ref:F.ref.trim(), coords:F.coords, gpsFalla:!F.coords,
     sectores:[...new Set(chosen.map(s=>s.s))],
-    nombre:F.nombre.trim(), ...idPayload(F), tel:t.tel, telLocal:t.local,
+    nombre:F.nombre.trim(), dir:(F.dir||'').trim()||null, ...idPayload(F), tel:t.tel, telLocal:t.local,
     ppl:F.ppl, vuln:F.vuln.slice(), donde:F.donde||null, visibleVoluntarios:F.visible==='si'&&priority(F)>1,
     consentimiento:true, terminos:D.TERMS_DATE, sent:false },chosen.map(s=>s.t).join(', '));
 }
@@ -930,13 +939,108 @@ const guardarPerfil=()=>{ if(!API.on()) return; const m=store.get('me',{});
 async function finish(p,label){
   const btn=$('#t-ayuda #send'); if(btn){ btn.disabled=true; btn.textContent=t('Enviando…'); }
   if(S.F) saveMe(S.F,{local:p.telLocal});
-  if(p.type==='pedido') store.set('session',{id:p.id,tel:p.tel,token:null,mine:true,label,ts:p.ts,sector:p.sector,sits:p.sits,lugar:[p.ciu,p.dep].filter(Boolean).join(', '),ref:p.ref,ppl:p.ppl});
+  if(p.type==='pedido') store.set('session',{id:p.id,rid:p.rid,codigo:p.codigo,tel:p.tel,token:null,mine:true,label,ts:p.ts,sector:p.sector,sits:p.sits,lugar:[p.ciu,p.dep].filter(Boolean).join(', '),ref:p.ref,ppl:p.ppl});
   renderAcct();
   const hist=store.get('hist',[]); hist.unshift({id:p.id,type:p.type,ts:p.ts,label,sent:false}); store.set('hist',hist.slice(0,30));
   await qPut(p);                        // siempre se graba local primero
   const state=await flush(p.id);
   if(state==='activo'){ avisoAbierto(); return; }
   S.last={p,state}; S.view='confirm'; renderAyuda(); window.scrollTo(0,0);
+}
+/* código de acceso: copiar y compartir con lo que ya tiene el teléfono; la app no manda ningún mensaje */
+const cajaCodigo=c=>`<div class="code largo" data-codigo="${esc(c)}">${esc(c)}</div><div class="cods"><button class="btn sm ghost" data-copiar>${t('Copiar código')}</button><button class="btn sm ghost" data-compartir>${t('Compartir')}</button></div><p class="small" role="status" data-cmsg></p>`;
+function bindCodigo(el){
+  const c=$('[data-codigo]',el); if(!c) return; const cod=c.dataset.codigo, msg=$('[data-cmsg]',el);
+  const copiar=async()=>{ try{ await navigator.clipboard.writeText(cod); msg.textContent=t('Código copiado.'); }catch(_){ msg.textContent=t('No pudimos copiarlo. Anotalo o sacá una captura de pantalla.'); } };
+  $('[data-copiar]',el).onclick=copiar;
+  $('[data-compartir]',el).onclick=async()=>{
+    const text=`${t('Mi pedido de rescate en Rescate Paraguay:')} ${cod}\n${t('Para ver cómo va, tocá "Entrar a mi pedido" y poné mi número de WhatsApp y ese código.')}`, url=location.origin+location.pathname;
+    if(!navigator.share){ copiar(); return; }
+    try{ await navigator.share({text,url}); }catch(e){ if(e.name!=='AbortError') copiar(); } };
+}
+/* ---------- guardar la cuenta con correo y contraseña: el uid no cambia, los pedidos siguen ----------
+   Ni el correo ni el número se verifican. La contraseña sólo viaja a Firebase Auth: nunca se guarda ni se anota. */
+const guardada=()=>{ const u=API.on()&&API.user(); return !!(u&&!u.anon&&((store.get('auth',null)||{}).provider==='correo'||store.get('correoOk','')===u.uid)); };
+const ofertaCuenta=()=>API.on()&&!guardada()?`<button class="btn ghost" data-guardar style="margin-top:8px">${t('Guardar mi cuenta')}</button>`:'';
+function bindCuenta(el){ const b=$('[data-guardar]',el); if(b) b.onclick=()=>hojaGuardar(); const e=$('[data-entrar]',el); if(e) e.onclick=()=>hojaEntrar(); }
+const ERR_CORREO=[[/WEAK_PASSWORD|PASSWORD_DOES_NOT/,'Elegí otra contraseña, más larga.'],[/INVALID_EMAIL|MISSING_EMAIL/,'Revisá el correo: tiene que ser como nombre@ejemplo.com.'],
+  [/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|USER_DISABLED/,'El correo o la contraseña no coinciden.'],[/TOO_MANY/,'Demasiados intentos. Esperá unos minutos.'],[/OOB_CODE/,'Ese enlace ya se usó o venció. Pedí uno nuevo.']];
+const errCorreo=e=>t((ERR_CORREO.find(([r])=>r.test(e&&e.code||''))||[0,'No pudimos conectarnos ahora. Probá de nuevo.'])[1]);
+const limpiaCorreo=v=>String(v||'').trim().toLowerCase(), correoOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)&&v.length<=254;
+const campo=(id,lab,attr)=>`<label class="fl"><span>${t(lab)}</span><input class="field" id="${id}" ${attr}></label><p class="err" id="e-${id}" role="alert"></p>`;
+const clave=(id,lab,ac)=>campo(id,lab,`type="password" autocomplete="${ac}" autocapitalize="none" spellcheck="false"`);
+const CORREO='type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false"';
+const verClave=`<button type="button" class="lnk" data-ver aria-pressed="false">${'{ver}'}</button>`;
+function bindVer(sh){ const b=$('[data-ver]',sh); b.onclick=()=>{ const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); b.textContent=t(on?'Ocultar contraseña':'Mostrar contraseña');
+  $$('input[autocomplete$="-password"]',sh).forEach(i=>i.type=on?'text':'password'); }; }
+const btnVer=()=>verClave.replace('{ver}',t('Mostrar contraseña'));
+/* valida campo a campo, sin borrar nada de lo escrito; f sólo corre si todo está bien */
+function enviarForm(sh,sel,revisar,f){
+  const fm=$(sel,sh), b=$('button[type=submit]',fm), gen=$('#e-gen',sh);
+  fm.onsubmit=async e=>{ e.preventDefault(); $$('.err',sh).forEach(x=>x.textContent=''); if(gen) gen.textContent='';
+    const m=revisar(), k=Object.keys(m).filter(x=>m[x]); k.forEach(x=>{ const y=$('#e-'+x,sh); if(y) y.textContent=t(m[x]); }); if(k.length){ const c=$('#'+k[0],sh); if(c) c.focus(); return; }
+    if(!navigator.onLine||!API.on()){ gen.textContent=t('Necesitás conexión para esto.'); return; }
+    b.disabled=true; try{ await f(); }catch(x){ if(gen&&gen.isConnected) gen.textContent=errCorreo(x); } if(b.isConnected) b.disabled=false; };
+}
+function claveMal(c,correo,tel){ const d=digits(c); if(c.length<8) return 'La contraseña tiene que tener al menos 8 caracteres.';
+  if(c.toLowerCase()===correo) return 'La contraseña no puede ser igual a tu correo.'; if(tel&&d&&/^[\d\s+()-]+$/.test(c)&&(d===tel.tel||d===digits(tel.local))) return 'La contraseña no puede ser tu número de celular.'; return ''; }
+function hojaGuardar(){
+  const me=store.get('me',{}), cc0=me.cc!=null?me.cc:'595';
+  const cerrar=openSheet(`<div class="cf911 cuenta"><h2>${t('Guardar tu cuenta')}</h2><p class="small">${t('Creá una contraseña para ver tus pedidos desde otro celular. No te vamos a enviar un correo de confirmación.')}</p><form id="fgu" class="form" novalidate>`+
+    `<label class="fl"><span>WhatsApp</span></label><div class="telrow"><select class="field cc" id="gcc" aria-label="${t('Código de país')}">${D.COUNTRIES.filter(c=>c.cc).map(c=>`<option value="${c.cc}"${c.cc===cc0?' selected':''}>+${c.cc} ${esc(cname(c))}</option>`).join('')}<option value=""${cc0===''?' selected':''}>${t('Otro país')}</option></select>`+
+      `<input class="field" id="gtel" type="tel" inputmode="tel" autocomplete="tel" aria-label="WhatsApp" value="${esc(me.telIn||'')}"></div><p class="err" id="e-gtel" role="alert"></p>`+
+    campo('co','Correo electrónico',CORREO)+`<p class="small">${t('Revisá bien tu correo: lo vas a usar para entrar.')}</p>`+
+    clave('cl','Crear contraseña','new-password')+clave('cl2','Repetir contraseña','new-password')+btnVer()+
+    `<p class="small err" id="e-gen" role="alert"></p><button class="btn" type="submit">${t('Crear mi cuenta')}</button></form><div id="yahay"></div><button class="btn ghost" id="gno" style="margin-top:10px">${t('Ahora no')}</button>`+
+    `<button class="lnk" id="cya" style="margin:12px auto 0;display:flex">${t('Ya tengo cuenta')}</button></div>`);
+  const sh=$('#sheet'), v=id=>$('#'+id,sh).value; bindVer(sh); $('#gno').onclick=cerrar; $('#cya').onclick=()=>{ cerrar(); hojaEntrar(); };
+  const datos=()=>({cc:v('gcc'),correo:limpiaCorreo(v('co')),tel:normTel(v('gtel'),v('gcc'))});
+  enviarForm(sh,'#fgu',()=>{ const d=datos(); return { gtel:telOk(v('gtel'),{cc:d.cc}), co:correoOk(d.correo)?'':'Revisá el correo: tiene que ser como nombre@ejemplo.com.', cl:claveMal(v('cl'),d.correo,d.tel), cl2:v('cl')===v('cl2')?'':'Las dos contraseñas no son iguales.' }; },
+    async()=>{ const d=datos(); $('#yahay').innerHTML='';
+      try{ await API.call('cuenta_correo',{correo:d.correo,clave:v('cl'),tel:d.tel.tel}); }
+      catch(e){ if(!/EMAIL_EXISTS/.test(e.code||'')) throw e;
+        $('#e-co').textContent=t('Ya existe una cuenta con ese correo.');
+        $('#yahay').innerHTML=`<button class="btn ghost" id="yaE" type="button">${t('Entrar con mi contraseña')}</button><button class="lnk" id="yaO" type="button" style="margin:8px auto 0;display:flex">${t('Usar otro correo')}</button>`;
+        $('#yaE').onclick=()=>{ cerrar(); hojaEntrar(d.correo); }; $('#yaO').onclick=()=>{ $('#yahay').innerHTML=''; $('#e-co').textContent=''; $('#co').value=''; $('#co').focus(); }; return; }
+      if(!store.get('auth',null)) store.set('auth',{provider:'correo',uid:API.user().uid,email:d.correo,at:new Date().toISOString()});
+      store.set('correoOk',API.user().uid); store.set('me',Object.assign(store.get('me',{}),{email:d.correo,telIn:v('gtel'),cc:d.cc,telLocal:d.tel.local})); S.pf=null; renderAcct(); cerrar();
+      avisoCuenta('Tu cuenta quedó guardada','Desde otro celular entrá con este correo y tu contraseña.'); });
+}
+function hojaEntrar(correo){
+  const cerrar=openSheet(`<div class="cf911 cuenta"><h2>${t('Entrar a mi cuenta')}</h2><form id="fen" class="form" novalidate>`+campo('co','Correo electrónico',CORREO+` value="${esc(correo||'')}"`)+clave('cl','Contraseña','current-password')+btnVer()+
+    `<p class="small err" id="e-gen" role="alert"></p><button class="btn" type="submit">${t('Entrar')}</button></form><button class="lnk" id="colv" style="margin:12px auto 0;display:flex">${t('Olvidé mi contraseña')}</button></div>`);
+  const sh=$('#sheet'); bindVer(sh); $('#colv').onclick=()=>{ const c=limpiaCorreo($('#co').value); cerrar(); hojaOlvide(c); };
+  enviarForm(sh,'#fen',()=>({co:correoOk(limpiaCorreo($('#co').value))?'':'Revisá el correo: tiene que ser como nombre@ejemplo.com.',cl:$('#cl').value?'':'Escribí tu contraseña.'}),async()=>{
+    const c=limpiaCorreo($('#co').value); await API.call('entrar_correo',{correo:c,clave:$('#cl').value});
+    store.set('auth',{provider:'correo',uid:API.user().uid,email:c,at:new Date().toISOString()}); store.set('session',null); store.set('vol',null);
+    const p=await API.call('load_profile').catch(()=>null); store.set('me',Object.assign({},p||{},{email:c}));
+    await buscarAbierto(); S.pf=null; renderAcct(); cerrar(); S.gateNext=null; S.view='mis'; go('ayuda'); renderAyuda(); window.scrollTo(0,0); });
+}
+const ESPERA_MAIL=60e3;
+function hojaOlvide(correo){
+  const cerrar=openSheet(`<div class="cf911 cuenta"><h2>${t('Olvidé mi contraseña')}</h2><form id="fol" class="form" novalidate>`+campo('co','Correo electrónico',CORREO+` value="${esc(correo||'')}"`)+
+    `<p class="small" id="e-gen" role="status"></p><button class="btn" type="submit">${t('Enviar enlace')}</button></form><button class="btn ghost" id="osin" style="margin-top:10px">${t('No tengo acceso a mi correo')}</button><button class="lnk" id="ovol" style="margin:12px auto 0;display:flex">${t('Entrar a mi cuenta')}</button></div>`);
+  const sh=$('#sheet'), b=$('#fol button'), gen=$('#e-gen'); $('#osin').onclick=()=>{ cerrar(); hojaSinCorreo(); }; $('#ovol').onclick=()=>{ cerrar(); hojaEntrar(limpiaCorreo(correo)); };
+  const espera=()=>{ if(!b.isConnected) return; const f=Math.ceil((ESPERA_MAIL-(Date.now()-store.get('mailT',0)))/1000); b.disabled=f>0; b.textContent=t('Enviar enlace')+(f>0?` (${f} s)`:''); if(f>0) setTimeout(espera,1000); }; espera();
+  enviarForm(sh,'#fol',()=>({co:correoOk(limpiaCorreo($('#co').value))?'':'Revisá el correo: tiene que ser como nombre@ejemplo.com.'}),async()=>{
+    try{ await API.call('olvide_clave',{correo:limpiaCorreo($('#co').value),volver:location.origin+location.pathname+'?cuenta=entrar'}); }
+    catch(_){ gen.textContent=t('No pudimos enviar el enlace ahora. Podés ver el estado con tu WhatsApp y tu código, o tocar "No tengo acceso a mi correo".'); return; }
+    store.set('mailT',Date.now()); gen.textContent=t('Si el correo está registrado, te enviamos un enlace para crear una contraseña nueva. Revisá también la carpeta de spam.'); setTimeout(espera,0); });
+}
+function hojaSinCorreo(){
+  const cerrar=openSheet(`<div class="cf911 cuenta"><h2>${t('No tengo acceso a mi correo')}</h2><p class="small">${t('Para ver cómo va tu pedido usá tu WhatsApp y el código que te dimos.')}</p><button class="btn" id="sco">${t('Entrar a mi pedido con código')}</button>`+
+    `<p class="small" style="margin-top:16px">${t('Para recuperar la cuenta, el equipo te llama al WhatsApp que registraste y te hace preguntas sobre tu pedido. Nunca te va a pedir la contraseña ni el código de acceso.')}</p>${C.correoEquipo?`<a class="btn ghost" href="mailto:${esc(C.correoEquipo)}">${t('Escribirle al equipo')}</a>`:''}</div>`);
+  $('#sco').onclick=()=>{ cerrar(); S.view='codigo'; go('ayuda'); renderAyuda(); window.scrollTo(0,0); };
+}
+function avisoCuenta(h,p,f){ const c=openSheet(`<div class="cf911"><h2>${t(h)}</h2><p class="small">${t(p)}</p><button class="btn" id="okC">${t('Entendido')}</button></div>`); $('#okC').onclick=()=>{ c(); if(f) f(); else renderAyuda(); }; }
+/* vuelta del correo de contraseña: la pantalla de Firebase termina en ?cuenta=entrar; si en la consola se elige
+   esta página para los correos, llega acá con mode=resetPassword y la contraseña nueva se escribe dos veces */
+function volverCorreo(){
+  const q=new URLSearchParams(location.search), oobCode=q.get('oobCode'), nueva=q.get('mode')==='resetPassword'&&oobCode; if(!nueva&&q.get('cuenta')!=='entrar') return;
+  history.replaceState(null,'',location.pathname+location.hash); if(!nueva){ hojaEntrar(); return; }
+  const cerrar=openSheet(`<div class="cf911 cuenta"><h2>${t('Crear una contraseña nueva')}</h2><form id="fnu" class="form" novalidate>`+clave('cl','Contraseña nueva','new-password')+clave('cl2','Repetir contraseña','new-password')+btnVer()+`<p class="small err" id="e-gen" role="alert"></p><button class="btn" type="submit">${t('Guardar')}</button></form></div>`);
+  const sh=$('#sheet'); bindVer(sh);
+  enviarForm(sh,'#fnu',()=>({cl:claveMal($('#cl').value,'',null),cl2:$('#cl').value===$('#cl2').value?'':'Las dos contraseñas no son iguales.'}),async()=>{ const r=await API.call('clave_nueva',{oobCode,clave:$('#cl').value}); cerrar(); avisoCuenta('Tu contraseña cambió','Ahora entrá con la contraseña nueva.',()=>hojaEntrar(r.email)); });
 }
 /* Abre WhatsApp con el código ya escrito; la persona elige a quién mandarlo. */
 function waCodigo(id){
@@ -953,11 +1057,10 @@ function renderConfirm(el){
     : `<div class="state q">${icon('info')}<span>${t('Quedó guardado sólo en este teléfono.')}</span></div>`;
   let main='';
   if(p.type==='pedido'){
-    main=`<div class="eyebrow">${t('Pedido de rescate')}</div><div class="code">${esc(p.id)}</div>`+st+
+    main=`<div class="eyebrow">${t('Tu código de acceso')}</div>${cajaCodigo(p.codigo)}<p class="small">${t('Guardalo. Con este código y tu WhatsApp ves el estado de tu pedido desde cualquier teléfono. No te enviamos ningún mensaje.')}</p>`+st+
       `<p class="small" style="margin:14px 0">${t('Registrarlo no reemplaza la llamada. Si es urgente, llamá ahora.')}</p>`+callButtons(p.sector)+(state==='sent'?`<div id="ppush"></div>`:'')+
-      waCodigo(p.id)+
-      `<button class="btn ghost" id="seeCase" style="margin-top:8px">${t('Ver mi pedido de rescate')}</button>`+
-      `<p class="small" style="margin-top:8px">${t('Desde otro teléfono entrás con tu WhatsApp y este código.')}</p>`;
+      `<button class="btn ghost" id="seeCase" style="margin-top:12px">${t('Ver mi pedido de rescate')}</button>`+ofertaCuenta()+
+      `<p class="small" style="margin-top:8px">${t('Número de pedido')}: ${esc(p.id)}</p>`;
   }else{
     main=`<div class="okc">${icon('check')}</div><h1 style="font-size:28px;margin-bottom:6px">${t('Gracias por ayudar')}</h1>`+
       `<p class="small" style="margin-bottom:16px">${t('Código')} ${esc(p.id)}</p>`+st;
@@ -966,7 +1069,7 @@ function renderConfirm(el){
     `<h2 class="sub">${t('Contacto directo')}</h2>`+contactsHtml()+
     `<button class="btn ghost" id="home" style="margin-top:6px">${t('Volver al inicio')}</button>`+footer();
   bindFooter(el);
-  avisoPush($('#ppush',el),'pedido');
+  avisoPush($('#ppush',el),'pedido'); bindCodigo(el); bindCuenta(el);
   $('#home').onclick=()=>{ S.view='home'; S.F=null; renderAyuda(); window.scrollTo(0,0); };
   const sc=$('#seeCase'); if(sc) sc.onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
 }
@@ -995,7 +1098,8 @@ async function flush(id){
     const sent=[], dup=[];
     for(const p of await qAll()){
       try{ const r=await API.call('submit_record',{p}); await qDel(p.id); sent.push(p.id);
-        if(r&&r.token){ const ss=store.get('session',null); if(ss&&ss.id===p.id){ ss.token=r.token; store.set('session',ss); } } }
+        if(r&&r.token){ const ss=store.get('session',null); if(ss&&ss.id===p.id){ ss.token=r.token; store.set('session',ss); } }
+        if(r&&r.hash){ const ss=store.get('session',null); if(ss&&ss.id===p.id){ ss.hash=r.hash; store.set('session',ss); } } }
       catch(e){
         if(e.activo){ // la cuenta ya tiene un pedido abierto: éste no va, y se muestra el otro
           await qDel(p.id); store.set('hist',store.get('hist',[]).filter(h=>h.id!==p.id)); dup.push(p.id);
@@ -1218,8 +1322,14 @@ const ESTADOS={
   recibido:{t:'Registrado',n:0,h:'Tu pedido está registrado',p:'Todavía no hay nadie asignado. Si es urgente, no esperes: llamá.'},
   derivado:{t:'Avisado a un organismo',n:1,h:'Ya avisamos a un organismo',p:'Mantené el teléfono libre y con batería: te pueden llamar.'},
   en_atencion:{t:'Con alguien a cargo',n:2,h:'Alguien ya se ocupa de tu pedido',p:'Un organismo o un voluntario tomó tu caso y te va a contactar.'},
-  ayudado:{t:'Ya recibió ayuda',n:3,h:'Marcado como ayudado',p:'El pedido está cerrado. Si volvés a necesitar ayuda, hacé uno nuevo.'}
+  ayudado:{t:'Ya recibió ayuda',n:3,h:'Marcado como ayudado',p:'El pedido está cerrado. Si volvés a necesitar ayuda, hacé uno nuevo.'},
+  en_revision:{t:'En revisión',n:1,h:'El equipo está revisando tu pedido',p:'Todavía no hay nadie asignado. Si es urgente, no esperes: llamá.'},
+  equipo_asignado:{t:'Con un equipo asignado',n:2,h:'Tu pedido tiene un equipo asignado',p:'Mantené el teléfono libre y con batería: te pueden llamar.'},
+  en_camino:{t:'En camino',n:2,h:'La ayuda está en camino',p:'Atendé si te llaman. Si la situación empeora, no esperes: llamá al 911.'},
+  resuelto:{t:'Resuelto',n:3,h:'Tu pedido figura como resuelto',p:'Si todavía necesitás ayuda, hacé un pedido nuevo. Si es urgente, llamá al 911.'},
+  cerrado:{t:'Cerrado',n:3,h:'Tu pedido está cerrado',p:'Si todavía necesitás ayuda, hacé un pedido nuevo. Si es urgente, llamá al 911.'}
 };
+const terminado=e=>['ayudado','resuelto','cerrado'].includes(e);
 /* lo que avisó un voluntario. No se promete que llega: si pasan 2 horas sin novedades, el pedido vuelve a la lista */
 const VOY_MS=2*3600e3;
 const VA={t:'Un voluntario va en camino',n:2,h:'Un voluntario va en camino',p:'Avisó que va a ayudarte y tiene tu número: atendé si te llama. Si la situación empeora, no lo esperes y llamá al 911.'};
@@ -1231,17 +1341,18 @@ const CONFIRMAR={t:'Confirmá si ya te ayudaron',n:2,h:'Un voluntario avisó que
 /* pedido hecho desde esta cuenta; con el código también se puede mirar el de otra persona */
 const mio=ss=>!!(ss&&(ss.mine||store.get('hist',[]).some(h=>h.id===ss.id)));
 const porConfirmar=ss=>mio(ss)&&ss.estado==='ayudado'&&ss.por==='voluntario';
-const pedidoAbierto=()=>{ const ss=store.get('session',null); return mio(ss)&&(ss.estado!=='ayudado'||porConfirmar(ss))?ss:null; };
+const pedidoAbierto=()=>{ const ss=store.get('session',null); return mio(ss)&&(!terminado(ss.estado)||porConfirmar(ss))?ss:null; };
 function sesionDe(p){
-  store.set('session',{id:p.id,tel:p.tel,token:null,mine:true,label:(p.sitLabels||[p.sitLabel]).join(', '),ts:p.ts,sector:p.sector,sits:p.sits,
+  store.set('session',{id:p.id,rid:p.rid,hash:p.hash,estado:p.rid?p.estado:undefined,at:p.rid?p.actualizado:undefined,tel:p.tel,token:null,mine:true,label:(p.sitLabels||[p.sitLabel]).join(', '),ts:p.ts,sector:p.sector,sits:p.sits,
     lugar:[p.ciu,p.dep].filter(Boolean).join(', '),ref:p.ref,ppl:p.ppl});
   renderAcct();
 }
 function avisoAbierto(){
   S.view='cuenta'; S.F=null; S.flow=''; go('ayuda'); renderAyuda(); window.scrollTo(0,0);
-  const close=openSheet(`<div class="cf911"><h2>${t('Ya tenés un pedido abierto')}</h2><p class="small">${t('Es uno por cuenta. Cuando te ayuden, cerralo y podés hacer otro. Si la situación empeoró, llamá al 911.')}</p>`+
-    `<a class="btn red" href="tel:${esc(C.emergencyTel)}">${t('Llamar al 911')}</a><button class="btn ghost" id="verP" style="margin-top:10px">${t('Ver mi pedido de rescate')}</button></div>`);
-  $('#verP').onclick=close;
+  const close=openSheet(`<div class="cf911"><h2>${t('Ya tenés un pedido abierto')}</h2><p class="small">${t('Mirá primero cómo va. Si la situación empeoró, llamá al 911.')}</p>`+
+    `<a class="btn red" href="tel:${esc(C.emergencyTel)}">${t('Llamar al 911')}</a><button class="btn ghost" id="verP" style="margin-top:10px">${t('Ver mi pedido de rescate')}</button>`+
+    ((store.get('session',null)||{}).rid?`<button class="lnk" id="otroP" style="margin:12px auto 0;display:flex">${t('Es otra emergencia: hacer otro pedido')}</button>`:'')+`</div>`);
+  $('#verP').onclick=close; const o=$('#otroP'); if(o) o.onclick=()=>{ close(); startFlow('pedido'); renderAyuda(); window.scrollTo(0,0); };
 }
 /* pudo pedir ayuda desde otro teléfono con la misma cuenta */
 async function buscarAbierto(){
@@ -1257,7 +1368,7 @@ function pedidoCerrado(){
 /* guarda el estado que llegó; true si el pedido propio quedó cerrado */
 function anotarEstado(cur,r){
   Object.assign(cur,{estado:r.estado,por:r.por||null,at:r.actualizado||new Date().toISOString(),sector:r.sector||cur.sector}); store.set('session',cur);
-  if(!mio(cur)||r.estado!=='ayudado'||r.por==='voluntario') return false;
+  if(!mio(cur)||!terminado(r.estado)||r.por==='voluntario') return false;
   API.call('mi_pedido').catch(()=>{});                       // si lo cerró el equipo, libera la cuenta
   pedidoCerrado(); return true;
 }
@@ -1293,6 +1404,7 @@ function sessionCard(){
 }
 async function fetchStatus(ss){
   if(!API.on()) return null;
+  if(ss.rid||ss.hash) return API.call('estado_por_codigo',{hash:ss.hash,tel:ss.tel,codigo:ss.codigo}).then(r=>{ const c=store.get('session',null); if(c&&c.id===ss.id){ c.nota=r.nota; if(!c.hash) c.hash=r.hash; store.set('session',c); } return r; },e=>{ if(e.status===404) return null; throw e; });
   return API.call('case_status',{id:ss.id,tel:ss.tel,token:ss.token});
 }
 /* en el inicio, la tarjeta de tu pedido también se pone al día */
@@ -1304,10 +1416,8 @@ async function refrescarMio(){
     if(r&&cur&&cur.id===ss.id&&!anotarEstado(cur,r)&&estadoDe(cur)!==antes&&S.tab==='ayuda'&&S.view==='home') renderAyuda(); }catch(_){}
 }
 setInterval(refrescarMio,60e3); setTimeout(pushRenovar,8e3);
-function renderCuenta(el){
-  const ss=store.get('session',null);
+function renderCodigo(el){
   const top=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`;
-  if(!ss){
     const me=store.get('me',{}), F=S.L||(S.L={id:'',tel:me.telIn||'',cc:me.cc!=null?me.cc:'595'});
     const ccs=D.COUNTRIES.filter(c=>c.cc).map(c=>`<option value="${c.cc}"${F.cc===c.cc?' selected':''}>+${c.cc} ${esc(c.n)}</option>`).join('')+
       `<option value=""${F.cc===''?' selected':''}>${t('Otro país')}</option>`;
@@ -1315,31 +1425,73 @@ function renderCuenta(el){
       `<p class="small">${t('Con el WhatsApp que usaste y el código que te dimos al enviar.')}</p></div></div>`+
       `<div class="telrow"><select class="field cc" id="cc" aria-label="${t('Código de país')}">${ccs}</select>`+
       `<input class="field" id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp" value="${esc(F.tel)}"></div>`+
-      `<input class="field" id="code" autocapitalize="characters" autocomplete="off" placeholder="${t('Código, por ejemplo PY-7VUPL')}" value="${esc(F.id)}" style="margin-top:10px">`+
-      `<div class="err" id="err"></div><button class="btn" id="go" style="margin-top:6px">${t('Entrar')}</button>`+
-      `<p class="small center" style="margin-top:16px">${t('No tenés código? Lo recibís al pedir ayuda.')}</p></div></div>`;
+      `<input class="field" id="code" autocapitalize="characters" autocomplete="off" placeholder="PY-XXXXX-XXXX-XXXX" value="${esc(F.id)}" style="margin-top:10px">`+
+      `<div class="err" id="err"></div><button class="btn" id="go" style="margin-top:6px">${t('Ver el estado')}</button>`+
+      `<p class="small center" style="margin-top:16px">${t('Si perdiste el código y no guardaste tu cuenta con un correo, no podemos mostrarte el pedido por acá: el nombre o el teléfono no prueban quién sos. Escribile al equipo.')}</p></div></div>`;
     $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); };
     const err=$('#err');
     $('#cc').onchange=e=>F.cc=e.target.value; $('#tel').oninput=e=>F.tel=e.target.value;
     $('#code').oninput=e=>{ F.id=e.target.value.toUpperCase(); };
     $('#go').onclick=async()=>{
-      const id=F.id.trim().replace(/^PY-?/i,'PY-').replace(/\s+/g,''); const m=telOk(F.tel,F);
-      if(!/^PY-[A-Z0-9]{5}$/.test(id)){ err.textContent=t('El código tiene la forma PY-XXXXX.'); return; }
-      if(m){ err.textContent=m; return; }
-      const nt=normTel(F.tel,F.cc), local=store.get('hist',[]).find(h=>h.id===id);
-      if(!API.on()){
-        if(local){ store.set('session',{id,tel:nt.tel,token:null,label:local.label,ts:local.ts}); S.L=null; renderAcct(); renderAyuda(); return; }
-        err.textContent=t('Para entrar desde otro teléfono la app tiene que estar conectada al sistema de los organismos.'); return; }
-      const b=$('#go'); b.disabled=true; b.textContent=t('Entrando…');
-      try{ const r=await API.call('case_login',{id,tel:nt.tel});
-        if(!r||!r.token) throw {status:404};
-        store.set('session',{id,tel:nt.tel,token:r.token,label:r.situacion||'',ts:r.ts,estado:r.estado,at:r.actualizado});
-        S.L=null; renderAcct(); renderAyuda();
-      }catch(e){ b.disabled=false; b.textContent=t('Entrar');
-        err.textContent=e&&e.status===404?t('No encontramos un pedido con ese código y ese número.'):t('No pudimos entrar ahora. Probá de nuevo.'); }
+      const m=telOk(F.tel,F), largo=API.codigo(F.id), corto=F.id.trim().replace(/^PY-?/i,'PY-').replace(/\s+/g,'');   // corto: pedidos anteriores a la fase 1
+      if(!largo&&!/^PY-[A-Z0-9]{5}$/.test(corto)){ err.textContent=t('Revisá el código: tiene la forma PY-XXXXX-XXXX-XXXX.'); return; }
+      if(m){ err.textContent=t(m); return; }
+      if(!navigator.onLine||!API.on()){ err.textContent=t('Necesitás conexión para ver el estado.'); return; }
+      const nt=normTel(F.tel,F.cc), b=$('#go'); b.disabled=true; b.textContent=t('Buscando…');
+      try{
+        if(largo){ S.consulta=await API.call('estado_por_codigo',{tel:nt.tel,codigo:largo}); S.L=null; renderConsulta(el); return; }
+        const r=await API.call('case_login',{id:corto,tel:nt.tel}); if(!r||!r.token) throw {status:404};
+        store.set('session',{id:corto,tel:nt.tel,token:r.token,label:r.situacion||'',ts:r.ts,estado:r.estado,at:r.actualizado});
+        S.L=null; renderAcct(); S.view='cuenta'; renderAyuda();
+      }catch(e){ b.disabled=false; b.textContent=t('Ver el estado');
+        err.textContent=t(e&&e.status===404?'No encontramos un pedido con esos datos. Revisá el número y el código.':'No pudimos entrar ahora. Probá de nuevo.'); }
     };
-    return;
-  }
+}
+const cuandoFue=d=>new Date(d).toLocaleString({es:'es-PY',pt:'pt-BR',en:'en-GB'}[I.lang()],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+/* con WhatsApp y código se ve sólo número, estado, nota y fecha */
+function renderConsulta(el){
+  const r=S.consulta, E=ESTADOS[r.estado]||ESTADOS.recibido;
+  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`+
+    `<div class="resc ${E.n===3?'fin':'n'+E.n}"><div class="rk">${t('Pedido de rescate')} · ${esc(r.protocolo)}</div><h1>${t(E.t)}</h1>${r.nota?`<p>${esc(r.nota)}</p>`:''}<p class="rl">${t('Último cambio:')} ${esc(cuandoFue(r.actualizado))}</p></div>`+
+    `<a class="btn red" href="tel:${esc(C.emergencyTel)}" style="margin-top:14px">${t('Si es urgente, llamá al 911')}</a><button class="btn ghost" id="otraC" style="margin-top:10px">${t('Actualizar')}</button></div></div>`;
+  $('.back',el).onclick=()=>{ S.consulta=null; S.view='home'; renderAyuda(); };
+  const b=$('#otraC'); b.onclick=async()=>{ b.disabled=true; try{ S.consulta=await API.call('estado_por_codigo',{hash:r.hash}); }catch(_){} renderConsulta(el); };
+}
+/* ---------- Mis pedidos ---------- */
+async function renderMis(el){
+  el.innerHTML=`<div class="head"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button><h1>${t('Mis pedidos')}</h1></div><div id="mlist"><p class="small center">${t('Cargando…')}</p></div>`+
+    `<div id="mcta">${ofertaCuenta()}${guardada()?'':`<button class="btn ghost" data-entrar style="margin-top:8px">${t('Entrar a mi cuenta')}</button>`}<button class="btn ghost" id="mcod" style="margin-top:8px">${t('Entrar a mi pedido con código')}</button></div>`+footer();
+  bindFooter(el); bindCuenta(el);
+  $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); }; $('#mcod').onclick=()=>{ S.view='codigo'; renderAyuda(); window.scrollTo(0,0); };
+  const box=$('#mlist'), info=x=>{ box.innerHTML=`<div class="state q">${icon('info')}<span>${t(x)}</span></div>`; };
+  const cola=(await qAll()).filter(x=>x.type==='pedido');
+  let l=[]; if(API.on()&&API.user()){ try{ l=await API.call('mis_solicitudes'); }catch(_){ if(box.isConnected&&!cola.length){ info('No pudimos cargar tus pedidos. Probá de nuevo.'); return; } } }
+  if(!box.isConnected) return;
+  const ss=store.get('session',null); l=cola.filter(x=>!l.some(y=>y.id===x.id)).map(x=>Object.assign({},x,{sin:true})).concat(l);
+  if(ss&&!ss.rid&&mio(ss)&&!l.some(x=>x.id===ss.id)) l.unshift({id:ss.id,viejo:true,estado:ss.estado,ts:ss.ts,sitLabels:[ss.label]});
+  if(!l.length){ info('Todavía no hiciste ningún pedido con esta cuenta.'); return; }
+  box.innerHTML=`<div class="card list">`+l.map((p,i)=>`<button class="li" data-i="${i}"><span class="tx"><span class="nm">${esc((p.sits||[]).map(k=>{ const f=D.SITS.find(x=>x.k===k); return f?t(f.t):''; }).filter(Boolean).join(', ')||(p.sitLabels||[]).join(', ')||p.id)}</span>`+
+    `<span class="sb">${esc(p.id)} · ${esc(p.ts?cuandoFue(p.ts):'')}</span></span><span class="pill">${t(p.sin?'Todavía sin enviar':(ESTADOS[p.estado]||ESTADOS.recibido).t)}</span></button>`).join('')+`</div>`;
+  $$('[data-i]',box).forEach(b=>b.onclick=()=>{ const p=l[+b.dataset.i]; if(p.sin||p.viejo){ S.view='cuenta'; renderAyuda(); } else { S.detalle=p; renderDetalle(el); } window.scrollTo(0,0); });
+}
+async function renderDetalle(el){
+  const p=S.detalle, E=ESTADOS[p.estado]||ESTADOS.recibido;
+  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`+
+    `<div class="resc ${E.n===3?'fin':'n'+E.n}"><div class="rk">${t('Pedido de rescate')} · ${esc(p.id)}</div><h1>${t(E.h)}</h1><p>${t(E.p)}</p></div>`+(E.n===3?'':callButtons(p.sector))+
+    `<h2 class="sub">${t('Cómo fue avanzando')}</h2><div class="card list" id="linea"><p class="small center">${t('Cargando…')}</p></div>`+
+    `<h2 class="sub">${t('Lo que informaste')}</h2><div class="card rv">${row(t('Situación'),(p.sits||[]).map(k=>{ const f=D.SITS.find(x=>x.k===k); return f?t(f.t):''; }).filter(Boolean).join(', '))}${row(t('Lugar'),[p.ciu,p.dep].filter(Boolean).join(', '))}${row(t('Personas'),String(p.ppl))}</div></div></div>`;
+  $('.back',el).onclick=()=>renderMis(el);
+  await pintarLinea($('#linea'),p.rid,p.ts);
+}
+async function pintarLinea(box,rid,ts){
+  if(!box) return; let h=[]; try{ h=await API.call('linea_de_tiempo',{rid}); }catch(_){ if(box.isConnected) box.innerHTML=`<p class="small center">${t('No pudimos cargar los cambios.')}</p>`; return; }
+  if(!box.isConnected) return;
+  box.innerHTML=h.concat([{estado:'recibido',nota:'',ts}]).map(x=>`<div class="li"><span class="tx"><span class="nm">${t((ESTADOS[x.estado]||ESTADOS.recibido).t)}</span>${x.nota?`<span class="sb">${esc(x.nota)}</span>`:''}<span class="sb">${esc(x.ts?cuandoFue(x.ts):'')}</span></span></div>`).join('');
+}
+function renderCuenta(el){
+  const ss=store.get('session',null);
+  const top=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`;
+  if(!ss){ S.view='codigo'; return renderCodigo(el); }
   const off=unsent(ss.id), conf=porConfirmar(ss), E=estadoDe(ss), fin=E.n===3;
   const sits=(ss.sits||[]).map(k=>{ const f=D.SITS.find(x=>x.k===k); return f?t(f.t):''; }).filter(Boolean).join(', ')||ss.label;
   const agua=(ss.sits||[]).some(k=>k==='inundada');
@@ -1347,7 +1499,7 @@ function renderCuenta(el){
   el.innerHTML=top+
     `<div class="resc ${fin?'fin':off?'off':'n'+E.n}"><div class="rk">${t('Pedido de rescate')} · ${esc(ss.id)}</div>`+
       `<h1>${t(off?'Tu pedido todavía no se envió':E.h)}</h1><p>${t(off?'Está guardado en este teléfono y se envía solo. Mientras tanto, llamá.':E.p)}</p>`+
-      `<p class="rl" id="live" role="status"></p></div>`+
+      (ss.nota?`<p>${esc(ss.nota)}</p>`:'')+`<p class="rl" id="live" role="status"></p></div>`+
     (conf?`<button class="btn green" id="confY" style="margin-top:12px">${t('Sí, ya me ayudaron')}</button><button class="btn ghost" id="confN" style="margin:10px 0 14px">${t('No, todavía necesito ayuda')}</button>`:'')+
     (fin?'':callButtons(ss.sector))+(fin||off||!mio(ss)?'':`<div id="ppush"></div>`)+
     `<h2 class="sub">${t('Lo que informaste')}</h2><div class="card rv">`+
@@ -1355,10 +1507,11 @@ function renderCuenta(el){
       (ss.ppl?row(t('Personas'),String(ss.ppl)):'')+(ss.ts?row(t('Registrado'),cuando(ss.ts)):'')+`</div>`+
     (fin||!agua?'':`<h2 class="sub">${t('Mientras esperás')}</h2><div class="card"><ul class="tips">`+
       D.GUIDE.find(g=>g.k==='durante').items.slice(0,4).map(x=>`<li>${esc(t(x))}</li>`).join('')+`</ul></div>`)+
-    (fin?'':waCodigo(ss.id))+
-    (fin||conf?'':`<button class="btn green" id="helped" style="margin-top:14px">${t('Ya me ayudaron')}</button>`)+
+    (ss.rid&&!off?`<h2 class="sub">${t('Cómo fue avanzando')}</h2><div class="card list" id="linea"></div>`:'')+
+    (ss.codigo?`<h2 class="sub">${t('Tu código de acceso')}</h2><div class="card done">${cajaCodigo(ss.codigo)}</div>`:ss.rid||fin?'':waCodigo(ss.id))+(ss.rid?ofertaCuenta():'')+
+    (fin||conf||(ss.rid&&!off)?'':`<button class="btn green" id="helped" style="margin-top:14px">${t('Ya me ayudaron')}</button>`)+
     `<button class="lnk" id="out" style="margin:12px auto 0;display:flex">${t('Salir de este teléfono')}</button></div></div>`;
-  avisoPush($('#ppush',el),'pedido');
+  avisoPush($('#ppush',el),'pedido'); bindCodigo(el); bindCuenta(el); if(ss.rid&&!off&&API.user()) pintarLinea($('#linea',el),ss.rid,ss.ts);
   $('.back',el).onclick=()=>{ stopPoll(); S.view='home'; renderAyuda(); };
   const live=$('#live');
   const tick=async()=>{
@@ -1454,11 +1607,11 @@ function esMia(c){ return c.por==='voy'&&Math.abs((store.get('voy',{})[c.id]||0)
 /* ---------- notificaciones con la app cerrada (las manda avisos/robot.mjs) ----------
    'pedido': cambios de mi pedido. 'voluntario': pedidos nuevos en un departamento. Cada una se activa aparte. */
 const pushOk=()=>'Notification' in window&&'PushManager' in window&&'serviceWorker' in navigator;
-const pushOn=(tema,dep)=>{ const x=store.get('push',{})[tema], u=API.user(); return !!(x&&u&&x.uid===u.uid&&x.dep===(dep||null)&&pushOk()&&Notification.permission==='granted'); };
+const pushOn=(tema,dep)=>{ const x=store.get('push',{})[tema], u=API.user(); return !!(x&&u&&x.uid===u.uid&&x.dep===(dep||null)&&(tema!=='pedido'||x.hash===(store.get('session',null)||{}).hash)&&pushOk()&&Notification.permission==='granted'); };
 async function pushSub(tema,dep){
   const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(C.vapidKey)});
-  await API.call('push_subscribe',{sub:sub.toJSON(),tema,dep:dep?depName(dep):null});
-  const m=store.get('push',{}); m[tema]={uid:API.user().uid,dep:dep||null,ts:Date.now()}; store.set('push',m);
+  await API.call('push_subscribe',{sub:sub.toJSON(),tema,dep:dep?depName(dep):null,hash:tema==='pedido'?(store.get('session',null)||{}).hash:undefined});
+  const m=store.get('push',{}); m[tema]={uid:API.user().uid,dep:dep||null,ts:Date.now(),hash:tema==='pedido'?(store.get('session',null)||{}).hash:undefined}; store.set('push',m);
 }
 async function pushOff(temas){
   const m=store.get('push',{}); temas.forEach(k=>delete m[k]); store.set('push',m);
@@ -1688,8 +1841,8 @@ function renderPerfil(el){
     `<div class="card list minor" style="margin-top:14px">`+
       `<button class="li" id="mycase"><span class="tx"><span class="nm">${ss?t('Mi pedido de rescate')+' '+esc(ss.id):t('Entrar a un pedido con código')}</span></span>${icon('chevron','chev')}</button>`+
       (dentro?`<button class="li" id="pout"><span class="tx"><span class="nm">${t('Salir y borrar mis datos de este teléfono')}</span></span></button><button class="li" id="pdel"><span class="tx"><span class="nm" style="color:var(--red)">${t('Eliminar mi cuenta')}</span></span></button>`:'')+
-    `</div>`+footer();
-  bindFooter(el);
+    `</div>`+(guardada()?'':ofertaCuenta()+`<button class="btn ghost" data-entrar style="margin-top:8px">${t('Entrar a mi cuenta')}</button>`)+footer();
+  bindFooter(el); bindCuenta(el);
   $('.back',el).onclick=()=>{ S.view='home'; S.pf=null; renderAyuda(); };
   // foto
   const fi=$('#foto'), cam=$('#cam'); if(cam) cam.onclick=()=>fi.click();
@@ -1715,7 +1868,7 @@ function renderPerfil(el){
     if(API.on()) API.call('register_volunteer',{p:v}).catch(()=>{}); });
   const vg=$('#vgo'); if(vg) vg.onclick=()=>gate('ayudar');
   const vr=$('#vreg'); if(vr) vr.onclick=()=>gate('ayudar');
-  $('#mycase').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
+  $('#mycase').onclick=()=>{ S.view=ss?'cuenta':'codigo'; renderAyuda(); window.scrollTo(0,0); };
   const pd=$('#pdel'); if(pd) pd.onclick=()=>eliminarCuenta();
   const po=$('#pout'); if(po) po.onclick=()=>{ ['me','auth','vol','session','contacted'].forEach(k=>store.set(k,null));
     if(API.on()) pushOff(['pedido','voluntario']).finally(()=>API.call('sign_out').catch(()=>{}));
@@ -1736,14 +1889,16 @@ async function eliminarCuenta(){
   const hacer=async credential=>{
     dz.hidden=true; $('#delno').hidden=true; msg.textContent=t('Eliminando…');
     await pushOff(['pedido','voluntario','clima','seguridad']);
-    try{ await API.call('delete_account',{credential}); }
+    let queda=false;
+    try{ const nuevos=await API.call('mis_solicitudes'); queda=!!nuevos.length;
+      if(queda){ await API.call('pedir_eliminacion'); await API.call('sign_out'); } else await API.call('delete_account',{credential}); }
     catch(e){ if(!msg.isConnected) return; dz.hidden=false; $('#delno').hidden=false;
       msg.textContent=e.code==='OTRA_CUENTA'?t('Esa es otra cuenta de Google. Elegí la misma con la que entraste.'):t('No pudimos eliminar la cuenta. Revisá la conexión y probá de nuevo.'); return; }
     for(const x of await qAll()) await qDel(x.id);
-    ['me','auth','vol','volDep','session','contacted','voy','push','hist','zona'].forEach(k=>store.set(k,null)); stopPoll();
+    ['me','auth','vol','volDep','session','contacted','voy','push','hist','zona','correoOk'].forEach(k=>store.set(k,null)); stopPoll();
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; S.F=null; S.view='home'; renderAcct(); renderAyuda(); window.scrollTo(0,0);
-    const c=openSheet(`<div class="cf911"><h2>${t('Tu cuenta fue eliminada')}</h2><button class="btn" id="okC">${t('Entendido')}</button></div>`); $('#okC').onclick=c;
+    const c=openSheet(`<div class="cf911"><h2>${t(queda?'Recibimos tu pedido de eliminación':'Tu cuenta fue eliminada')}</h2>${queda?`<p class="small">${t('El equipo borra tus datos y tus pedidos. Ya saliste de este teléfono.')}</p>`:''}<button class="btn" id="okC">${t('Entendido')}</button></div>`); $('#okC').onclick=c;
   };
   $('#delsi').onclick=()=>{
     if(!navigator.onLine||!API.on()){ msg.textContent=t('Necesitás conexión para eliminar la cuenta.'); return; }
@@ -1912,10 +2067,8 @@ window.addEventListener('sesion-perdida',()=>{
 });
 renderAcct();
 /* ============================================================
-   PUERTA — para usar la app hay que activar ubicación y avisos (decisión del dueño, 28 de dic. de 2026).
-   El 911 y la guía "Qué hago ahora?" quedan siempre a mano: nadie en peligro se queda sin eso.
-   Sólo se deja pasar sin un permiso cuando el teléfono no puede darlo (iPhone sin instalar, navegador
-   interno de WhatsApp o Instagram): si no, esas personas no entrarían nunca.
+   PUERTA — al entrar se ofrece activar ubicación y avisos. Desde el 29 de dic. de 2026 es optativo:
+   negar un permiso nunca impide usar la app ("Seguir sin activar" se recuerda en el teléfono).
    De este paso sólo se guarda el departamento, junto con la suscripción a los avisos (29 de dic. de 2026).
    ============================================================ */
 const PU={loc:'',not:'',msg:'',paso:false};   // '' falta · ok · no (negado) · nd (este teléfono no puede)
@@ -1926,7 +2079,7 @@ async function puertaEstado(){
   const n='Notification' in window?Notification.permission:null;
   PU.not=n==null?'nd':n==='granted'?'ok':n==='denied'?'no':'';
 }
-const puertaLista=()=>PU.paso||(['ok','nd'].includes(PU.loc)&&(PU.not==='ok'||(PU.not==='nd'&&store.get('puertaNd',false))));
+const puertaLista=()=>PU.paso||!!store.get('puertaPaso',0)||(['ok','nd'].includes(PU.loc)&&(PU.not==='ok'||(PU.not==='nd'&&store.get('puertaNd',false))));
 /* sin señal de GPS no es un "no" */
 const pedirLoc=()=>new Promise(r=>navigator.geolocation.getCurrentPosition(()=>r('ok'),e=>r(e.code===1?'no':'ok'),{enableHighAccuracy:false,timeout:15000,maximumAge:600000}));
 async function pedirNot(){
@@ -1957,18 +2110,19 @@ function puerta(){
     fila('pin',t('Ubicación'),t('Para que puedan encontrarte si pedís ayuda. Guardamos sólo tu departamento, para avisarte de lo que pasa ahí.'),PU.loc)+
     fila('bell',t('Notificaciones'),nd&&ios?t('En iPhone, los avisos llegan si la app está instalada en la pantalla de inicio.'):nd?t('Este navegador no permite notificaciones.'):t('Para avisarte de lluvia fuerte, inundaciones y cortes de luz o agua en tu zona.'),PU.not)+
     `<div class="pa" aria-live="polite">${act}${PU.msg?`<p class="pm">${PU.msg}</p>`:''}</div>`+
-    `<div class="pe"><a class="btn red" href="tel:${esc(C.emergencyTel)}">${t('Llamar al 911')}</a><button class="lnk" data-p="ahora">${t('Estoy en peligro: qué hago ahora?')}</button></div></div>`;
+    `<div class="pe"><a class="btn red" href="tel:${esc(C.emergencyTel)}">${t('Llamar al 911')}</a>${act.includes('data-p="seguir"')?'':`<button class="lnk" data-p="seguir">${t('Seguir sin activar')}</button>`}<button class="lnk" data-p="ahora">${t('Estoy en peligro: qué hago ahora?')}</button></div></div>`;
   $$('[data-l]',el).forEach(b=>b.onclick=()=>{ I.setLang(b.dataset.l); relang(); });
   $$('[data-p]',el).forEach(b=>b.onclick=async()=>{ const k=b.dataset.p; PU.msg='';
     if(k==='ahora'){ go('ahora'); return; }
     if(k==='ins'){ hojaInstalar(); return; }
-    if(k==='seguir'){ if(PU.not==='nd') store.set('puertaNd',true); PU.paso=true; puerta(); return; }
+    if(k==='seguir'){ store.set('puertaNd',true); PU.paso=true; store.set('puertaPaso',Date.now()); puerta(); return; }
     b.disabled=true;
     if(k==='loc'){ PU.loc=await pedirLoc(); if(PU.loc==='ok') store.set('puertaLoc',true); }
     if(k==='not'){ PU.not=await pedirNot(); if(!PU.not) PU.msg=t('Tocá Permitir para poder entrar.'); }
     if(k==='otra'){ await puertaEstado(); if(PU.loc==='no'||PU.not==='no') PU.msg=t('Todavía figura bloqueado.'); }
     puerta(); });
 }
+volverCorreo();
 initTabs();
 puertaEstado().then(()=>{ S.puerta=true; puerta();
   if(PU.not==='ok') setTimeout(activarClima,3000); });   // quien ya había dado el permiso

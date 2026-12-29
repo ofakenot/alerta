@@ -13,6 +13,15 @@ export function avisoPersona(d) {
   }[k];
   return T ? { title: T[0], body: T[1], url: '#pedido', tag: 'pedido' } : null;
 }
+/* estados de los pedidos nuevos. La nota pública no se copia: el aviso se ve con el teléfono bloqueado */
+export function avisoEstado(d) {
+  const T = { en_revision: ['Tu pedido está en revisión', 'Si es urgente, no esperes: llamá al 911.'],
+    equipo_asignado: ['Tu pedido tiene un equipo asignado', 'Mantené el teléfono libre y con batería: te pueden llamar.'],
+    en_camino: ['La ayuda está en camino', 'Atendé si te llaman. Si la situación empeora, llamá al 911.'],
+    resuelto: ['Tu pedido figura como resuelto', 'Si todavía necesitás ayuda, abrí la app o llamá al 911.'],
+    cerrado: ['Tu pedido se cerró', 'Si todavía necesitás ayuda, abrí la app o llamá al 911.'] }[d.status];
+  return T ? { title: T[0], body: T[1], url: '#pedido', tag: 'pedido' } : null;
+}
 /* un pedido está libre si es nuevo, si la persona lo reabrió o si el voluntario avisó que no puede ir */
 export const libre = d => d.estado === 'recibido' || (d.estado === 'en_atencion' && d.por === 'libre');
 export function avisoVoluntario(dep, casos) {

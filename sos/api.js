@@ -11,6 +11,8 @@ const BASE=`https://firestore.googleapis.com/v1/${ROOT}`;
 const PANEL=document.documentElement.dataset.sesion, LS=PANEL||'sospy.fb', CAJA=PANEL?sessionStorage:localStorage;
 if(PANEL) try{ localStorage.removeItem(PANEL); }catch(_){}
 const now=()=>new Date().toISOString();
+/* con el emulador (sólo en pruebas) cambian las direcciones; en producción C.emulador no existe */
+const IDT='https://identitytoolkit.googleapis.com/v1/accounts';
 
 /* ---------- utilidades ---------- */
 async function sha(s){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
@@ -21,6 +23,7 @@ function enc(v){
   if(typeof v==='boolean') return {booleanValue:v};
   if(typeof v==='number') return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
   if(typeof v==='string') return {stringValue:v};
+  if(v instanceof Date) return {timestampValue:v.toISOString()};
   if(Array.isArray(v)) return {arrayValue:{values:v.map(enc)}};
   return {mapValue:{fields:fields(v)}};
 }
@@ -163,6 +166,61 @@ async function enviarPedido(p,w){
     await commit(w);
   }
 }
+/* ---------- pedidos nuevos (desde la fase 1) ----------
+   users/{uid} · help_requests/{rid} + private/contact · status_by_code/{hash}
+   El código no se guarda en ningún lado del servidor: sólo sha256(WhatsApp:código). */
+const HORA={setToServerValue:'REQUEST_TIME'};
+/* escritura con la hora del servidor en esos campos: el reloj del teléfono puede estar mal */
+const conHora=(w,...campos)=>{ w.updateTransforms=campos.map(fieldPath=>Object.assign({fieldPath},HORA)); return w; };
+/* mismo código escrito con espacios, en minúsculas o sin guiones */
+function normCodigo(c){
+  let x=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(x.length===15&&x.startsWith('PY')) x=x.slice(2);
+  return /^[A-HJKMNP-Z2-9]{13}$/.test(x)?`PY-${x.slice(0,5)}-${x.slice(5,9)}-${x.slice(9)}`:null;
+}
+const hashEstado=(tel,codigo)=>sha(`${String(tel).replace(/\D/g,'')}:${normCodigo(codigo)}`);
+/* consulta sin cuenta: no crea ninguna sesión */
+async function leerPublico(p){
+  const r=await fetch(`${BASE}/${p}?key=${KEY}`,{cache:'no-store'}); if(r.status===404) return null;
+  if(!r.ok) throw Object.assign(new Error('HTTP '+r.status),{status:r.status});
+  return obj((await r.json()).fields);
+}
+const estadoNuevo=d=>d&&{estado:d.status,actualizado:d.updatedAt,protocolo:d.protocol,nota:d.publicNote||''};
+const perfilNuevo=(p,extra)=>Object.assign({name:p.nombre||null,phone:p.tel||null,whatsapp:p.tel||null,address:p.dir||null,city:p.ciu||null,department:p.depNombre||p.dep||null,
+  reference:p.ref||null,nationality:p.nacionalidad||null,country:p.pais||null,docType:p.docTipo||null,docNumber:p.doc||null,consent:p.terminos||null},extra||{});
+/* crea o corrige el perfil; createdAt se escribe una sola vez */
+async function perfilW(uid,datos){
+  const hay=await getDoc(`users/${uid}`), d=Object.fromEntries(Object.entries(datos).filter(([,v])=>v!=null&&v!==''));
+  return hay?conHora(W.patch(`users/${uid}`,d),'updatedAt'):conHora(W.create(`users/${uid}`,d),'createdAt','updatedAt');
+}
+async function pedidoNuevo(p){
+  const a=await token(), uid=a.uid, h=await hashEstado(p.tel,p.codigo), r=`help_requests/${p.rid}`, falta=p.desaparecido;
+  const w=[await perfilW(uid,perfilNuevo(p)),
+    conHora(W.create(r,{userId:uid,protocol:p.id,type:p.sit,description:p.sitLabels.join(', '),status:'recibido',city:p.ciu||'',department:p.dep||'',priority:p.prio,assignedTo:null,
+      statusAccessHash:h,closedAt:null,situations:p.sits,needs:p.needs,waterLevel:p.agua,since:p.desde,where:p.donde,people:p.ppl,vulnerable:p.vuln,
+      sector:p.sector,sectors:p.sectores,volunteersOk:!!p.visibleVoluntarios,reportedAt:p.ts}),'createdAt','updatedAt'),
+    conHora(W.create(r+'/private/contact',{ownerId:uid,name:p.nombre,phone:p.tel,whatsapp:p.tel,address:p.ref||p.dir||null,reference:p.ref||null,
+      location:p.coords?{lat:p.coords.lat,lon:p.coords.lon,acc:p.coords.acc,adjusted:!!p.coords.ajustada,outside:!!p.coords.fuera}:null,
+      nationality:p.nacionalidad,country:p.pais,docType:p.docTipo,docNumber:p.doc,
+      missing:falta?{name:falta.nombre,age:falta.edad,seen:falta.visto}:null,consent:p.terminos,network:await redDe(p)}),'createdAt'),
+    conHora(W.create(`status_by_code/${h}`,{protocol:p.id,status:'recibido',publicNote:''}),'updatedAt')];
+  try{ await commit(w); }
+  catch(e){ // si la respuesta anterior se perdió, el pedido ya está y no se duplica
+    if(![400,403,409].includes(e.status)) throw e;
+    const d=await getDoc(r).catch(()=>null); if(!d||d.userId!==uid) throw e; }
+  return {hash:h};
+}
+/* consulta ordenada: hace falta el índice de firebase/firestore.indexes.json */
+async function consulta(padre,col,donde,orden,lim){
+  const q={from:[{collectionId:col}],orderBy:[{field:{fieldPath:orden},direction:'DESCENDING'}],limit:lim}; if(donde) q.where=donde;
+  const out=await req('POST',`${BASE}${padre?'/'+padre:''}:runQuery`,{structuredQuery:q});
+  return (out||[]).filter(x=>x.document).map(x=>Object.assign(obj(x.document.fields),{_id:x.document.name.split('/').pop()}));
+}
+/* con la forma que ya usan la app y el panel */
+const comoPedido=d=>sano({_id:d._id,rid:d._id,nuevo:true,id:d.protocol,uid:d.userId,estado:d.status,ts:d.createdAt,actualizado:d.updatedAt,hash:d.statusAccessHash,ciu:d.city,dep:d.department,
+  prio:d.priority,sits:d.situations,sitLabels:d.description?[d.description]:[],needs:d.needs,agua:d.waterLevel,desde:d.since,donde:d.where,ppl:d.people,vuln:d.vulnerable,
+  sector:d.sector,sectores:d.sectors,visibleVoluntarios:d.volunteersOk,asignado:d.assignedTo});
+const CERRADOS=['resuelto','cerrado'];
+
 async function clavesBusqueda(ped){ return [await sha('n:'+normName(ped.nombre)),await sha('t:'+ped.tel)]; }
 /* cierra el pedido: todo o nada. Desaparece para los voluntarios y se borra el teléfono compartido. */
 async function cerrar(ped,uid,key){
@@ -209,9 +267,12 @@ async function borrarDatos(){
 }
 const borrarUsuario=idToken=>post(`https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${KEY}`,{idToken});
 
+/* lo que dice la sesión; sólo para la pantalla, las reglas lo verifican de verdad */
+function claims(a){ try{ return JSON.parse(atob(a.idToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))||{}; }catch(_){ return {}; } }
 /* ---------- funciones ---------- */
 const FN={
   async submit_record({p}){
+    if(p.type==='pedido'&&p.rid) return pedidoNuevo(p);
     const a=await token(), uid=a.uid, ts=p.ts||now();
     if(p.type==='pedido'){
       const key=await stateKey(p.id,p.tel);
@@ -237,6 +298,37 @@ const FN={
       return {ok:true};
     }
     throw Object.assign(new Error('tipo desconocido'),{status:400});
+  },
+  /* cuenta anónima: un uid real, sin formulario */
+  async entrar_anonimo(){ const a=await token(); return {uid:a.uid}; },
+  async estado_por_codigo({tel,codigo,hash}){
+    const h=hash||await hashEstado(tel,codigo), d=estadoNuevo(await leerPublico(`status_by_code/${h}`));
+    if(!d) throw Object.assign(new Error('no encontrado'),{status:404});
+    return Object.assign({hash:h},d);
+  },
+  async mis_solicitudes(){
+    const a=await token(); return (await consulta('','help_requests',eq('userId',a.uid),'createdAt',20)).map(comoPedido);
+  },
+  async linea_de_tiempo({rid}){
+    return (await consulta(`help_requests/${rid}`,'status_history',null,'createdAt',30)).map(x=>({estado:x.status,nota:x.publicNote||'',ts:x.createdAt}));
+  },
+  /* guarda la cuenta con correo y contraseña: el uid no cambia y los pedidos siguen. No se manda ningún correo. */
+  async cuenta_correo({correo,clave,tel}){
+    const a=await token(), j=await post(`${IDT}:signUp?key=${KEY}`,{idToken:a.idToken,email:correo,password:clave,returnSecureToken:true});
+    keep(j.idToken?j:Object.assign({},a,{localId:a.uid,idToken:a.idToken,refreshToken:a.refreshToken}),{anon:false,email:correo});
+    const w=await perfilW(a.uid,{email:correo,whatsapp:tel,whatsappNormalized:tel,emailVerified:false,phoneVerified:false}); w.updateTransforms.push(Object.assign({fieldPath:'accountSavedAt'},HORA));
+    await commit([w]).catch(()=>{}); return {uid:a.uid};          // la cuenta ya existe: estos datos no la frenan
+  },
+  async entrar_correo({correo,clave}){
+    const j=await post(`${IDT}:signInWithPassword?key=${KEY}`,{email:correo,password:clave,returnSecureToken:true}), a=S.get();
+    keep(j,{anon:false,email:correo,name:'',photo:'',antes:a&&a.anon&&a.uid!==j.localId?a.refreshToken:undefined}); return {uid:j.localId};
+  },
+  /* nunca dice si el correo existe */
+  async olvide_clave({correo,volver}){ await post(`${IDT}:sendOobCode?key=${KEY}`,{requestType:'PASSWORD_RESET',email:correo,continueUrl:volver}).catch(e=>{ if(e.code!=='EMAIL_NOT_FOUND') throw e; }); return {ok:true}; },
+  async clave_nueva({oobCode,clave}){ const j=await post(`${IDT}:resetPassword?key=${KEY}`,{oobCode,newPassword:clave}); return {email:j.email||''}; },
+  async pedir_eliminacion(){
+    const a=await token(); if(await getDoc(`deletion_requests/${a.uid}`)) return {ok:true};
+    await commit([conHora(W.create(`deletion_requests/${a.uid}`,{uid:a.uid,status:'pending'}),'createdAt')]); return {ok:true};
   },
   async case_login({id,tel}){
     const key=await stateKey(id,tel), d=await getDoc(`estados/${key}`);
@@ -313,9 +405,8 @@ const FN={
     return list.sort((x,y)=>String(y.ts).localeCompare(String(x.ts)));
   },
   async save_profile({p}){
-    const a=await token(); const d=Object.assign({},p); delete d.auth;
-    await commit([W.set(`perfiles/${a.uid}`,Object.assign(d,{uid:a.uid,actualizado:now()}))]);
-    if(p.terminos) await anotar({nombre:p.nombre,numero:p.tel,direccion:p.dir,ciudad:p.ciu,departamento:p.depNombre,terminos:p.terminos});
+    const a=await token();   // la foto queda sólo en el teléfono
+    await commit([await perfilW(a.uid,perfilNuevo(p,{docType:p.doctipo||null,docNumber:p.ci||null,nationality:p.nac==='EX'?'extranjera':p.nac?'paraguaya':null}))]);
     return {ok:true};
   },
   /* Con Google, Firebase pide haber entrado hace poco: "credential" es una confirmación recién hecha.
@@ -339,16 +430,21 @@ const FN={
     }
     S.set(null); return {ok:true};
   },
-  async load_profile(){ const a=await token(); return getDoc(`perfiles/${a.uid}`); },
+  async load_profile(){ const a=await token(), u=await getDoc(`users/${a.uid}`);
+    if(!u) return getDoc(`perfiles/${a.uid}`);                  // guardado antes de la fase 1
+    const m=self.SOS.COUNTRIES.filter(c=>c.cc&&String(u.phone||'').startsWith(c.cc)).sort((x,y)=>y.cc.length-x.cc.length)[0], cc=m?m.cc:'';
+    const o={nombre:u.name,telIn:u.phone?(cc==='595'?'0':'')+u.phone.slice(cc.length):null,cc,nac:u.nationality?(u.nationality==='extranjera'?'EX':'PY'):null,pais:u.country,doctipo:u.docType,ci:u.docNumber,
+      dir:u.address,ciu:u.city,dep:u.department?self.SOS.slug(u.department):null,terminos:u.consent};
+    return Object.fromEntries(Object.entries(o).filter(([,v])=>v!=null)); },
   async load_volunteer(){ const a=await token(); return getDoc(`voluntarios/${a.uid}`); },
   async security_alerts({dep}){
     const f=[eq('aprobado',true)]; if(dep) f.push(eq('dep',dep));
     const list=await run('','seguridad',f,40);
     return list.sort((x,y)=>String(y.ts).localeCompare(String(x.ts)));
   },
-  async push_subscribe({sub,tema,dep}){
+  async push_subscribe({sub,tema,dep,hash}){
     const a=await token(), id=await sha(sub.endpoint+'|'+(tema||'clima'));
-    await commit([W.set(`push/${id}`,{uid:a.uid,sub,tema:tema||'clima',dep:dep||null,ts:now()})]);
+    await commit([W.set(`push/${id}`,{uid:a.uid,sub,tema:tema||'clima',dep:dep||null,ts:now(),hash})]);
     return {ok:true};
   },
   async push_unsubscribe({endpoint,temas}){
@@ -380,7 +476,32 @@ const FN={
   },
   async sign_out(){ S.set(null); return {ok:true}; },
   /* moderación: sólo para quien figure en staff/{uid} (se agrega a mano en la consola) */
-  async is_staff(){ const a=await token(); return !!(await getDoc(`staff/${a.uid}`)); },
+  async is_staff(){ const a=await token(); return !!FN.rol(a)||!!(await getDoc(`staff/${a.uid}`)); },
+  /* admin u operator: lo pone el script de scripts/equipo/ en la cuenta (las reglas lo vuelven a mirar) */
+  rol(a){ const r=claims(a||S.get()).role; return ['admin','operator'].includes(r)?r:''; },
+  async admin_solicitudes({desde}){
+    return (await consulta('','help_requests',desde?{fieldFilter:{field:{fieldPath:'updatedAt'},op:'GREATER_THAN',value:enc(new Date(desde))}}:null,'updatedAt',200)).map(comoPedido);
+  },
+  async admin_contacto({rid}){ const c=await getDoc(`help_requests/${rid}/private/contact`); if(!c) throw Object.assign(new Error('sin contacto'),{status:404});
+    return {nombre:c.name,tel:c.phone,ref:c.reference||c.address,nacionalidad:c.nationality,pais:c.country,docTipo:c.docType,doc:c.docNumber,red:c.network,
+      coords:c.location&&{lat:c.location.lat,lon:c.location.lon,acc:c.location.acc,ajustada:c.location.adjusted,fuera:c.location.outside},
+      desaparecido:c.missing&&{nombre:c.missing.name,edad:c.missing.age,visto:c.missing.seen}}; },
+  async admin_historial({rid}){
+    const [h,n]=await Promise.all([consulta(`help_requests/${rid}`,'status_history',null,'createdAt',30),consulta(`help_requests/${rid}`,'internal_notes',null,'createdAt',30)]);
+    const m=Object.fromEntries(n.map(x=>[x._id,x.note])); return h.map(x=>({estado:x.status,nota:x.publicNote||'',interna:m[x._id]||'',ts:x.createdAt}));
+  },
+  /* pedido, historial, consulta por código y vista pública cambian juntos o no cambia nada.
+     La nota interna va aparte porque el dueño del pedido puede leer el historial. */
+  async admin_estado({rid,estado,nota,interna}){
+    const a=await token(), d=await getDoc(`help_requests/${rid}`); if(!d) throw Object.assign(new Error('no existe'),{status:404});
+    const ev=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join(''), cierra=CERRADOS.includes(estado), r=`help_requests/${rid}`;
+    const w=[conHora(W.patch(r,Object.assign({status:estado},cierra?{}:{closedAt:null})),'updatedAt',...(cierra?['closedAt']:[])),
+      conHora(W.create(`${r}/status_history/${ev}`,{status:estado,publicNote:nota||'',createdBy:a.uid}),'createdAt'),
+      conHora(W.patch(`status_by_code/${d.statusAccessHash}`,{status:estado,publicNote:nota||''}),'updatedAt')];
+    if(interna) w.push(conHora(W.create(`${r}/internal_notes/${ev}`,{note:interna,createdBy:a.uid}),'createdAt'));
+    if(d.volunteersOk) w.push(conHora(W.set(`public_requests/${rid}`,{type:d.type,status:estado,city:d.city,department:d.department,createdAt:new Date(d.createdAt)}),'updatedAt'));
+    await commit(w); return {ok:true};
+  },
   async pending_security(){ return run('','seguridad',[eq('aprobado',false)],30); },
   /* panel del equipo */
   async admin_list({col,dep,estado,lim}){
@@ -396,7 +517,8 @@ const FN={
     return (out||[]).filter(x=>x.document).map(x=>sano(Object.assign(obj(x.document.fields),{_id:x.document.name.split('/').pop()})));
   },
   /* el pedido abierto de esta cuenta, para seguirlo desde cualquier teléfono */
-  async mi_pedido(){ return S.get()?abierto():null; },
+  async mi_pedido(){ if(!S.get()) return null;
+    const p=(await FN.mis_solicitudes()).find(x=>!CERRADOS.includes(x.estado)); return p||abierto(); },
   /* un voluntario avisó que ayudó y la persona dice que no: vuelve a la lista */
   async reopen({id,tel}){
     const a=await token(), t=now(), ped=await getDoc(`pedidos/${id}`).catch(()=>null);
@@ -426,13 +548,13 @@ const FN={
 
 self.API={
   on(){ return !!(PID&&KEY); },
-  user(){ const a=S.get(); return a&&{uid:a.uid,anon:!!a.anon,email:a.email||'',name:a.name||'',photo:a.photo||''}; },
+  user(){ const a=S.get(); return a&&{uid:a.uid,prov:(claims(a).firebase||{}).sign_in_provider||'',anon:!!a.anon,email:a.email||'',name:a.name||'',photo:a.photo||''}; },
   async call(fn,args){
     if(!this.on()){ const e=new Error('sin servidor'); e.offline=true; throw e; }
     if(!FN[fn]) throw new Error('función desconocida: '+fn);
     return FN[fn](args||{});
   },
   red(){ if(this.on()) red(); },
-  _sha:sha, _norm:normName
+  _sha:sha, _norm:normName, codigo:normCodigo
 };
 })();

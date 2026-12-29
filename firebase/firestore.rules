@@ -8,7 +8,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
     function me() { return request.auth.uid; }
-    function staff() { return signed() && exists(/databases/$(database)/documents/staff/$(me())); }
+    function staff() { return signed() && (admin() || exists(/databases/$(database)/documents/staff/$(me()))); }
     function vol() { return signed() && exists(/databases/$(database)/documents/voluntarios/$(me())) && request.auth.token.firebase.sign_in_provider == 'google.com'; }
     // cuenta que envía las notificaciones (avisos/robot.mjs): lee estados, publico y push; nada con teléfonos ni ubicación
     function robot() { return signed() && exists(/databases/$(database)/documents/robots/$(me())); }
@@ -145,11 +145,103 @@ service cloud.firestore {
     // Suscripciones a las notificaciones: las lee sólo el robot. Las de pedidos nuevos, sólo para voluntarios.
     match /push/{id} {
       allow create, update: if mine() && request.resource.size() < 4000 && id.matches('[0-9a-f]{64}')
-        && dato().keys().hasOnly(['uid','sub','tema','dep','ts']) && dato().sub is map
+        && dato().keys().hasOnly(['uid','sub','tema','dep','ts','hash']) && dato().sub is map && txt('hash',64)
         && dato().tema in ['clima','seguridad','pedido','voluntario'] && (dato().tema != 'voluntario' || vol())
         && txt('dep',60) && txt('ts',40);
       allow read: if robot();
       allow delete: if robot() || (signed() && resource.data.uid == me());
+    }
+
+    // ============ FASE 1: pedir ayuda con cuenta anónima ============
+    // El papel del equipo es un claim (scripts/equipo/rol.mjs). Una cuenta anónima nunca es equipo, aunque tenga el claim.
+    function rol() { return signed() && request.auth.token.firebase.sign_in_provider != 'anonymous' ? request.auth.token.get('role', '') : ''; }
+    function admin() { return rol() == 'admin'; }
+    function equipo() { return rol() in ['admin','operator']; }
+    function estadoPedido() { return dato().status in ['recibido','en_revision','equipo_asignado','en_camino','resuelto','cerrado']; }
+    function esHash(k) { return k.matches('[0-9a-f]{64}'); }
+    function num(k, a, b) { return dato()[k] is int && dato()[k] >= a && dato()[k] <= b; }
+
+    match /users/{uid} {
+      function perfil() {
+        return request.resource.size() < 6000 && dato().keys().hasOnly(['name','phone','whatsapp','address','city','department','reference','nationality','country','docType','docNumber','consent','createdAt','updatedAt','email','whatsappNormalized','emailVerified','phoneVerified','accountSavedAt'])
+          && txt('email',254) && txt('whatsappNormalized',20) && dato().get('emailVerified',false) == false && dato().get('phoneVerified',false) == false
+          && (dato().get('accountSavedAt',null) == null || dato().accountSavedAt is timestamp) && txt('name',120) && txt('phone',20) && txt('whatsapp',20) && txt('address',500) && txt('city',80) && txt('department',60) && txt('reference',500)
+          && txt('nationality',20) && txt('country',10) && txt('docType',20) && txt('docNumber',40) && txt('consent',60) && dato().updatedAt == request.time;
+      }
+      allow read: if signed() && (uid == me() || admin());
+      allow create: if signed() && uid == me() && perfil() && dato().createdAt == request.time;
+      allow update: if signed() && uid == me() && perfil() && dato().createdAt == resource.data.createdAt;
+    }
+
+    match /help_requests/{rid} {
+      function duenio() { return signed() && get(/databases/$(database)/documents/help_requests/$(rid)).data.userId == me(); }
+      allow create: if signed() && dato().userId == me() && rid.matches('[A-Za-z0-9]{20}') && request.resource.size() < 12000
+        && dato().keys().hasOnly(['userId','protocol','type','description','status','city','department','priority','assignedTo','statusAccessHash','createdAt','updatedAt','closedAt',
+             'situations','needs','waterLevel','since','where','people','vulnerable','sector','sectors','volunteersOk','reportedAt'])
+        && dato().status == 'recibido' && dato().assignedTo == null && dato().closedAt == null
+        && dato().createdAt == request.time && dato().updatedAt == request.time
+        && dato().protocol is string && dato().protocol.matches('RP-[A-Z0-9]{6}') && num('priority',1,3) && num('people',1,50) && dato().volunteersOk is bool
+        && dato().type is string && txt('type',30) && txt('description',500) && txt('city',80) && txt('department',60) && txt('waterLevel',30) && txt('since',30) && txt('where',30) && txt('sector',40) && txt('reportedAt',40)
+        && lst('situations',20) && lst('needs',20) && lst('vulnerable',20) && lst('sectors',20)
+        && dato().statusAccessHash is string && esHash(dato().statusAccessHash)
+        && getAfter(/databases/$(database)/documents/help_requests/$(rid)/private/contact).data.ownerId == me()
+        && getAfter(/databases/$(database)/documents/status_by_code/$(dato().statusAccessHash)).data.protocol == dato().protocol;
+      allow read: if (signed() && resource.data.userId == me()) || equipo();
+      allow update: if (signed() && resource.data.userId == me() && only(['description','city','department','updatedAt'])
+                          && dato().updatedAt == request.time && dato().description is string && txt('description',500) && dato().city is string && txt('city',80) && dato().department is string && txt('department',60))
+                    || (equipo() && only(['status','assignedTo','priority','updatedAt','closedAt']) && estadoPedido() && txt('assignedTo',128) && num('priority',1,3)
+                          && dato().updatedAt == request.time && (dato().closedAt == null || dato().closedAt is timestamp));
+
+      match /private/contact {
+        allow create: if signed() && dato().ownerId == me() && request.resource.size() < 8000 && dato().createdAt == request.time
+          && getAfter(/databases/$(database)/documents/help_requests/$(rid)).data.userId == me()
+          && !exists(/databases/$(database)/documents/help_requests/$(rid))
+          && dato().keys().hasOnly(['ownerId','name','phone','whatsapp','address','reference','location','nationality','country','docType','docNumber','missing','consent','network','createdAt'])
+          && dato().phone is string && dato().phone.matches('[0-9]{6,20}') && txt('whatsapp',20) && txt('name',120) && txt('address',500) && txt('reference',500)
+          && txt('nationality',20) && txt('country',10) && txt('docType',20) && txt('docNumber',40) && txt('consent',60)
+          && (dato().location == null || (dato().location is map && dato().location.lat is number && dato().location.lon is number));
+        allow read: if (signed() && resource.data.ownerId == me()) || equipo();
+        allow update: if equipo() && dato().ownerId == resource.data.ownerId && request.resource.size() < 8000;
+      }
+      match /status_history/{ev} {
+        allow read: if equipo() || duenio();
+        allow create: if equipo() && dato().keys().hasOnly(['status','publicNote','createdBy','createdAt']) && estadoPedido()
+          && dato().publicNote is string && txt('publicNote',500) && dato().createdBy == me() && dato().createdAt == request.time;
+      }
+      // aparte del historial porque la persona que pidió ayuda puede leerlo
+      match /internal_notes/{ev} {
+        allow read: if equipo();
+        allow create: if equipo() && dato().keys().hasOnly(['note','createdBy','createdAt']) && dato().note is string && txt('note',1000)
+          && dato().createdBy == me() && dato().createdAt == request.time;
+      }
+    }
+
+    // Consulta con WhatsApp + código, sin cuenta: hay que conocer el hash. Nunca se puede listar.
+    match /status_by_code/{hash} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signed() && esHash(hash) && dato().keys().hasOnly(['protocol','status','publicNote','updatedAt']) && dato().status == 'recibido'
+        && dato().publicNote == '' && dato().protocol is string && dato().protocol.matches('RP-[A-Z0-9]{6}') && dato().updatedAt == request.time;
+      allow update: if equipo() && only(['status','publicNote','updatedAt']) && estadoPedido() && dato().publicNote is string && txt('publicNote',500) && dato().updatedAt == request.time;
+      allow delete: if admin();
+    }
+
+    // Mapa y lista: sin nombre, teléfono, dirección ni ubicación. La escribe sólo el equipo.
+    match /public_requests/{rid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create, update: if equipo() && dato().keys().hasOnly(['type','status','city','department','createdAt','updatedAt']) && estadoPedido()
+        && txt('type',30) && txt('city',80) && txt('department',60);
+      allow delete: if equipo();
+    }
+
+    // recuperaciones de cuenta y otras acciones del administrador: las escribe sólo el Admin SDK (scripts/equipo)
+    match /audit_logs/{id} { allow read: if admin(); }
+
+    match /deletion_requests/{uid} {
+      allow read: if signed() && (uid == me() || admin());
+      allow create: if signed() && uid == me() && mine() && dato().keys().hasOnly(['uid','status','createdAt']) && dato().status == 'pending' && dato().createdAt == request.time;
+      allow update: if admin() && dato().uid == resource.data.uid;
     }
   }
 }

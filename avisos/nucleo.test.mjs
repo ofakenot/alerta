@@ -88,3 +88,13 @@ test('tras un reinicio no repite el corte ya avisado, pero completa el que falta
   for (const u of ['e', 'f']) L(N, u, u, ['inundada'], 900); L(N, 'g', 'g', ['aislado'], 2000);
   await N.vecinos(); assert.deepEqual(env, [['c1', 'Inundación en Central']]);
 });
+
+test('pedido con código: avisa sólo al teléfono que guardó ese hash, una vez por cambio', async () => {
+  const { N, env } = armar(), h = 'a'.repeat(64);
+  N.sub('p1', { uid: 'x', tema: 'pedido', hash: h, sub: sub() }); N.sub('p2', { uid: 'y', tema: 'pedido', hash: 'b'.repeat(64), sub: sub() });
+  assert.deepEqual([...N.hashes].length, 2);
+  await N.codigo(h, { status: 'recibido', publicNote: '' }, 2000); await N.codigo(h, { status: 'en_camino', publicNote: '' }, 900);
+  assert.equal(env.length, 0);
+  await N.codigo(h, { status: 'en_camino', publicNote: 'x' }, 3000); await N.codigo(h, { status: 'en_camino', publicNote: 'x' }, 3000);
+  assert.deepEqual(env, [['p1', 'La ayuda está en camino']]);
+});

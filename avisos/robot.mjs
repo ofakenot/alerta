@@ -64,6 +64,13 @@ async function main() {
   const corte6 = new Date(Date.now() - 6 * 3600e3).toISOString();   // los cortes se juntan en seis horas
   db.collection('publico').where('actualizado', '>', corte6).onSnapshot(s => s.docChanges().forEach(c => {
     if (c.type === 'removed') N.quitar(c.doc.id); else N.publico(c.doc.id, c.doc.data(), c.doc.updateTime.toMillis()); }), caer);
+  const oidos = new Map();   // un oído por pedido con avisos activados; se cierran cuando el teléfono se da de baja
+  const oir = () => {
+    const hs = N.hashes;
+    for (const [h, fin] of oidos) if (!hs.has(h)) { fin(); oidos.delete(h); }
+    for (const h of hs) if (!oidos.has(h)) oidos.set(h, db.doc('status_by_code/' + h).onSnapshot(d => { if (d.exists) N.codigo(h, d.data(), d.updateTime.toMillis()); }, caer));
+  };
+  oir();
   console.log('escuchando;', N.suscripciones, 'suscripciones');
   const vivo = () => yo.update(clima ? { hasta: Timestamp.now(), clima } : { hasta: Timestamp.now() });
   const tiempo = async () => {   // los avisos de la DMH que publica el otro robot (dmh-avisos.yml)
@@ -76,7 +83,7 @@ async function main() {
   const fin = Date.now() + MINUTOS * 60e3; let k = 0;
   while (Date.now() < fin) {
     await new Promise(r => setTimeout(r, +(E.PASO || 10000)));
-    await N.repartir(); await N.vecinos();
+    oir(); await N.repartir(); await N.vecinos();
     if (k % 12 === 0) await tiempo();   // cada 2 minutos
     if (++k % 30 === 0) { await vivo(); console.log(new Date().toISOString(), 'suscripciones', N.suscripciones, 'enviados', enviados, 'fallas', fallas); }
   }
