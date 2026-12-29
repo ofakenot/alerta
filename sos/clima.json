@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "28 de Diciembre, 21:58 h.",
- "leido": "2026-12-28T22:20:37-03:00",
+ "leido": "2026-12-28T22:32:16-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -104,8 +104,16 @@
     {
      "nombre": "Miércoles",
      "fecha": "30",
-     "max": "33º",
-     "min": "23º",
+     "max": "35º",
+     "min": "26º",
+     "texto": "",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "max": "29º",
+     "min": "22º",
      "texto": "",
      "icono": "tormenta"
     }
