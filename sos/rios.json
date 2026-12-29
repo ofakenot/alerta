@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-28T21:03:49-03:00",
+ "leido": "2026-12-28T21:17:26-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -9,7 +9,7 @@
    "estaciones": [
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
-     "fecha": "27-12-2026",
+     "fecha": "28-12-2026",
      "nivel": "0.96 m",
      "var": "0 cm",
      "dir": "igual"
@@ -23,10 +23,10 @@
     },
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
-     "fecha": "28-12-2026",
-     "nivel": "1.33 m",
-     "var": "-2 cm",
-     "dir": "baja"
+     "fecha": "29-12-2026",
+     "nivel": "1.36 m",
+     "var": "3 cm",
+     "dir": "sube"
     },
     {
      "nombre": "Naranjahai - Arroyos y Esteros Dpto. Cordillera",
@@ -37,16 +37,16 @@
     },
     {
      "nombre": "Alberdi",
-     "fecha": "28-12-2026",
-     "nivel": "10.58 m",
-     "var": "14 cm",
+     "fecha": "29-12-2026",
+     "nivel": "10.66 m",
+     "var": "8 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
-     "fecha": "28-12-2026",
-     "nivel": "9.54 m",
-     "var": "12 cm",
+     "fecha": "29-12-2026",
+     "nivel": "9.60 m",
+     "var": "6 cm",
      "dir": "sube"
     }
    ]
@@ -57,16 +57,16 @@
    "estaciones": [
     {
      "nombre": "Yuty - Río Tebicuary",
-     "fecha": "28-12-2026",
-     "nivel": "4.38 m",
-     "var": "-9 cm",
+     "fecha": "29-12-2026",
+     "nivel": "4.34 m",
+     "var": "-4 cm",
      "dir": "baja"
     },
     {
      "nombre": "Villa Florida - Río Tebicuary",
-     "fecha": "28-12-2026",
-     "nivel": "5.54 m",
-     "var": "-7 cm",
+     "fecha": "29-12-2026",
+     "nivel": "5.51 m",
+     "var": "-3 cm",
      "dir": "baja"
     }
    ]
@@ -77,9 +77,9 @@
    "estaciones": [
     {
      "nombre": "CNSB - San Bernardino - Dpto. Cordillera",
-     "fecha": "28-12-2026",
-     "nivel": "1.37 m",
-     "var": "7 cm",
+     "fecha": "29-12-2026",
+     "nivel": "1.40 m",
+     "var": "3 cm",
      "dir": "sube"
     }
    ]
