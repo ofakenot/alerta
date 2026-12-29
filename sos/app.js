@@ -233,7 +233,7 @@ function route(){
   if(k==='seguridad') renderSeguridad();
   if(k!=='ayuda'||S.view!=='cuenta') stopPoll();
   if(otra&&!(k==='ayuda'&&S.view==='flow')) entrar($('#t-'+k));
-  window.scrollTo(0,0); if(S.puerta) puerta();
+  window.scrollTo(0,0); if(S.puerta) puerta(); ponSalida();
   if(location.hash==='#instalar'&&!S.inst&&!standalone()){ S.inst=true; if(isIOS()&&!enApp()) globoInstalar(); else hojaInstalar(); }   // dirección del código QR
 }
 function go(tab){ if(location.hash==='#'+tab) route(); else location.hash=tab; }
@@ -501,7 +501,7 @@ async function notifyNew(){
 const blankF=()=>{ const p=store.get('me',{});
   return { dep:'',ciu:'',ref:'',coords:null,gps:'',nombre:p.nombre||'',ci:p.ci||'',tel:p.telIn||'',cc:p.cc!=null?p.cc:'595',
     nac:p.nac||'',pais:p.pais||'',doctipo:p.doctipo||'',visible:'',ppl:1,vuln:[],donde:'',
-    dir:p.dir||'',sits:[],agua:'',desde:'',dnombre:'',dedad:'',dvisto:'',needs:[],recursos:[],
+    dir:p.dir||'',sits:[],agua:'',desde:'',detalle:'',nvuln:1,manual:false,dnombre:'',dedad:'',dvisto:'',needs:[],recursos:[],
     tipoP:'',oficio:'',conRuc:'',ruc:'',razon:'',fantasia:'',orgTipo:'',rubro:'',repNombre:'',repCi:'',repCargo:'',telCorp:'',ccCorp:'595',ayudas:[],dispo:'',desc:'',dinero:'',
     ofQue:'',ofCant:'',ofEntrega:'',ofZona:'',moneda:'',monto:'',frec:'',metodo:'',recibo:'',publico:'' }; };
 const has=(F,...k)=>k.some(x=>F.sits.includes(x));
@@ -515,16 +515,17 @@ function primarySit(F){
 }
 function priority(F){
   let prio=Math.min(...D.SITS.filter(s=>F.sits.includes(s.k)).map(s=>s.p));
-  if(F.vuln.length&&prio>2) prio=2;
+  if(F.vuln.some(x=>x!=='no_aplica')&&prio>2) prio=2;
   if(['cintura','pecho'].includes(F.agua)) prio=Math.min(prio,1);
   if(F.donde==='techo') prio=1;
   return prio;
 }
-const nameOk=v=>v.trim().length>=4?'':'Escribí tu nombre y apellido.';
+const nameOk=v=>/^\S{2,}(\s+\S+)+$/.test(String(v||'').trim())?'':'Escribí tu nombre y apellido.';
 const telOk=(v,F)=>{ const n=digits(v).length, cc=F?F.cc:'595';
-  if(cc==='595') return n>=9?'':'Poné un número válido, por ejemplo 0981 123 456.';
-  if(cc==='') return n>=8?'':'Escribí el número completo con el código del país.';
-  return n>=8?'':'Poné un número válido.'; };
+  const x=normTel(v,cc).tel, bien=/^[1-9]\d{7,14}$/.test(x)&&(!x.startsWith('595')||/^595\d{8,9}$/.test(x));
+  if(cc==='595') return n>=9&&bien&&x.startsWith('595')?'':'Poné un número válido, por ejemplo 0981 123 456.';
+  if(cc==='') return n>=8&&bien?'':'Escribí el número completo con el código del país.';
+  return n>=8&&bien?'':'Poné un número válido.'; };
 const country=k=>D.COUNTRIES.find(c=>c.k===k)||D.COUNTRIES[0];
 const cname=c=>t(c.n);   // los países se traducen; departamentos y ciudades no (nombres propios)
 function docOpts(F){ return country(F.pais).docs.concat(D.FOREIGN_DOCS).map(o=>[o[0],t(o[1])]); }
@@ -549,6 +550,10 @@ const ID_STEPS=[
   {k:'ci',t:'doc',q:docQ,p:'Sólo lo recibe el organismo, para verificar damnificados. Nunca pedimos datos bancarios.',check:docCheck},
 ];
 
+/* de dónde sale el lugar del pedido: del GPS si es preciso (o la persona marcó el punto), o de la dirección escrita */
+const gpsPobre=c=>c&&!c.ajustada&&c.acc>(C.gpsMargen||200);
+const lugarDe=F=>F.coords&&!F.manual&&!gpsPobre(F.coords)&&depAt(F.coords.lon,F.coords.lat)?'gps':'manual';
+const largo=(n,m)=>v=>String(v||'').trim().length>=n?'':m;
 const dirOk=v=>String(v||'').trim().length>=5?'':'Escribí tu dirección.';
 const SINO=[['si','Sí'],['no','No']], tieneRuc=F=>F.tipoP==='con_ruc'||F.conRuc==='si';
 /* RUC: número, guion y dígito verificador (módulo 11, pesos desde 2 de derecha a izquierda). Las reglas hacen la misma cuenta. */
@@ -561,21 +566,24 @@ const FLOWS={
     {k:'gps',t:'gps',q:'Dónde estás?',p:'Necesitamos tu ubicación para encontrarte. Sólo la ve el equipo que atiende los pedidos.'},
     {k:'dep',t:'single',q:'En qué departamento?',opts:depOpts,when:F=>!F.depGps},
     {k:'ciu',t:'single',q:F=>F.dep==='asuncion'?'En qué barrio?':'En qué ciudad?',opts:F=>(D.CITIES[F.dep]||[]).map(c=>[c,c])},
-    {k:'ref',t:'text',q:'Dirección o referencia para llegar?',p:'Por ejemplo: calle y número, frente a la capilla, casa de rejas verdes.',optional:true},
+    {k:'dir',t:'text',q:'Cuál es la dirección?',p:'Calle, número y barrio o compañía. Si no hay calle, escribí el camino o el lugar.',ac:'street-address',max:300,check:largo(8,'Escribí la dirección completa.')},
+    {k:'ref',t:'text',q:'Qué referencia ayuda a llegar?',p:'Por ejemplo: frente a la capilla, casa de rejas verdes.',max:300,check:(v,F)=>lugarDe(F)==='gps'?largo(5,'Escribí una referencia para llegar.')(v):largo(15,'Sin GPS necesitamos más detalle: qué hay cerca, color de la casa, cómo se llega.')(v)},
     {k:'nombre',t:'text',q:'Cómo te llamás?',p:'Nombre y apellido.',ac:'name',check:nameOk},
     ...ID_STEPS,
     {k:'tel',t:'tel',q:'Cuál es tu WhatsApp?',p:'Es el número al que te van a llamar o escribir.',check:telOk},
-    {k:'ppl',t:'stepper',q:'Cuántas personas son?',p:'Contando con vos.'},
-    {k:'vuln',t:'multi',q:'Quiénes están con vos?',p:'Marcá todas las que correspondan.',opts:()=>D.VULN,optional:true,none:'Ninguna de estas'},
+    {k:'ppl',t:'stepper',q:'Cuántas personas son?',p:'Contando con vos.',max:()=>50},
+    {k:'vuln',t:'multi',q:'Quiénes están con vos?',p:'Marcá todas las que correspondan.',opts:()=>D.VULN},
+    {k:'nvuln',t:'stepper',q:'Cuántas necesitan cuidado especial?',p:'Bebés, niños, mayores, embarazadas, enfermas o con movilidad reducida.',max:F=>F.ppl,when:F=>F.vuln.some(x=>!['no_aplica','animales'].includes(x))},
     {k:'donde',t:'single',q:'Dónde están ahora?',opts:()=>D.DONDE},
     {k:'sits',t:'grid',q:'Qué está pasando?',p:'Podés marcar más de una.'},
-    {k:'agua',t:'single',q:'Hasta dónde llegó el agua?',opts:()=>D.AGUA,when:F=>has(F,'inundada','aislado')},
-    {k:'desde',t:'single',q:'Desde cuándo?',opts:()=>D.DESDE,when:F=>has(F,'sinluz','sinagua')},
+    {k:'detalle',t:'text',q:'Contanos qué pasa',p:'Con tus palabras: qué pasó, cómo están y qué es lo más urgente. No pongas tu nombre ni tu número acá.',max:500,check:largo(10,'Contanos un poco más, en una frase.')},
+    {k:'agua',t:'single',q:'Hasta dónde llegó el agua?',opts:()=>D.AGUA},
+    {k:'desde',t:'single',q:'Desde cuándo?',opts:()=>D.DESDE},
     {k:'dnombre',t:'text',q:'Cómo se llama la persona que falta?',when:F=>has(F,'desaparecido'),check:v=>v.trim().length>=2?'':'Escribí el nombre.'},
     {k:'dedad',t:'single',q:'Qué edad tiene, más o menos?',opts:()=>D.EDAD,when:F=>has(F,'desaparecido')},
     {k:'dvisto',t:'single',q:'Cuándo la vieron por última vez?',opts:()=>D.VISTO,when:F=>has(F,'desaparecido')},
     {k:'needs',t:'multi',q:'Qué necesitás ahora?',p:'Marcá todo lo que haga falta.',opts:()=>D.NEEDS},
-    {k:'visible',t:'single',q:'Querés que voluntarios te contacten?',p:'Sólo personas aprobadas por el equipo. Pueden ver tu nombre, WhatsApp, dirección y ubicación. Nunca tu documento.',
+    {k:'visible',t:'single',q:'Querés que voluntarios te contacten?',p:'Sólo la persona aprobada que el equipo te asigne. Puede ver tu nombre, WhatsApp, dirección y ubicación. Nunca tu documento.',
       opts:()=>[['si','Sí, que me contacten'],['no','No, sólo los organismos']]},
     {k:'review',t:'review',q:'Revisá tu pedido'}
   ],
@@ -632,11 +640,26 @@ const profileOk=p=>!!(p&&p.nombre&&p.ci&&p.telIn&&p.nac&&(p.nac==='PY'||p.doctip
 const steps=()=>FLOWS[S.flow].filter(s=>(!s.when||s.when(S.F))&&!(S.F.known&&ID_KEYS.includes(s.k)));
 function startFlow(flow,pre){ S.flow=flow; S.F=Object.assign(blankF(),pre||{}); S.F.known=flow!=='ayudar'&&profileOk(store.get('me',null));   // quien ayuda confirma su identidad siempre
   S.qi=0; S.dir=1; if(flow==='reporte') S.segView='flow'; else S.view='flow';
-  if(pre&&pre.dep&&flow==='pedido') S.qi=2; }   // "Pedir ayuda en esta zona" ya trae el departamento
+ }
 const startPedido=pre=>startFlow('pedido',pre);
 
+/* ---------- salida rápida y modo discreto ----------
+   El botón está en las pantallas con datos sensibles. Borra lo que se estaba escribiendo y sale del sitio.
+   Un pedido ya confirmado que espera señal NO se borra: la persona lo mandó y tiene que salir. */
+const SENSIBLES=['flow','confirm','cuenta','mis','codigo','buscar'], discreto=()=>store.get('discreto',false);
+function salidaRapida(){
+  S.F=null; S.contactos={}; S.pf=null; S.flow=''; S.view='home'; try{ sessionStorage.clear(); }catch(_){}
+  document.documentElement.style.visibility='hidden'; try{ history.replaceState(null,'','#alertas'); }catch(_){} location.replace(C.salida||'https://www.google.com/');
+}
+function ponSalida(){
+  let b=$('#salida'); const ver=(S.tab==='ayuda'&&SENSIBLES.includes(S.view)&&!(S.view==='flow'&&S.flow==='ayudar'))||S.tab==='seguridad';
+  if(!b){ b=document.createElement('button'); b.id='salida'; b.type='button'; b.onclick=salidaRapida; document.body.appendChild(b); }
+  b.textContent=t('Salida rápida'); b.hidden=!ver; document.documentElement.classList.toggle('sens',ver);
+  document.title=discreto()?t('Clima'):TITULO;
+}
+const TITULO=document.title;
 function renderAyuda(){
-  const el=$('#t-ayuda');
+  setTimeout(ponSalida); const el=$('#t-ayuda');
   if(S.vista!==S.view){ if(S.vista&&S.view!=='flow') entrar(el); S.vista=S.view; }
   el.dataset.v=S.view;
   if(S.view==='flow') return renderStep(el);
@@ -696,10 +719,13 @@ function renderDonar(el){
     `<div class="card list nec">${nec.map(([k,x])=>`<div class="li">${icon(k)}<span class="tx"><span class="nm">${t(x)}</span></span></div>`).join('')}</div></div><div>`+
     `<h2 class="sub">${t('En qué se usa el dinero')}</h2>`+
     (d.responsable||https(d.rendicion)?`<div class="card rv">${d.responsable?row(t('Administra el dinero'),d.responsable):''}${https(d.rendicion)?`<div><span>${t('Cuentas')}</span><span><a href="${esc(d.rendicion)}" target="_blank" rel="noopener noreferrer">${t('Ver en qué se usó')}</a></span></div>`:''}</div>`
-      :`<div class="card"><p class="small">${t('Acá se publica quién administra el dinero, cuánto se juntó y en qué se gastó.')}</p></div>`)+
+      :`<div class="card"><p class="small">${t('Acá se publica quién administra el dinero, cuánto se juntó y en qué se gastó.')}</p></div>`)+`<div id="cuentas"></div>`+
     `<div class="gpsno" style="margin-top:14px"><b>${t('Cuidado con las estafas')}</b><br>${t('Rescate Paraguay nunca te pide dinero por WhatsApp ni por teléfono. Pedir ayuda es siempre gratis.')}</div></div></div>`+
     (d.foto?`<p class="small center">${t('La foto es ilustrativa.')}</p>`:'')+footer();
   bindFooter(el);
+  // resumen publicado por el administrador: sólo totales por mes y categoría, un documento
+  if(API.on()&&navigator.onLine) API.call('resumen_dinero').then(d=>{ const box=$('#cuentas',el); if(!box||!d||!(d.rows||[]).length) return; const n=(x,m)=>`${Number(x||0).toLocaleString('es-PY')} ${m==='USD'?'USD':'Gs.'}`;
+    box.innerHTML=`<h2 class="sub">${t('Dinero recibido y entregado')}</h2><div class="card rv">${d.rows.map(x=>row(`${x.month} · ${lbl(D.RUBROS,x.category)}`,`${t('Recibido')} ${n(x.received,x.currency)} · ${t('Entregado')} ${n(x.delivered,x.currency)}`)).join('')}</div><p class="small center">${t('Publicado')} ${esc(cuandoFue(d.publishedAt))}</p>`; }).catch(()=>{});
   $$('[data-pronto]',el).forEach(b=>{ const txt=b.textContent; let k=0;
     b.onclick=()=>{ clearTimeout(k); b.textContent=t('Próximamente'); $('#pronto',el).textContent=t('Las donaciones todavía no están abiertas.'); k=setTimeout(()=>{ b.textContent=txt; },2400); }; });
   $$('[data-copia]',el).forEach(b=>b.onclick=()=>{ const v=cs[+b.dataset.copia].copiar, mal=()=>{ b.textContent=v; };
@@ -721,7 +747,7 @@ function runAction(f){
     if(pedidoAbierto()){ S.gatePre=null; avisoAbierto(); return; }
     buscarAbierto().then(ss=>{ if(ss&&S.view==='flow'&&S.flow==='pedido') avisoAbierto(); }); }
   if(f==='pedido'&&S.gatePre){ const pre=S.gatePre; S.gatePre=null; startFlow('pedido',pre); S.view='flow'; renderAyuda(); window.scrollTo(0,0); return; }
-  if(f==='buscar'){ S.F={q:''}; S.view='buscar'; }
+  if(f==='buscar') S.view='buscar';
   else if(f==='ayudar'){ S.ayLeido=false; S.view='ayudar'; }
   else if(f==='reporte'){ startFlow('reporte',S.gatePre||null); S.segView='flow'; if(S.gatePre&&S.gatePre.tipo) S.qi=1; S.gatePre=null; rerender(); window.scrollTo(0,0); return; }
   else startFlow(f);
@@ -729,6 +755,7 @@ function runAction(f){
   window.scrollTo(0,0);
 }
 function gate(f,pre){
+  if(f==='buscar'){ go('ayuda'); runAction(f); return; }   // la búsqueda la hace el equipo: no pide cuenta
   if(f==='pedido'){ if(API.on()&&navigator.onLine) API.call('entrar_anonimo').catch(()=>{}); go('ayuda'); S.gatePre=pre||null; runAction(f); return; }   // sin cuenta ni formulario previo
   if(f==='ayudar'?conGoogle():logged()){ S.gatePre=pre||null; runAction(f); return; }
   S.gateNext=f; S.gatePre=pre||null; S.view='login'; go('ayuda'); renderAyuda(); window.scrollTo(0,0);
@@ -754,6 +781,12 @@ function renderLogin(el){
   bindFooter(el); bindCuenta(el); if(ayuda) bindGoogle(el);
 }
 
+/* primera pregunta sin responder o mal respondida; también revisa la identidad que ya estaba guardada */
+function faltante(){
+  const F=S.F, mal=s=>s.t==='gps'?!(F.gps==='ok'||F.manual):['text','doc','tel'].includes(s.t)?!!((!s.optional||F[s.k])&&s.check&&s.check(F[s.k],s.t==='tel'?{cc:F[s.cc||'cc']}:F)):s.optional?false:s.t==='single'?!F[s.k]:s.t==='multi'||s.t==='grid'?!F[s.k].length:false;
+  if(F.known&&FLOWS[S.flow].filter(s=>ID_KEYS.includes(s.k)&&(!s.when||s.when(F))).some(mal)) F.known=false;
+  return steps().findIndex(mal);
+}
 function next(){ const st=steps(); if(S.qi<st.length-1){ S.qi++; S.dir=1; rerender(); window.scrollTo(0,0); } }
 function back(){ if(S.qi>0){ S.qi--; S.dir=-1; rerender(); window.scrollTo(0,0); } else if(S.flow==='reporte'){ S.segView='home'; renderSeguridad(); } else if(S.flow==='registro'){ S.view='login'; renderAyuda(); } else { S.view='home'; renderAyuda(); } }
 
@@ -770,19 +803,19 @@ function renderStep(el){
 
   if(s.t==='gps'){
     // obligatoria: sin permiso no se sigue; la lista aparece sólo si el teléfono no logra ubicarse
-    const M={denegada:['Falta tu permiso para la ubicación','Activá la ubicación del teléfono, permitila para esta página en el navegador y tocá de nuevo.'],
-      falla:['Tu teléfono no logró ubicarse','Probá de nuevo cerca de una ventana o afuera. Si no funciona, elegí el lugar de la lista.']}[F.gps];
+    const M={denegada:['Falta tu permiso para la ubicación','Permitila en el navegador y probá de nuevo. Si no podés, seguí y escribí la dirección completa.'],
+      falla:['Tu teléfono no logró ubicarse','Probá de nuevo cerca de una ventana o afuera. Si no funciona, seguí y escribí la dirección completa.']}[F.gps];
     if(F.gps==='ok'){
-      const enPy=!!depAt(F.coords.lon,F.coords.lat);
+      const enPy=!!depAt(F.coords.lon,F.coords.lat), pobre=enPy&&gpsPobre(F.coords);
       body=`<div class="card pymap">${mapaPy(F.coords,enPy)}<p><b>${enPy?esc(depName(F.dep)):t('Tu ubicación aparece fuera de Paraguay')}</b><br>`+
           `<span class="small">${enPy?(F.coords.ajustada?t('Punto marcado por vos en el mapa'):`${t('Precisión:')} ${F.coords.acc} m`):t('Si pedís ayuda para alguien que está en Paraguay, seguí y elegí el lugar de la lista.')}</span></p></div>`+
-        `<div id="calle"></div>`+(enPy?`<button class="lnk" id="verCalle" type="button" style="margin:10px auto 0;display:flex">${t('Ver la calle y marcar el punto exacto')}</button>`:'');
-      foot=`<button class="btn" id="go">${t(enPy?'Sí, estoy acá':'Seguir')}</button>`+
+        (pobre?`<div class="gpsno" style="margin-top:12px"><b>${t('La señal del GPS es débil')}</b><br>${t('Marcá el punto exacto en el mapa, actualizá tu ubicación o seguí y escribí la dirección completa.')}</div>`:'')+`<div id="calle"></div>`+(enPy?`<button class="lnk" id="verCalle" type="button" style="margin:10px auto 0;display:flex">${t('Ver la calle y marcar el punto exacto')}</button>`:'');
+      foot=`<button class="btn" id="go">${t(pobre?'Seguir y escribir la dirección':enPy?'Sí, estoy acá':'Seguir')}</button>`+
         (enPy?`<button class="btn ghost" id="noaca" style="margin-top:10px">${t('No, elegir de la lista')}</button>`:'')+
         `<button class="lnk" id="otra" type="button" style="margin:10px auto 0;display:flex">${t('Actualizar mi ubicación')}</button>`;
     }else body=(M?`<div class="gpsno" role="alert"><b>${t(M[0])}</b><br>${t(M[1])}</div>`:'')+
-      `<div class="opts">`+opt('gps',M?'Probar de nuevo':'Compartir mi ubicación','Obligatorio para pedir ayuda',false,false)+
-      (F.gps==='falla'?opt('manual','Elegir de la lista','',false,false):'')+`</div>`+
+      `<div class="opts">`+opt('gps',M?'Probar de nuevo':'Compartir mi ubicación','Así te encuentran más rápido',false,false)+
+      (['falla','denegada'].includes(F.gps)?opt('manual','Seguir y escribir la dirección','',false,false):'')+`</div>`+
       `<div class="card pymap" style="margin-top:14px">${mapaPy(null)}</div>`+
       `<div class="sos" style="margin-top:18px">${t('Peligro de vida ahora?')} <a href="tel:${esc(C.emergencyTel)}">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div>`;
   }else if(s.t==='single'){
@@ -812,13 +845,15 @@ function renderStep(el){
     body=`<input class="field" id="in" ${attr} value="${esc(F[s.k])}"><div class="err" id="err"></div>`;
     foot=`<button class="btn" id="go">${t(s.optional&&!F[s.k]?'Saltar':'Siguiente')}</button>`;
   }else if(s.t==='stepper'){
-    body=`<div class="stepper"><button type="button" id="pm" aria-label="${t('Una persona menos')}">${icon('minus')}</button><output id="ppl">${F.ppl}</output><button type="button" id="pp" aria-label="${t('Una persona más')}">${icon('plus')}</button></div>`;
+    body=`<div class="stepper"><button type="button" id="pm" aria-label="${t('Una persona menos')}">${icon('minus')}</button><output id="ppl">${F[s.k]=Math.min(F[s.k]||1,s.max(F))}</output><button type="button" id="pp" aria-label="${t('Una persona más')}">${icon('plus')}</button></div>`;
     foot=`<button class="btn" id="go">${t('Siguiente')}</button>`;
   }else if(s.t==='review'){
     body=`<div class="card rv">${reviewRows(F)}</div>`+
-      `<label class="agree"><input type="checkbox" id="agree"${F.agree?' checked':''}><span>${t('Declaro que la información es verdadera y acepto los')} <button type="button" class="tl" data-terms>${t('términos de uso y privacidad')}</button>.</span></label>`+
+      `<label class="agree"><input type="checkbox" id="agree"${F.agree?' checked':''}><span>${t(S.flow==='pedido'?'Confirmo que los datos son verdaderos. Entiendo que un pedido falso perjudica a personas que necesitan ayuda y puede ser informado a las autoridades competentes. Acepto los':'Declaro que la información es verdadera y acepto los')} <button type="button" class="tl" data-terms>${t('términos de uso y privacidad')}</button>.</span></label>`+
+      (S.flow==='pedido'?[['c1','Acepto que el equipo me llame o me escriba por WhatsApp para confirmar el pedido.'],['c2','Acepto que mi teléfono y mi dirección se compartan sólo con el equipo asignado.']].map(([k,x])=>`<label class="agree"><input type="checkbox" id="${k}"${F[k]?' checked':''}><span>${t(x)}</span></label>`).join('')+`<p class="small" style="margin:10px 4px 0">${t('Antes de mandar a alguien, el equipo te llama o te escribe para confirmar. Si hay peligro ahora, llamá al 911.')}</p>`:'')+
       (S.flow==='ayudar'&&S.F.antes==='approved'?`<p class="small" style="margin:8px 4px 0">${t('Si cambiaste tu identidad, el RUC o lo del dinero, tu registro vuelve a revisión y dejás de ver contactos hasta que te aprueben.')}</p>`:'')+
       (S.flow==='pedido'?`<p class="small" style="margin:8px 4px 0">${t('Al enviar también guardamos tu dirección IP y la zona aproximada, para detectar pedidos falsos.')}</p>`:'');
+    if(S.flow==='pedido') body=body.replace('<label class="agree">',`<div class="card priv"><b>${t('Qué guardamos y quién lo ve')}</b><ul><li>${t('Tu nombre, WhatsApp, documento, dirección, ubicación y lo que necesitás.')}</li><li>${t(F.visible==='si'?'Lo ve el equipo. La persona aprobada que te asignen ve tu contacto, nunca tu documento.':'Lo ve sólo el equipo y el organismo que te atiende.')}</li><li>${t('Cada vez que alguien abre tu contacto queda registrado.')}</li><li>${t('Tu contacto se borra')} ${C.retencionDias||90} ${t('días después de cerrar el pedido.')}</li></ul></div><label class="agree">`);
     foot=`<button class="btn" id="send">${t(S.flow==='pedido'?'Enviar pedido':S.flow==='reporte'?'Enviar reporte':S.flow==='registro'?'Guardar':'Enviar mi registro')}</button>`;
   }
 
@@ -828,14 +863,16 @@ function renderStep(el){
     body+`<div class="bot-foot">${foot}</div></div></div>`;
   $('.back',el).onclick=back;
 
+  if(S.flow==='pedido'&&s.t!=='gps') $('.bot-foot',el).insertAdjacentHTML('beforeend',`<p class="small center" style="margin-top:14px">${t('Peligro de vida ahora?')} <a href="tel:${esc(C.emergencyTel)}" style="color:var(--red);font-weight:600">${t('Llamá al')} ${esc(C.emergencyTel)}</a> · <a href="#911" style="color:var(--blue)">${t('Otros números')}</a></p>`);
+  if(S.falta){ S.falta=false; const e=$('#err'); if(e) e.textContent=t(s.check(F[s.k],s.t==='tel'?{cc:F[ck]}:F)); else $('.say>div',el).insertAdjacentHTML('beforeend',`<p class="err" role="alert">${t('Falta responder esta pregunta.')}</p>`); }
   const opts=$$('.opt',el);
   if(s.t==='gps'){
     if(opts[0]) opts[0].onclick=()=>locate(opts[0]);
-    if(opts[1]) opts[1].onclick=()=>{ F.depGps=false; next(); };
+    if(opts[1]) opts[1].onclick=()=>{ F.depGps=false; F.manual=true; next(); };
     if(F.gps==='ok'){
       const dep=depAt(F.coords.lon,F.coords.lat);
-      $('#go').onclick=()=>{ if(dep) F.coords.confirmada=true; else F.coords.fuera=true; F.depGps=!!dep; next(); };
-      const no=$('#noaca'); if(no) no.onclick=()=>{ F.coords.confirmada=false; F.depGps=false; F.dep=''; F.ciu=''; next(); };
+      $('#go').onclick=()=>{ F.manual=!dep||!!gpsPobre(F.coords); if(dep) F.coords.confirmada=true; else F.coords.fuera=true; F.depGps=!!dep; next(); };
+      const no=$('#noaca'); if(no) no.onclick=()=>{ F.coords.confirmada=false; F.coords.fuera=true; F.manual=true; F.depGps=false; F.dep=''; F.ciu=''; next(); };
       const o=$('#otra'); o.onclick=()=>locate(o);
       const v=$('#verCalle'); if(v) v.onclick=()=>{ v.remove(); calle($('#calle'),F); };
     }
@@ -851,8 +888,9 @@ function renderStep(el){
       else go.disabled=!n;
       const sos=$('#sos911'); if(sos) sos.hidden=!F.sits.some(k=>D.SITS.find(x=>x.k===k).p===1); };
     opts.forEach(b=>b.onclick=()=>{ const v=b.dataset.v, a=F[s.k], i=a.indexOf(v);
-      i>=0?a.splice(i,1):a.push(v); b.classList.toggle('on',i<0); b.setAttribute('aria-pressed',i<0); upd(); });
-    go.onclick=()=>{ if(s.k==='sits'){ if(!has(F,'inundada','aislado')) F.agua=''; if(!has(F,'sinluz','sinagua')) F.desde='';
+      if(i>=0) a.splice(i,1); else{ if(v==='no_aplica') a.length=0; else if(a.includes('no_aplica')) a.splice(a.indexOf('no_aplica'),1); a.push(v); }   // "Ninguna de estas" no se combina
+      opts.forEach(o=>{ const on=a.includes(o.dataset.v); o.classList.toggle('on',on); o.setAttribute('aria-pressed',on); }); upd(); });
+    go.onclick=()=>{ if(s.k==='sits'){
       if(!has(F,'desaparecido')){ F.dnombre=''; F.dedad=''; F.dvisto=''; } } next(); };
     upd();
   }else if(s.t==='text'||s.t==='doc'||s.t==='tel'){
@@ -866,14 +904,15 @@ function renderStep(el){
     setTimeout(()=>inp.focus({preventScroll:true}),320);
   }else if(s.t==='stepper'){
     const out=$('#ppl');
-    $('#pm').onclick=()=>{ F.ppl=Math.max(1,F.ppl-1); out.textContent=F.ppl; };
-    $('#pp').onclick=()=>{ F.ppl=Math.min(50,F.ppl+1); out.textContent=F.ppl; };
+    $('#pm').onclick=()=>{ F[s.k]=Math.max(1,F[s.k]-1); out.textContent=F[s.k]; };
+    $('#pp').onclick=()=>{ F[s.k]=Math.min(s.max(F),F[s.k]+1); out.textContent=F[s.k]; };
     $('#go').onclick=next;
   }else if(s.t==='review'){
     const send=$('#send'), ag=$('#agree');
-    const upd=()=>{ F.agree=ag.checked; send.disabled=!ag.checked; if(ag.checked&&S.flow==='pedido') API.red(); }; ag.onchange=upd; upd();
+    const c=S.flow==='pedido'?[ag,$('#c1'),$('#c2')]:[ag], hora=(k,x)=>{ F[k]=x.checked?F[k]||new Date().toISOString():''; };
+    const upd=()=>{ F.agree=ag.checked; if(c[1]){ hora('verdad',ag); hora('c1',c[1]); hora('c2',c[2]); } send.disabled=!c.every(x=>x.checked); if(ag.checked&&S.flow==='pedido') API.red(); }; c.forEach(x=>x.onchange=upd); upd();
     bindFooter(el);
-    send.onclick=()=>{ if(!F.agree) return; ({pedido:submitPedido,ayudar:submitAyudar,reporte:submitReporte,registro:submitRegistro})[S.flow](); };
+    send.onclick=()=>{ if(!F.agree) return; const f=S.flow==='pedido'||S.flow==='ayudar'?faltante():-1; if(f>=0){ S.qi=f; S.dir=-1; S.falta=true; rerender(); window.scrollTo(0,0); return; } ({pedido:submitPedido,ayudar:submitAyudar,reporte:submitReporte,registro:submitRegistro})[S.flow](); };
   }
 }
 function reviewRows(F){
@@ -883,7 +922,9 @@ function reviewRows(F){
     r.push([t('Servicio'),t(D.SECTORS[primarySit(F).s].n)]);
     r.push([t('Lugar'),[F.ciu,depName(F.dep)].filter(Boolean).join(', ')]);
     r.push([t('Personas'),String(F.ppl)]);
-    if(F.agua) r.push([t('Agua'),lbl(D.AGUA,F.agua)]);
+    if(F.vuln.length) r.push([t('Hay'),F.vuln.map(v=>lbl(D.VULN,v)).join(', ')]);
+    r.push([t('Dirección'),[F.dir,F.ref].join('. ')]); r.push([t('Ubicación'),t(lugarDe(F)==='gps'?'Con el GPS del teléfono':'Escrita, sin GPS')]); r.push([t('Detalle'),F.detalle]);
+    if(F.agua) r.push([t('Agua'),lbl(D.AGUA,F.agua)]); r.push([t('Desde'),lbl(D.DESDE,F.desde)]);
     if(F.dnombre) r.push([t('Persona que falta'),F.dnombre]);
     r.push([t('Necesitás'),F.needs.map(v=>lbl(D.NEEDS,v)).join(', ')]);
     r.push([t('Voluntarios'),t(F.visible==='si'?'Pueden contactarte':'Sólo organismos')]);
@@ -908,11 +949,11 @@ function reviewRows(F){
   return r.map(([k,v])=>row(k,v)).join('');
 }
 function locate(btn){
-  const F=S.F, fin=g=>{ if(S.F!==F) return; F.gps=g; if(g!=='ok') F.coords=null; if(g!=='ok') F.depGps=false; S.dir=1; rerender(); };
+  const F=S.F, fin=g=>{ if(S.F!==F) return; F.gps=g; if(g!=='ok'){ F.coords=null; F.depGps=false; } S.dir=1; rerender(); };
   if(!('geolocation' in navigator)){ fin('falla'); return; }
   btn.disabled=true; if(btn.classList.contains('opt')) btn.classList.add('on'); (btn.querySelector('small')||btn).textContent=t('Buscando…');
   const ok=p=>{
-    F.coords={lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)};
+    F.coords={lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),at:new Date(p.timestamp||Date.now()).toISOString()}; F.manual=false;
     const k=depAt(F.coords.lon,F.coords.lat); if(k&&k!==F.dep){ F.dep=k; F.ciu=''; }
     fin('ok'); };
   const pos=(mal,o)=>navigator.geolocation.getCurrentPosition(ok,e=>e.code===1?fin('denegada'):mal(),o);
@@ -940,7 +981,7 @@ function calle(box,F){
   m.onclick=e=>{ if(e.target.closest('a')) return; const b=m.getBoundingClientRect(), gx=L+e.clientX-b.left, gy=A+e.clientY-b.top;
     const nu={lat:+(Math.atan(Math.sinh(Math.PI*(1-2*gy/T/n)))*180/Math.PI).toFixed(6),lon:+(gx/T/n*360-180).toFixed(6)}, k=depAt(nu.lon,nu.lat); if(!k) return;
     if(k!==F.dep){ F.dep=k; F.ciu=''; }
-    F.coords=Object.assign({},c,nu,{ajustada:true,gps:c.gps||{lat:c.lat,lon:c.lon}});
+    F.coords=Object.assign({},c,nu,{ajustada:true,fuera:false,gps:c.gps||{lat:c.lat,lon:c.lon}});
     S.dir=1; rerender(); const v=document.querySelector('#t-ayuda #verCalle'); if(v){ v.click(); document.querySelector('#t-ayuda #calle').scrollIntoView({block:'center'}); } };
 }
 function depAt(lon,lat){
@@ -950,18 +991,25 @@ function depAt(lon,lat){
     for(const p of polys) if(pip(p[0])) return D.slug(d.n); }
   return null;
 }
-function submitPedido(){
-  if(!S.F.coords&&S.F.gps!=='falla'){ S.qi=0; S.dir=-1; rerender(); window.scrollTo(0,0); return; }   // la ubicación es obligatoria
-  const F=S.F, sit=primarySit(F), sec=D.SECTORS[sit.s], t=normTel(F.tel,F.cc), chosen=D.SITS.filter(s=>F.sits.includes(s.k));
-  finish({ id:'RP-'+azar(6,CLARAS), rid:azar(20,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'), codigo:codigoNuevo(), type:'pedido', ts:new Date().toISOString(),
+const ALFA='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+async function submitPedido(){
+  const F=S.F, bt=$('#t-ayuda #send');
+  /* la lectura del GPS se renueva al enviar si ya tiene más de 2 minutos; si no responde vale la anterior, con su hora */
+  if(lugarDe(F)==='gps'&&!F.coords.ajustada&&Date.now()-Date.parse(F.coords.at)>120000){
+    if(bt){ bt.disabled=true; bt.textContent=t('Enviando…'); }
+    const p=await new Promise(r=>navigator.geolocation.getCurrentPosition(r,()=>r(null),{enableHighAccuracy:true,timeout:6000,maximumAge:0})); if(S.F!==F) return;
+    if(p&&p.coords.accuracy<=(C.gpsMargen||200)&&depAt(p.coords.longitude,p.coords.latitude)===F.dep) Object.assign(F.coords,{lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),at:new Date(p.timestamp||Date.now()).toISOString()});
+  }
+  const sit=primarySit(F), sec=D.SECTORS[sit.s], t=normTel(F.tel,F.cc), chosen=D.SITS.filter(s=>F.sits.includes(s.k));
+  finish({ id:'RP-'+azar(6,CLARAS), rid:azar(20,ALFA), codigo:codigoNuevo(), type:'pedido', ts:new Date().toISOString(),
     sit:sit.k, sitLabel:sit.t, sits:chosen.map(s=>s.k), sitLabels:chosen.map(s=>s.t),
     prio:priority(F), sector:sit.s, sectorNombre:sec.n,
     needs:F.needs.slice(), agua:F.agua||null, desde:F.desde||null,
     desaparecido:has(F,'desaparecido')?{nombre:F.dnombre.trim(),edad:F.dedad||null,visto:F.dvisto||null}:null,
-    dep:depName(F.dep), ciu:F.ciu, ref:F.ref.trim(), coords:F.coords, gpsFalla:!F.coords,
+    dep:depName(F.dep), ciu:F.ciu, ref:F.ref.trim(), coords:F.coords, fuente:lugarDe(F), detalle:F.detalle.trim(), aceptos:{verdad:F.verdad,contacto:F.c1,compartir:F.c2},
     sectores:[...new Set(chosen.map(s=>s.s))],
-    nombre:F.nombre.trim(), dir:(F.dir||'').trim()||null, ...idPayload(F), tel:t.tel, telLocal:t.local,
-    ppl:F.ppl, vuln:F.vuln.slice(), donde:F.donde||null, visibleVoluntarios:F.visible==='si'&&priority(F)>1,
+    nombre:F.nombre.trim(), dir:F.dir.trim(), ...idPayload(F), tel:t.tel, telLocal:t.local,
+    ppl:F.ppl, vuln:F.vuln.slice(), nvuln:F.vuln.some(x=>!['no_aplica','animales'].includes(x))?Math.min(F.nvuln||1,F.ppl):0, donde:F.donde||null, visibleVoluntarios:F.visible==='si'&&priority(F)>1,
     consentimiento:true, terminos:D.TERMS_DATE, sent:false },chosen.map(s=>s.t).join(', '));
 }
 function idPayload(F){ const t=F.doctipo||'ci';
@@ -1105,6 +1153,10 @@ function waCodigo(id){
 }
 function renderConfirm(el){
   const {p,state}=S.last;
+  if(state==='cupo'||state==='rechazado'){   // no se registró: se dice claro y se muestra a quién llamar
+    el.innerHTML=`<div class="card done" style="margin-top:12px"><div class="gpsno" role="alert"><b>${t('Este pedido no se registró')}</b><br>${t(state==='cupo'?'Ya hiciste 6 pedidos en 24 horas. Los que enviaste siguen activos.':'No pudimos registrarlo por la app.')}</div><p class="small" style="margin:14px 0">${t('Si necesitás ayuda, llamá ahora.')}</p>${callButtons(p.sector)}</div>`+
+      `<h2 class="sub">${t('Contacto directo')}</h2>`+contactsHtml()+`<button class="btn ghost" id="home" style="margin-top:6px">${t('Volver al inicio')}</button>`+footer();
+    bindFooter(el); $('#home').onclick=()=>{ S.view='home'; S.F=null; renderAyuda(); window.scrollTo(0,0); }; return; }
   // Nunca decimos que un organismo ya lo tiene: eso sólo lo confirma el equipo al cambiar el estado.
   const st=state==='sent'
     ? `<div class="state ok">${icon('check-circle')}<span>${t(p.type==='pedido'?'Tu pedido quedó registrado en Rescate Paraguay.':'Enviado.')}</span></div>`
@@ -1151,7 +1203,7 @@ async function flush(id){
   if(!API.on()) return 'local';
   if(!navigator.onLine){ bgSync(); return 'queued'; }
   if(!flushing) flushing=(async()=>{
-    const sent=[], dup=[];
+    const sent=[], dup=[], no={};
     for(const p of await qAll()){
       try{ const r=await API.call('submit_record',{p}); await qDel(p.id); sent.push(p.id);
         if(r&&r.token){ const ss=store.get('session',null); if(ss&&ss.id===p.id){ ss.token=r.token; store.set('session',ss); } }
@@ -1161,12 +1213,14 @@ async function flush(id){
           await qDel(p.id); store.set('hist',store.get('hist',[]).filter(h=>h.id!==p.id)); dup.push(p.id);
           const ss=store.get('session',null); if(ss&&ss.id===p.id){ store.set('session',null); await buscarAbierto(); }
           continue; }
+        if(e.motivo){ no[p.id]=e.motivo; if(e.motivo==='cupo'){ await qDel(p.id); store.set('hist',store.get('hist',[]).filter(h=>h.id!==p.id)); const ss=store.get('session',null); if(ss&&ss.id===p.id) store.set('session',null); } continue; }
         if(!e.status||e.status>=500) break; }
     }
-    markSent(sent); sent.dup=dup; return sent;
+    markSent(sent); sent.dup=dup; sent.no=no; return sent;
   })().finally(()=>{ flushing=null; });
   const sent=await flushing;
   if(id&&sent.dup.includes(id)) return 'activo';
+  if(id&&sent.no[id]) return sent.no[id];
   if(id&&!sent.includes(id)){ bgSync(); return 'queued'; }
   return 'sent';
 }
@@ -1306,6 +1360,7 @@ function openMenu(){
         (standalone()?'':`<button class="li" data-m="install"><span class="tx"><span class="nm">${t('Descargar la app')}</span></span>${icon('chevron','chev')}</button>`)+
         `<button class="li" data-m="terms"><span class="tx"><span class="nm">${t('Términos y privacidad')}</span></span>${icon('chevron','chev')}</button>`+
       `</div>`+
+      `<button class="card act" id="mdis" type="button" role="switch" aria-checked="${discreto()}" style="margin-top:12px"><span class="tx"><b>${t('Modo discreto')}: ${t(discreto()?'activado':'desactivado')}</b><span>${t('Oculta tu pedido en la portada y los avisos no dicen de qué se trata.')}</span></span></button>`+
       `<div class="eyebrow" style="padding-top:18px">${t('Contacto')}</div>`+
       `<div class="card list minor">`+
         `<a class="li" href="${IG}" target="_blank" rel="noopener"><span class="tx"><span class="nm">Instagram</span><span class="sb">@rescate.py</span></span>${icon('chevron','chev')}</a>`+
@@ -1315,6 +1370,7 @@ function openMenu(){
       `<p class="small muted" style="margin-top:8px">${t('Una iniciativa tecnológica de OPRO')} · ${t('No reemplaza al 911.')}</p>`+
     `</div>`);
   const sh=$('#sheet');
+  $('#mdis').onclick=()=>{ store.set('discreto',!discreto()); close(); if(pushOn('pedido')) pushSub('pedido').catch(()=>{}); renderAyuda(); ponSalida(); };
   $$('[data-lang]',sh).forEach(b=>b.onclick=()=>{ I.setLang(b.dataset.lang); close(); relang(); });
   $$('[data-m]',sh).forEach(b=>b.onclick=()=>{ const m=b.dataset.m; close();
     if(m==='perfil'){ S.view='perfil'; S.pf=null; go('ayuda'); renderAyuda(); }
@@ -1333,33 +1389,29 @@ function relang(){
 }
 
 /* ---------- localizar a un conocido ---------- */
+/* La búsqueda la hace el equipo: acá nunca se ve si alguien pidió ayuda, dónde está ni su número. */
 function renderBuscar(el){
-  const F=S.F;
+  const me=store.get('me',{}), cc0=me.cc!=null?me.cc:'595';
   el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div>`+
-    `<div class="q"><div class="say"><div><h1>${t('A quién buscás?')}</h1>`+
-    `<p class="small">${t('Escribí el nombre completo o el número de WhatsApp de la persona.')}</p></div></div>`+
-    `<input class="field" id="in" autocomplete="off" placeholder="${t('Nombre o 0981 123 456')}" value="${esc(F.q||'')}">`+
-    `<div class="err" id="err"></div><button class="btn" id="go" style="margin-top:6px">${t('Buscar')}</button>`+
-    `<div id="res" style="margin-top:20px"></div>`+
-    `<p class="small center" style="margin-top:18px">${t('Por seguridad, la ubicación de cada persona sólo la ven los organismos públicos. Acá ves si se registró y cómo está.')}</p>`+
-    `</div></div>`;
+    `<div class="q"><div class="say"><div><h1>${t('Localizar a un conocido')}</h1>`+
+    `<p class="small">${t('Contanos a quién buscás. El equipo intenta ubicar a esa persona y le pregunta si quiere que te avisemos. No damos su teléfono ni su ubicación.')}</p></div></div><div id="misb"></div>`+
+    `<form id="flo" class="form" novalidate>`+campo('bper','Nombre y apellido de la persona','autocapitalize="words" autocomplete="off" maxlength="120"')+
+      campo('btel','Su WhatsApp, si lo sabés','type="tel" inputmode="tel" autocomplete="off" maxlength="20"')+campo('brel','Qué relación tenés con esa persona','maxlength="80" autocomplete="off"')+
+      campo('blug','Dónde la viste o hablaste por última vez','maxlength="200" autocomplete="off"')+
+      campo('bnom','Tu nombre y apellido',`autocomplete="name" autocapitalize="words" maxlength="120" value="${esc(me.nombre||'')}"`)+
+      `<label class="fl"><span>${t('Tu WhatsApp')}</span></label><div class="telrow"><select class="field cc" id="bcc" aria-label="${t('Código de país')}">${D.COUNTRIES.filter(c=>c.cc).map(c=>`<option value="${c.cc}"${c.cc===cc0?' selected':''}>+${c.cc} ${esc(cname(c))}</option>`).join('')}<option value=""${cc0===''?' selected':''}>${t('Otro país')}</option></select>`+
+      `<input class="field" id="bmio" type="tel" inputmode="tel" autocomplete="tel" aria-label="${t('Tu WhatsApp')}" value="${esc(me.telIn||'')}"></div><p class="err" id="e-bmio" role="alert"></p>`+
+      `<p class="small err" id="e-gen" role="alert"></p><button class="btn" type="submit">${t('Pedir al equipo que la busque')}</button></form>`+
+    `<div class="sos" style="margin-top:18px">${t('Si creés que está en peligro, no esperes: llamá al')} <a href="tel:${esc(C.emergencyTel)}">${esc(C.emergencyTel)}</a></div></div></div>`;
   $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); };
-  const inp=$('#in'), err=$('#err'), res=$('#res');
-  const run=async()=>{
-    const q=inp.value.trim(); F.q=q; err.textContent='';
-    const isTel=digits(q).length>=9, isName=q.replace(/[^a-záéíóúñü ]/gi,'').trim().split(/\s+/).length>=2;
-    if(!isTel&&!isName){ err.textContent=t('Escribí nombre y apellido, o un número de WhatsApp completo.'); return; }
-    if(!API.on()){ res.innerHTML=`<div class="state q">${icon('info')}<span>${t('La búsqueda se activa cuando la app esté conectada al sistema de los organismos.')}</span></div>`; return; }
-    if(!navigator.onLine){ res.innerHTML=`<div class="state q">${icon('wifi-off')}<span>${t('Necesitás conexión para buscar.')}</span></div>`; return; }
-    res.innerHTML=`<p class="small center">${t('Buscando…')}</p>`;
-    try{
-      const list=((await API.call('search_people',{q:isTel?normTel(q).tel:q}))||[]).slice(0,20);
-      res.innerHTML=list.length?`<div class="card list">${list.map(personRow).join('')}</div>`
-        :`<div class="state q">${icon('info')}<span>${t('No encontramos registros con ese dato. Puede que todavía no se haya registrado.')}</span></div>`;
-    }catch(_){ res.innerHTML=`<div class="state q">${icon('info')}<span>${t('No pudimos buscar ahora. Probá de nuevo en unos minutos.')}</span></div>`; }
-  };
-  $('#go').onclick=run; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); run(); } };
-  setTimeout(()=>inp.focus({preventScroll:true}),300);
+  const v=id=>$('#'+id,el).value.trim(), box=$('#misb');
+  const mias=()=>{ if(!API.on()||!API.user()||!navigator.onLine) return; API.call('mis_busquedas').then(l=>{ if(!box.isConnected||!l.length) return;
+    box.innerHTML=`<h2 class="sub" style="margin-top:0">${t('Tus búsquedas')}</h2><div class="card list" style="margin-bottom:18px">${l.sort((x,y)=>String(y.createdAt).localeCompare(String(x.createdAt))).map(x=>`<div class="li"><span class="tx"><span class="nm">${esc(x.person)}</span><span class="sb">${t(D.BUSQUEDA[x.status]||D.BUSQUEDA.pending)} · ${esc(cuandoFue(x.updatedAt))}</span>${x.publicNote?`<span class="sb">${esc(x.publicNote)}</span>`:''}</span></div>`).join('')}</div>`; }).catch(()=>{}); };
+  enviarForm(el,'#flo',()=>({ bper:v('bper').length>=4?'':'Escribí nombre y apellido.', btel:!v('btel')||digits(v('btel')).length>=8?'':'Poné un número válido.', brel:'', blug:'', bnom:nameOk(v('bnom')), bmio:telOk(v('bmio'),{cc:v('bcc')}) }),
+    async()=>{ await API.call('localizar',{id:azar(20,ALFA),persona:v('bper'),personaTel:v('btel')?normTel(v('btel'),'595').tel:null,relacion:v('brel'),lugar:v('blug'),nombre:v('bnom'),tel:normTel(v('bmio'),v('bcc')).tel});
+      ['bper','btel','brel','blug'].forEach(k=>{ $('#'+k,el).value=''; }); mias(); window.scrollTo(0,0);
+      avisoCuenta('El equipo recibió tu búsqueda','La respuesta aparece en esta misma pantalla. Puede demorar.'); });
+  mias();
 }
 /* El servidor devuelve sólo esto (nunca coordenadas, dirección ni documento):
    { nombre, estado:'recibido'|'derivado'|'en_atencion'|'ayudado', ts, dep, organismo?, situacion? } */
@@ -1453,7 +1505,7 @@ function avatar(me,size){
     :`<span class="avt ini" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.4)}px">${esc(ini)||icon('user')}</span>`;
 }
 function sessionCard(){
-  const ss=store.get('session',null); if(!ss) return '';
+  const ss=store.get('session',null); if(!ss||discreto()) return '';   // en modo discreto se llega por Mis pedidos
   const E=estadoDe(ss);
   return `<button class="card act mine" data-f="cuenta">`+
     `<span class="tx"><b>${t('Tu pedido de rescate')}</b><span>${esc(ss.id)} · ${esc(t(unsent(ss.id)?'Todavía sin enviar':E.t))}${ss.at?' · '+esc(ago(ss.at)):''}</span></span>${icon('chevron','chev')}</button>`;
@@ -1530,14 +1582,35 @@ async function renderMis(el){
     `<span class="sb">${esc(p.id)} · ${esc(p.ts?cuandoFue(p.ts):'')}</span></span><span class="pill">${t(p.sin?'Todavía sin enviar':(ESTADOS[p.estado]||ESTADOS.recibido).t)}</span></button>`).join('')+`</div>`;
   $$('[data-i]',box).forEach(b=>b.onclick=()=>{ const p=l[+b.dataset.i]; if(p.sin||p.viejo){ S.view='cuenta'; renderAyuda(); } else { S.detalle=p; renderDetalle(el); } window.scrollTo(0,0); });
 }
+/* la persona cuenta si recibió la ayuda. El estado lo cambia el equipo, que ve esto primero. */
+async function pintarOpinion(box,p){
+  if(!box||!p.rid||p.estado==='recibido') return; let o=null; try{ o=await API.call('opinion',{rid:p.rid}); }catch(_){ return; } if(!box.isConnected) return;
+  const fin=['resuelto','cerrado'].includes(p.estado), estrellas=n=>`<div class="estr" role="radiogroup" aria-label="${t('Cómo te trataron?')}">${[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-checked="${i===n}" aria-label="${i} ${t('de 5')}" data-n="${i}" class="${i<=n?'on':''}">${i}</button>`).join('')}</div>`;
+  const den=`<button class="lnk" data-den style="margin:12px auto 0;display:flex">${t('Denunciar a quien vino a ayudar')}</button>`;
+  if(!o) box.innerHTML=`<h2 class="sub">${t('Recibiste la ayuda?')}</h2><div class="card"><button class="btn green" data-si>${t('Sí, ya me ayudaron')}</button><button class="btn ghost" data-no style="margin-top:10px">${t(fin?'No, quiero que lo reabran':'No, todavía necesito ayuda')}</button></div>`+den;
+  else if(o.received) box.innerHTML=`<h2 class="sub">${t('Confirmaste que recibiste la ayuda')}</h2><div class="card form"><p class="small">${t('Cómo te trataron? Del 1 al 5. Es opcional.')}</p>${estrellas(o.rating||0)}<input class="field" id="opc" maxlength="300" placeholder="${t('Comentario, si querés')}" aria-label="${t('Comentario, si querés')}" value="${esc(o.comment||'')}"><button class="btn sm" data-ok style="margin-top:10px">${t('Guardar')}</button><button class="lnk" data-no style="margin-top:12px">${t('Todavía necesito ayuda')}</button></div>`+den;
+  else box.innerHTML=`<div class="gpsno" style="margin-top:14px"><b>${t('Avisaste que todavía necesitás ayuda')}</b><br>${t('El equipo lo ve primero en su lista. Si es urgente, llamá al 911.')}</div><button class="btn ghost" data-si style="margin-top:10px">${t('Ya me ayudaron')}</button>`+den;
+  box.insertAdjacentHTML('beforeend',`<p class="small center err" role="status" data-msg></p>`);
+  let n=o&&o.rating||0; $$('[data-n]',box).forEach(b=>b.onclick=()=>{ n=+b.dataset.n; $$('[data-n]',box).forEach(x=>{ x.classList.toggle('on',+x.dataset.n<=n); x.setAttribute('aria-checked',+x.dataset.n===n); }); });
+  const manda=async(b,recibida)=>{ b.disabled=true; const c=$('#opc',box); try{ await API.call('opinar',{rid:p.rid,recibida,nota:recibida?n:null,comentario:recibida&&c?c.value.trim():''}); await pintarOpinion(box,p); }catch(_){ b.disabled=false; $('[data-msg]',box).textContent=t('No pudimos avisar ahora. Probá de nuevo.'); } };
+  [['[data-si]',true],['[data-ok]',true],['[data-no]',false]].forEach(([q,v])=>{ const b=$(q,box); if(b) b.onclick=()=>manda(b,v); });
+  $('[data-den]',box).onclick=()=>hojaDenuncia('ayudante',p.rid);
+}
+function hojaDenuncia(tipo,rid){
+  const cerrar=openSheet(`<div class="cf911 cuenta"><h2>${t(tipo==='pedido'?'Denunciar este pedido':'Denunciar a quien vino a ayudar')}</h2><p class="small">${t('La denuncia la lee sólo el administrador. Si estás en peligro, llamá al 911.')}</p>`+
+    `<div class="opts" style="margin:14px 0">${D.DENUNCIAS[tipo].map(o=>`<button type="button" class="opt" data-v="${o[0]}" aria-pressed="false"><span class="tx">${esc(t(o[1]))}</span></button>`).join('')}</div>`+
+    `<input class="field" id="dtx" maxlength="500" placeholder="${t('Contá qué pasó')}" aria-label="${t('Contá qué pasó')}"><p class="err" id="derr" role="alert"></p><button class="btn" id="dgo" disabled>${t('Enviar denuncia')}</button></div>`);
+  const sh=$('#sheet'); let m=''; $$('.opt',sh).forEach(b=>b.onclick=()=>{ m=b.dataset.v; $$('.opt',sh).forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',x===b); }); $('#dgo').disabled=false; });
+  $('#dgo').onclick=async()=>{ const b=$('#dgo'); b.disabled=true; try{ await API.call('denunciar',{rid,tipo,motivo:m,texto:$('#dtx').value.trim()}); cerrar(); avisoCuenta('Recibimos tu denuncia','El administrador la va a revisar.'); }catch(_){ if(b.isConnected){ b.disabled=false; $('#derr').textContent=t('No pudimos enviarla. Probá de nuevo.'); } } };
+}
 async function renderDetalle(el){
   const p=S.detalle, E=ESTADOS[p.estado]||ESTADOS.recibido;
   el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`+
-    `<div class="resc ${E.n===3?'fin':'n'+E.n}"><div class="rk">${t('Pedido de rescate')} · ${esc(p.id)}</div><h1>${t(E.h)}</h1><p>${t(E.p)}</p></div>`+(E.n===3?'':callButtons(p.sector))+
+    `<div class="resc ${E.n===3?'fin':'n'+E.n}"><div class="rk">${t('Pedido de rescate')} · ${esc(p.id)}</div><h1>${t(E.h)}</h1><p>${t(E.p)}</p></div>`+(E.n===3?'':callButtons(p.sector))+`<div id="opi"></div>`+
     `<h2 class="sub">${t('Cómo fue avanzando')}</h2><div class="card list" id="linea"><p class="small center">${t('Cargando…')}</p></div>`+
     `<h2 class="sub">${t('Lo que informaste')}</h2><div class="card rv">${row(t('Situación'),(p.sits||[]).map(k=>{ const f=D.SITS.find(x=>x.k===k); return f?t(f.t):''; }).filter(Boolean).join(', '))}${row(t('Lugar'),[p.ciu,p.dep].filter(Boolean).join(', '))}${row(t('Personas'),String(p.ppl))}</div></div></div>`;
   $('.back',el).onclick=()=>renderMis(el);
-  await pintarLinea($('#linea'),p.rid,p.ts);
+  pintarOpinion($('#opi',el),p); await pintarLinea($('#linea'),p.rid,p.ts);
 }
 async function pintarLinea(box,rid,ts){
   if(!box) return; let h=[]; try{ h=await API.call('linea_de_tiempo',{rid}); }catch(_){ if(box.isConnected) box.innerHTML=`<p class="small center">${t('No pudimos cargar los cambios.')}</p>`; return; }
@@ -1563,11 +1636,11 @@ function renderCuenta(el){
       (ss.ppl?row(t('Personas'),String(ss.ppl)):'')+(ss.ts?row(t('Registrado'),cuando(ss.ts)):'')+`</div>`+
     (fin||!agua?'':`<h2 class="sub">${t('Mientras esperás')}</h2><div class="card"><ul class="tips">`+
       D.GUIDE.find(g=>g.k==='durante').items.slice(0,4).map(x=>`<li>${esc(t(x))}</li>`).join('')+`</ul></div>`)+
-    (ss.rid&&!off?`<h2 class="sub">${t('Cómo fue avanzando')}</h2><div class="card list" id="linea"></div>`:'')+
+    (ss.rid&&!off?`<div id="opi"></div>`:'')+(ss.rid&&!off?`<h2 class="sub">${t('Cómo fue avanzando')}</h2><div class="card list" id="linea"></div>`:'')+
     (ss.codigo?`<h2 class="sub">${t('Tu código de acceso')}</h2><div class="card done">${cajaCodigo(ss.codigo)}</div>`:ss.rid||fin?'':waCodigo(ss.id))+(ss.rid?ofertaCuenta():'')+
     (fin||conf||(ss.rid&&!off)?'':`<button class="btn green" id="helped" style="margin-top:14px">${t('Ya me ayudaron')}</button>`)+
     `<button class="lnk" id="out" style="margin:12px auto 0;display:flex">${t('Salir de este teléfono')}</button></div></div>`;
-  avisoPush($('#ppush',el),'pedido'); bindCodigo(el); bindCuenta(el); if(ss.rid&&!off&&API.user()) pintarLinea($('#linea',el),ss.rid,ss.ts);
+  avisoPush($('#ppush',el),'pedido'); bindCodigo(el); bindCuenta(el); if(ss.rid&&!off&&API.user()&&mio(ss)) pintarOpinion($('#opi',el),ss); if(ss.rid&&!off&&API.user()) pintarLinea($('#linea',el),ss.rid,ss.ts);
   $('.back',el).onclick=()=>{ stopPoll(); S.view='home'; renderAyuda(); };
   const live=$('#live');
   const tick=async()=>{
@@ -1666,9 +1739,10 @@ async function loadCases(){
   if(!navigator.onLine){ box.innerHTML=`<div class="state q">${icon('wifi-off')}<span>${t('Necesitás conexión para ver los pedidos.')}</span></div>`; return; }
   box.innerHTML=`<p class="small center">${t('Cargando…')}</p>`;
   try{ const list=(await API.call(aprobado()?'pedidos_ayudante':'pedidos_publicos',{dep:depName(dep)}))||[];
-    const orden=c=>esMia(c)?0:vaAlguien(c)||(c.estado==='en_atencion'&&c.por==='organismo')?2:1;
+    const orden=c=>esMia(c)||c.mio?0:vaAlguien(c)||(c.estado==='en_atencion'&&c.por==='organismo')?2:1;
     S.cases=list.sort((a,b)=>orden(a)-orden(b));
     box.innerHTML=list.length?list.map(caseCard).join(''):aprobado()?`<div class="state ok">${icon('check-circle')}<span>${t('No hay pedidos abiertos en')} ${esc(depName(dep))}.</span></div>`:`<div class="state q">${icon('info')}<span>${t('Todavía no hay pedidos publicados por el equipo en')} ${esc(depName(dep))}.</span></div>`;
+    $$('[data-denp]',box).forEach(b=>b.onclick=()=>hojaDenuncia('pedido',b.dataset.denp));
     $$('[data-ver]',box).forEach(b=>b.onclick=()=>verContacto(b.dataset.ver,b));
     $$('[data-voy]',box).forEach(b=>b.onclick=()=>confirmarVoy(b.dataset.voy));
     $$('[data-novoy]',box).forEach(b=>b.onclick=()=>noVoy(b.dataset.novoy));
@@ -1697,20 +1771,20 @@ function caseCard(c){
 }
 /* pedidos desde la fase 1. El contacto queda sólo en la memoria de la pantalla, nunca en el teléfono. */
 function tarjetaPedido(c){
-  const k=(S.contactos||{})[c.rid], sits=(c.sits||[]).map(x=>{ const f=D.SITS.find(s=>s.k===x); return f?t(f.t):''; }).filter(Boolean).join(', '), va=['equipo_asignado','en_camino'].includes(c.estado);
+  const k=(S.contactos||{})[c.rid], sits=(c.sits||[]).map(x=>{ const f=D.SITS.find(s=>s.k===x); return f?t(f.t):''; }).filter(Boolean).join(', '), va=!c.mio&&['equipo_asignado','en_camino'].includes(c.estado);
   return `<div class="card vc${va?' otro':''}"><div class="vh"><b>${esc(sits||t('Pedido de ayuda'))}</b><span class="small">${esc(ago(c.ts))}</span></div>`+
-    (va?`<p class="vn">${t('Ya hay un equipo en camino o asignado')}</p>`:'')+
+    (c.mio?`<p class="vn">${t('El equipo te asignó este pedido')}</p>`:va?`<p class="vn">${t('Ya hay un equipo en camino o asignado')}</p>`:'')+
     `<p class="small">${esc([c.ciu,c.dep].filter(Boolean).join(', '))}${c.publico?'':` · ${esc(String(c.ppl||1))} ${t(c.ppl>1?'personas':'persona')}`}</p>`+
     ((c.vuln||[]).length?`<p class="vs">${esc(c.vuln.map(v=>lbl(D.VULN,v)).filter(Boolean).join(', '))}</p>`:'')+
     ((c.needs||[]).length?`<div class="chips">${c.needs.map(n=>`<span>${esc(lbl(D.NEEDS,n)||n)}</span>`).join('')}</div>`:'')+
-    (k?`<div class="ctc"><b>${esc(k.nombre||'')}</b>${k.ref?`<p class="small">${esc(k.ref)}</p>`:''}<div class="vact"><a class="btn sm" href="https://wa.me/${esc(k.tel)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm ghost" href="tel:+${esc(k.tel)}">${t('Llamar')}</a></div>`+
-        (k.coords?`<a class="btn sm ghost" style="margin-top:8px" href="https://www.google.com/maps?q=${esc(k.coords.lat+','+k.coords.lon)}" target="_blank" rel="noopener">${t('Cómo llegar')}</a>`:'')+`<p class="small" style="margin-top:10px">${t('Escribile antes de salir: puede que otra persona ya esté yendo.')}</p></div>`
-      :c.publico?'':`<button class="btn sm" data-ver="${esc(c.rid)}" style="margin-top:12px">${t('Ver contacto')}</button><p class="small" style="margin-top:8px">${t('Queda registrado que lo viste.')}</p>`)+`</div>`;
+    (k?`<div class="ctc"><b>${esc(k.nombre||'')}</b>${c.detalle?`<p class="small">${esc(c.detalle)}</p>`:''}${k.ref?`<p class="small">${esc(k.ref)}</p>`:''}<div class="vact"><a class="btn sm" href="https://wa.me/${esc(k.tel)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm ghost" href="tel:+${esc(k.tel)}">${t('Llamar')}</a></div>`+
+        (k.coords?`<a class="btn sm ghost" style="margin-top:8px" href="https://www.google.com/maps?q=${esc(k.coords.lat+','+k.coords.lon)}" target="_blank" rel="noopener">${t('Cómo llegar')}</a>`:'')+`<p class="small" style="margin-top:10px">${t('Escribile antes de salir: puede que otra persona ya esté yendo.')}</p><button class="lnk" data-denp="${esc(c.rid)}" style="margin-top:10px">${t('Denunciar este pedido')}</button></div>`
+      :c.publico?'':!c.mio?`<p class="small" style="margin-top:10px">${t('El contacto aparece cuando el equipo confirma el pedido y te lo asigna.')}</p>`:`<button class="btn sm" data-ver="${esc(c.rid)}" style="margin-top:12px">${t('Ver contacto')}</button><p class="small" style="margin-top:8px">${t('Queda registrado que lo viste.')}</p>`)+`</div>`;
 }
 async function verContacto(rid,b){
   b.disabled=true; b.textContent=t('Cargando…');
   try{ const r=await API.call('ver_contacto',{rid}); r.tel=digits(r.tel); (S.contactos=S.contactos||{})[rid]=r;
-    const c=(S.cases||[]).find(x=>x.rid===rid), card=b.closest('.vc'); if(c&&card) card.outerHTML=tarjetaPedido(c); }
+    const c=(S.cases||[]).find(x=>x.rid===rid), card=b.closest('.vc'); if(c&&card){ card.outerHTML=tarjetaPedido(c); const q=$(`[data-denp="${rid}"]`); if(q) q.onclick=()=>hojaDenuncia('pedido',rid); } }
   catch(e){ if(e&&e.status===403){ S.ayLeido=false; renderAyuda(); setTimeout(()=>alertBox(t('No pudimos mostrar el contacto. Puede que el pedido ya esté cerrado o que tu registro haya cambiado.')),1200); return; }   // se vuelve a mirar el estado del registro
     b.disabled=false; b.textContent=t('Ver contacto'); alertBox(t('No pudimos mostrar el contacto. Revisá la conexión y probá de nuevo.')); }
 }
@@ -1722,7 +1796,7 @@ const pushOk=()=>'Notification' in window&&'PushManager' in window&&'serviceWork
 const pushOn=(tema,dep)=>{ const x=store.get('push',{})[tema], u=API.user(); return !!(x&&u&&x.uid===u.uid&&x.dep===(dep||null)&&(tema!=='pedido'||x.hash===(store.get('session',null)||{}).hash)&&pushOk()&&Notification.permission==='granted'); };
 async function pushSub(tema,dep){
   const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(C.vapidKey)});
-  await API.call('push_subscribe',{sub:sub.toJSON(),tema,dep:dep?depName(dep):null,hash:tema==='pedido'?(store.get('session',null)||{}).hash:undefined});
+  await API.call('push_subscribe',{sub:sub.toJSON(),tema,dep:dep?depName(dep):null,hash:tema==='pedido'?(store.get('session',null)||{}).hash:undefined,discreto:discreto()});
   const m=store.get('push',{}); m[tema]={uid:API.user().uid,dep:dep||null,ts:Date.now(),hash:tema==='pedido'?(store.get('session',null)||{}).hash:undefined}; store.set('push',m);
 }
 async function pushOff(temas){
@@ -2069,6 +2143,7 @@ FLOWS.reporte=[
   {k:'review',t:'review',q:'Revisá tu reporte'}
 ];
 function renderSeguridad(){
+  setTimeout(ponSalida);
   const el=$('#t-seguridad');
   if(S.segView==='flow') return renderStep(el);
   if(S.segView==='done') return renderSegDone(el);
@@ -2206,9 +2281,9 @@ function puerta(){
   if(app&&(no||nd)) act=`<p class="pm">${t('Estás dentro de otra aplicación y ahí no se puede activar. Abrí el sitio en Chrome o Safari.')}</p>`+
       (/Android/.test(navigator.userAgent)?`<a class="btn" href="intent://${esc(location.host+location.pathname)}#Intent;scheme=https;end">${t('Abrir en el navegador')}</a>`:'')+
       `<button class="btn ghost" data-p="seguir">${t('Seguir acá sin avisos')}</button>`;
-  else if(no) act=`<p class="pm">${t('El permiso está bloqueado en este teléfono.')} ${ajuste}</p><button class="btn" data-p="otra">${t('Ya lo permití')}</button>`;
+  else if(no) act=`<p class="pm">${t('El permiso está bloqueado en este teléfono.')} ${ajuste}</p><button class="btn" data-p="otra">${t('Ya lo permití')}</button><button class="btn ghost" data-p="seguir">${t('Seguir sin activarlo')}</button>`;
   else if(PU.loc==='') act=`<button class="btn" data-p="loc">${t('Activar la ubicación')}</button>`;
-  else if(PU.not==='') act=`<button class="btn" data-p="not">${t('Activar las notificaciones')}</button>`;
+  else if(PU.not==='') act=`<button class="btn" data-p="not">${t('Activar las notificaciones')}</button>${PU.msg?`<button class="btn ghost" data-p="seguir">${t('Seguir sin activarlo')}</button>`:''}`;
   else act=ios&&!standalone()?`<button class="btn" data-p="ins">${t('Instalar la app')}</button><button class="btn ghost" data-p="seguir">${t('Seguir sin avisos por ahora')}</button>`:`<button class="btn" data-p="seguir">${t('Continuar')}</button>`;
   el.innerHTML=`<div class="pc"><div class="langs">${I.LANGS.map(([k,n])=>`<button type="button" data-l="${k}"${k===I.lang()?' class="on"':''}>${esc(n)}</button>`).join('')}</div>`+
     `<img src="icons/logo.png" alt="" width="72" height="72"><h1>${t('Antes de entrar')}</h1>`+
@@ -2223,7 +2298,7 @@ function puerta(){
     if(k==='seguir'){ if(PU.not==='nd') store.set('puertaNd',true); PU.paso=true; puerta(); return; }
     b.disabled=true;
     if(k==='loc'){ PU.loc=await pedirLoc(); if(PU.loc==='ok') store.set('puertaLoc',true); }
-    if(k==='not'){ PU.not=await pedirNot(); if(!PU.not) PU.msg=t('Tocá Permitir para poder entrar.'); }
+    if(k==='not'){ PU.not=await pedirNot(); if(!PU.not) PU.msg=t('Sin notificaciones no te podemos avisar de tu pedido ni de las alertas.'); }
     if(k==='otra'){ await puertaEstado(); if(PU.loc==='no'||PU.not==='no') PU.msg=t('Todavía figura bloqueado.'); }
     puerta(); });
 }

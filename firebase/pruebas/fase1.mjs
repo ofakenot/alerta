@@ -1,6 +1,7 @@
 /* Reglas de la fase 1 contra los emuladores (auth 9099, firestore 8085). Nunca toca datos reales.
    firebase emulators:start --only auth,firestore --project resgatepy   y en otra terminal:   node firebase/pruebas/fase1.mjs */
 import { createHash } from 'node:crypto';
+import { pedido as armar } from './pedido.mjs';
 const AU = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1', FS = 'http://127.0.0.1:8085', RAIZ = 'projects/resgatepy/databases/(default)/documents', DOC = `${FS}/v1/${RAIZ}`;
 let ok = 0, mal = 0;
 const J = { 'Content-Type': 'application/json' }, espera = async (n, quiero, r) => { const x = await r, si = x.status < 300; if (si === quiero) ok++; else { mal++; console.log('MAL ', n, x.status, (await x.text()).slice(0, 200)); return; } console.log('ok  ', n); };
@@ -12,17 +13,14 @@ const papel = async (u, role) => { await post(`${AU}/projects/resgatepy/accounts
 const S = x => ({ stringValue: x }), N = { nullValue: null }, I = x => ({ integerValue: String(x) }), L = a => ({ arrayValue: { values: a.map(S) } }), B = x => ({ booleanValue: x });
 const auth = u => u ? { Authorization: 'Bearer ' + (u.idToken || u) } : {};
 const leer = (u, p) => fetch(`${DOC}/${p}`, { headers: auth(u) });
-const lote = (u, w) => post(`${DOC}:commit`, { writes: w }, auth(u));
+const lote = async (u, w) => { const r = await post(`${DOC}:commit`, { writes: w }, auth(u)), c = w.find(x => x.update && /request_limits.[A-Za-z0-9]+$/.test(x.update.name)); if (r.ok && c) usados[c.update.name.split('/').pop()] = +c.update.fields.count.integerValue; return r; };
 const hora = (w, ...c) => ({ ...w, updateTransforms: c.map(fieldPath => ({ fieldPath, setToServerValue: 'REQUEST_TIME' })) });
 const crear = (p, f) => ({ update: { name: `${RAIZ}/${p}`, fields: f }, currentDocument: { exists: false } });
 const cambiar = (p, f) => ({ update: { name: `${RAIZ}/${p}`, fields: f }, updateMask: { fieldPaths: Object.keys(f) }, currentDocument: { exists: true } });
 const buscar = (u, col, filtro, lim, padre = '') => post(`${DOC}${padre}:runQuery`, { structuredQuery: { from: [{ collectionId: col }], where: filtro && { fieldFilter: { field: { fieldPath: filtro[0] }, op: 'EQUAL', value: S(filtro[1]) } }, limit: lim } }, auth(u));
 const hash = (t, c) => createHash('sha256').update(t + ':' + c).digest('hex');
-let k = 0; const id = () => String(++k).padStart(20, 'r');
-const pedido = (u, rid, h, x = {}, c = {}, st = {}) => { const prot = 'RP-AAAA' + String(k % 90 + 10); return [
-  hora(crear('help_requests/' + rid, { userId: S(u.localId), protocol: S(prot), type: S('inundada'), description: S('Mi casa se inundó'), status: S('recibido'), city: S('Areguá'), department: S('Central'), priority: I(2), assignedTo: N, statusAccessHash: S(h), closedAt: N, situations: L(['inundada']), needs: L(['agua']), people: I(2), vulnerable: L([]), sectors: L(['sen']), volunteersOk: B(true), ...x }), 'createdAt', 'updatedAt'),
-  hora(crear(`help_requests/${rid}/private/contact`, { ownerId: S(u.localId), name: S('Ana Demo'), phone: S('595981000111'), address: S('Calle 1'), location: N, ...c }), 'createdAt'),
-  hora(crear('status_by_code/' + h, { protocol: S(prot), status: S('recibido'), publicNote: S(''), ...st }), 'updatedAt')]; };
+const usados = {}; let k = 0; const id = () => String(++k).padStart(20, 'r');
+const pedido = (u, rid, h, o) => armar(u, rid, h, (usados[u.localId] || 0) + 1, o);
 
 await fetch(`${FS}/emulator/v1/projects/resgatepy/databases/(default)/documents`, { method: 'DELETE' });
 const [A, B2, op, adm, falsa, g] = await Promise.all([anonima(), anonima(), google('operador'), google('admin'), anonima(), google('cualquiera')]);
@@ -41,20 +39,37 @@ await espera('con el código correcto lee', true, leer(null, 'status_by_code/' +
 const d = await (await leer(null, 'status_by_code/' + h1)).json(); await espera('sólo ve protocolo, estado, nota y fecha', true, { status: Object.keys(d.fields).sort().join() === 'protocol,publicNote,status,updatedAt' ? 200 : 400, text: async () => Object.keys(d.fields).join() });
 await espera('con código errado: no encontrado', false, leer(null, 'status_by_code/' + hash('595981000111', 'PY-AAAAA-AAAA-AAAA')));
 console.log('— 4. el dueño no cambia lo que no debe');
-for (const [n, f] of [['estado', { status: S('resuelto') }], ['userId', { userId: S(B2.localId) }], ['prioridad', { priority: I(1) }], ['responsable', { assignedTo: S('x') }]]) await espera('A no cambia ' + n, false, lote(A, [hora(cambiar('help_requests/' + r1, f), 'updatedAt')]));
+for (const [n, f] of [['estado', { status: S('resuelto') }], ['userId', { userId: S(B2.localId) }], ['prioridad', { priority: I(1) }], ['responsable', { assignedTo: S('x') }], ['verificación', { verificationStatus: S('verified') }], ['descripción vacía', { description: S(' ') }]]) await espera('A no cambia ' + n, false, lote(A, [hora(cambiar('help_requests/' + r1, f), 'updatedAt')]));
 await espera('A corrige la descripción', true, lote(A, [hora(cambiar('help_requests/' + r1, { description: S('Entró más agua') }), 'updatedAt')]));
 await espera('A no cambia el contacto ya enviado', false, lote(A, [cambiar(`help_requests/${r1}/private/contact`, { phone: S('595999999999') })])); await espera('A no cambia status_by_code', false, lote(A, [hora(cambiar('status_by_code/' + h1, { status: S('resuelto') }), 'updatedAt')]));
 await espera('A no borra el pedido', false, lote(A, [{ delete: `${RAIZ}/help_requests/${r1}` }])); await espera('A no borra su perfil', false, lote(A, [{ delete: `${RAIZ}/users/${A.localId}` }]));
 console.log('— crear mal');
 { const r = id(); await espera('el mismo pedido, bien hecho, sí entra', true, lote(B2, pedido(B2, r, hash('1', r)))); }
 const no = async (n, u, ...x) => { const r = id(); await espera(n, false, lote(u, pedido(...x.length && x[0].localId ? [x.shift()] : [u], r, hash('1', r), ...x))); };
-await no('pedido a nombre de otro', B2, A); await no('pedido que nace resuelto', B2, { status: S('resuelto') }); await no('pedido con responsable', B2, { assignedTo: S('x') }); await no('campo de más', B2, { nombre: S('x') });
-await no('descripción enorme', B2, { description: S('x'.repeat(501)) }); await no('teléfono con letras', B2, {}, { phone: S('abc') }); await no('contacto de otro', B2, {}, { ownerId: S(A.localId) }); await no('nota pública inventada', B2, {}, {}, { publicNote: S('ya vamos') });
-{ const r = id(), w = pedido(B2, r, hash('2', r)); await espera('pedido sin contacto', false, lote(B2, [w[0], w[2]])); await espera('contacto sin pedido', false, lote(B2, [w[1]])); await espera('visitante no crea', false, lote(null, w)); await espera('no pisa el código de otro', false, lote(B2, pedido(B2, r, h1))); }
+await no('pedido a nombre de otro', B2, A); await no('pedido que nace resuelto', B2, { x: { status: 'resuelto' } }); await no('pedido con responsable', B2, { x: { assignedTo: 'x' } }); await no('campo de más', B2, { x: { nombre: 'x' } });
+await no('descripción enorme', B2, { x: { description: 'x'.repeat(501) } }); await no('contacto de otro', B2, { c: { ownerId: A.localId } }); await no('nota pública inventada', B2, { st: { publicNote: 'ya vamos' } });
+console.log('— 20. nada en blanco ni inventado');
+for (const [n, o] of [['descripción corta', { x: { description: 'x' } }], ['descripción de espacios', { x: { description: ' '.repeat(30) } }], ['sin situación', { x: { situations: [] } }], ['sin necesidades', { x: { needs: [] } }], ['sin decir quiénes están', { x: { vulnerable: [] } }], ['sin altura del agua', { x: { waterLevel: null } }], ['sin desde cuándo', { x: { since: null } }], ['sin dónde están', { x: { where: null } }],
+  ['cero personas', { x: { people: 0 } }], ['más vulnerables que personas', { x: { people: 2, vulnerableCount: 3 } }], ['sin decir si acepta voluntarios', { x: { volunteersOk: undefined } }], ['ciudad vacía', { c: { city: '' } }], ['departamento vacío', { c: { department: '  ' } }], ['dirección vacía', { c: { address: '       x ' } }], ['referencia vacía', { c: { reference: '' } }],
+  ['nombre sin apellido', { c: { name: 'Ana' } }], ['teléfono con letras', { c: { phone: 'abc' } }], ['teléfono corto', { c: { phone: '59598' } }], ['cédula con letras', { i: { docNumber: '12A4567' } }], ['CPF corto', { i: { docType: 'cpf', docNumber: '123' } }], ['sin documento', { i: { docNumber: '' } }], ['sin nacionalidad', { i: { nationality: null } }], ['sin país', { i: { country: '' } }],
+  ['sin aceptar que es verdad', { c: { acceptedAt: null } }], ['sin aceptar que lo contacten', { c: { contactConsentAt: null } }], ['sin aceptar compartir', { c: { shareConsentAt: 'sí' } }], ['falta alguien y no dice quién', { x: { situations: ['desaparecido'] } }], ['persona que falta sin edad', { x: { situations: ['desaparecido'] }, i: { missing: { name: 'Juan', age: null, seen: 'hoy' } } }]]) await no(n, B2, o);
+await espera('con la persona que falta completa sí', true, lote(B2, pedido(B2, id(), hash('3', 'x'), { x: { situations: ['desaparecido'] }, i: { missing: { name: 'Juan Paz', age: 'adulto', seen: 'hoy' } } })));
+await espera('pasaporte extranjero sí', true, lote(B2, pedido(B2, id(), hash('4', 'x'), { c: { phone: '5511987654321' }, i: { nationality: 'extranjera', country: 'BR', docType: 'pas', docNumber: 'AB123456' } })));
+console.log('— 21. ubicación');
+const lug = { lat: -25.31, lon: -57.38, acc: 20, adjusted: false, outside: false, at: new Date() };
+for (const [n, o] of [['GPS sin punto', { location: null }], ['GPS impreciso', { location: { ...lug, acc: 900 } }], ['GPS fuera de Paraguay', { location: { ...lug, lat: -34.6, lon: -58.4 } }], ['coordenadas imposibles', { location: { ...lug, lat: 200 } }], ['GPS sin hora', { location: { ...lug, at: null } }], ['GPS sin precisión', { location: { ...lug, acc: null } }], ['ya nace confirmada', { locationVerified: true }], ['a mano con referencia corta', { location: null, locationSource: 'manual', reference: 'Al lado' }], ['origen inventado', { locationSource: 'otro' }]]) await no(n, B2, { c: o });
+await no('dice GPS en el pedido y a mano en el contacto', B2, { c: { location: null, locationSource: 'manual' }, x: { locationSource: 'gps' } });
+await espera('sin GPS, con dirección y referencia completas, sí', true, lote(B2, pedido(B2, id(), hash('5', 'x'), { c: { location: null, locationSource: 'manual' } })));
+await espera('GPS impreciso con el punto marcado en el mapa, sí', true, lote(B2, pedido(B2, id(), hash('6', 'x'), { c: { location: { ...lug, acc: 900, adjusted: true } } })));
+console.log('— 22. verificación'); await no('nace confirmado', B2, { x: { verificationStatus: 'verified' } }); await no('nace con quién lo confirmó', B2, { x: { verifiedBy: B2.localId } });
+{ const r = id(), w = pedido(B2, r, hash('2', r)); await espera('pedido sin contacto', false, lote(B2, w.filter((_, n) => n !== 1))); await espera('pedido sin identidad', false, lote(B2, w.filter((_, n) => n !== 2))); await espera('contacto sin pedido', false, lote(B2, [w[1]])); await espera('visitante no crea', false, lote(null, w)); await espera('no pisa el código de otro', false, lote(B2, pedido(B2, r, h1))); }
 console.log('— 12. el equipo cambia el estado');
-const ev = (u, e, por) => [hora(cambiar('help_requests/' + r1, { status: S(e) }), 'updatedAt'), hora(crear(`help_requests/${r1}/status_history/${'e' + (++k)}`, { status: S(e), publicNote: S('Vamos'), createdBy: S(por || u.localId) }), 'createdAt'), hora(cambiar('status_by_code/' + h1, { status: S(e), publicNote: S('Vamos') }), 'updatedAt')];
+const veri = (u, e, por) => [hora(cambiar('help_requests/' + r1, { verificationStatus: S(e), verifiedBy: S(por || u.localId) }), 'verifiedAt', 'updatedAt', 'firstReviewedAt'), cambiar(`help_requests/${r1}/private/contact`, { locationVerified: B(e === 'verified') })];
+const ev = (u, e, por) => [hora(cambiar('help_requests/' + r1, { status: S(e) }), 'updatedAt', 'firstReviewedAt'), hora(crear(`help_requests/${r1}/status_history/${'e' + (++k)}`, { status: S(e), publicNote: S('Vamos'), createdBy: S(por || u.localId) }), 'createdAt'), hora(cambiar('status_by_code/' + h1, { status: S(e), publicNote: S('Vamos') }), 'updatedAt')];
 await espera('B no cambia el estado', false, lote(B2, ev(B2, 'en_camino'))); await espera('Google sin papel no cambia el estado', false, lote(g, ev(g, 'en_camino'))); await espera('anónima con claim no cambia el estado', false, lote(falsa, ev(falsa, 'en_camino')));
-await espera('operador no firma por otro', false, lote(op, ev(op, 'en_camino', adm.localId))); await espera('operador no inventa estados', false, lote(op, ev(op, 'cualquiera'))); await espera('operador cambia el estado', true, lote(op, ev(op, 'en_camino')));
+await espera('operador no firma por otro', false, lote(op, ev(op, 'en_camino', adm.localId))); await espera('operador no inventa estados', false, lote(op, ev(op, 'cualquiera'))); await espera('sin confirmar nadie sale', false, lote(op, ev(op, 'en_camino')));
+for (const [n, u] of [['el dueño', A], ['otra persona', B2], ['Google sin papel', g]]) await espera(`22 ${n} no confirma`, false, lote(u, veri(u, 'verified'))); await espera('22 operador no firma por otro', false, lote(op, veri(op, 'verified', adm.localId))); await espera('22 resultado inventado', false, lote(op, veri(op, 'cualquiera'))); await espera('22 operador confirma', true, lote(op, veri(op, 'verified')));
+await espera('el equipo no cambia el contacto', false, lote(op, [cambiar(`help_requests/${r1}/private/contact`, { phone: S('595999999999') })])); await espera('operador cambia el estado', true, lote(op, ev(op, 'en_camino').map((w, n) => n ? w : hora({ ...w, updateTransforms: undefined }, 'updatedAt'))));
 const v = async (n, p, u) => { const x = await (await leer(u, p)).json(); await espera(n, true, { status: x.fields?.status?.stringValue === 'en_camino' ? 200 : 400, text: async () => JSON.stringify(x) }); };
 await v('el dueño lo ve', 'help_requests/' + r1, A); await v('por código también', 'status_by_code/' + h1, null);
 await espera('el dueño lee el historial', true, leer(A, `help_requests/${r1}/status_history`)); await espera('B no', false, leer(B2, `help_requests/${r1}/status_history`)); await espera('el dueño no escribe historial', false, lote(A, [hora(crear(`help_requests/${r1}/status_history/x`, { status: S('resuelto'), publicNote: S(''), createdBy: S(A.localId) }), 'createdAt')]));

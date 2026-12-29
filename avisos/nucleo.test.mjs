@@ -105,3 +105,8 @@ test('pedido nuevo ya revisado: avisa una vez, y no si ya tiene equipo', async (
   N.publico('r2', d('equipo_asignado'), 2000); await N.repartir();
   assert.deepEqual(env, [['vera', 'Pedido de ayuda en Central']]);
 });
+test('modo discreto: el aviso no dice que hubo un pedido', async () => {
+  const { N, env } = armar(), h = 'd'.repeat(64);
+  N.sub('dis', { uid: 'd', tema: 'pedido', hash: h, discreto: true, sub: sub() }); await N.codigo(h, { status: 'en_camino', publicNote: '' }, 2000);
+  assert.deepEqual(env, [['dis', 'Tenés una novedad']]);
+});

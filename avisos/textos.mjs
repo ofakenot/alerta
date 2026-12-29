@@ -58,3 +58,5 @@ export function subValida(s) {
 }
 /* public_requests/ con la forma de publico/: libre mientras no tenga equipo */
 export const casoPublico = d => ({ estado: ['recibido', 'en_revision'].includes(d.status) ? 'recibido' : 'en_atencion', actualizado: '', dep: d.department, ciu: d.city, sits: [] });
+/* modo discreto: no cuenta de qué se trata */
+export const DISCRETO = { title: 'Tenés una novedad', body: 'Abrí la app para verla.', url: '#pedido', tag: 'pedido' };
