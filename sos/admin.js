@@ -110,12 +110,12 @@ const quienesContactaron=id=>[...new Set(vals('accesos').filter(a=>a.caso===id).
 const casosDe=uid=>[...new Set(vals('accesos').filter(a=>a.uid===uid).map(a=>a.caso))];
 
 /* ---------- panel ---------- */
-const TABS=[['pedidos','Piden ayuda'],['ayudantes','Quieren ayudar'],['buscan','Buscan a alguien'],['denuncias','Denuncias'],['dinero','Dinero'],['borrado','Borrar datos'],['vistas','Accesos a contactos'],['voluntarios','Registro anterior'],['seguridad','Seguridad'],['revisar','Para revisar']];
-const TITU={pedidos:'Personas que piden ayuda',ayudantes:'Quieren ayudar',buscan:'Buscan a alguien',denuncias:'Denuncias y bloqueos',dinero:'Dinero de las donaciones',borrado:'Pedidos para borrar datos',vistas:'Quién abrió contactos',voluntarios:'Voluntarios del registro anterior',seguridad:'Reportes de seguridad',revisar:'Reportes para revisar'};
+const TABS=[['pedidos','Piden ayuda'],['ayudantes','Quieren ayudar'],['buscan','Buscan a alguien'],['denuncias','Denuncias'],['dinero','Dinero'],['aliados','Aliados'],['borrado','Borrar datos'],['vistas','Accesos a contactos'],['voluntarios','Registro anterior'],['seguridad','Seguridad'],['revisar','Para revisar']];
+const TITU={pedidos:'Personas que piden ayuda',ayudantes:'Quieren ayudar',buscan:'Buscan a alguien',denuncias:'Denuncias y bloqueos',dinero:'Dinero de las donaciones',aliados:'Aliados publicados',borrado:'Pedidos para borrar datos',vistas:'Quién abrió contactos',voluntarios:'Voluntarios del registro anterior',seguridad:'Reportes de seguridad',revisar:'Reportes para revisar'};
 /* cada papel ve sólo lo que las reglas le dejan leer */
-const SOLO={buscan:['admin','operator'],denuncias:['admin','auditor'],dinero:['admin','operator','auditor'],borrado:['admin','auditor'],vistas:['admin','auditor'],ayudantes:['admin','auditor']};
+const SOLO={buscan:['admin','operator'],denuncias:['admin','auditor'],dinero:['admin','operator','auditor'],borrado:['admin','auditor'],vistas:['admin','auditor'],aliados:['admin','auditor'],ayudantes:['admin','auditor']};
 const misTabs=()=>TABS.filter(([k])=>!SOLO[k]||SOLO[k].includes(S.rol)||(k==='ayudantes'&&!S.rol));
-const esCola=t=>['buscan','denuncias','dinero','borrado','vistas'].includes(t||S.tab);
+const esCola=t=>['buscan','denuncias','dinero','borrado','vistas','aliados'].includes(t||S.tab);
 const sel=(id,todos,ops,v)=>`<select id="${id}" aria-label="${esc(todos)}"><option value="">${esc(todos)}</option>${ops.map(([k,n])=>`<option value="${esc(k)}"${v===k?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
 function render(){
   const deps=D.DEPS.map(d=>[d.n,d.n]).sort((a,b)=>a[1].localeCompare(b[1])), t=S.tab;
@@ -330,7 +330,8 @@ const DENU=Object.fromEntries([].concat(...Object.values(D.DENUNCIAS))), dl=o=>`
 const cola=(col,campo,lim)=>API.call('admin_cola',{col,campo,lim});
 async function traeCola(t){
   if(!S.full) await sync(true);                              // los nombres y los pedidos que se citan
-  if(t==='denuncias'){ const [r,b]=await Promise.all([cola('reports','createdAt'),soyAdmin()?cola('blocklist','createdAt'):[]]); S.data.bloqueos=b; S.data[t]=r; }
+  if(t==='aliados'){ const [l,d]=await Promise.all([API.call('admin_aliados'),cola('donation_ledger','createdAt')]); S.data.asientos=d; S.data[t]=l; }
+  else if(t==='denuncias'){ const [r,b]=await Promise.all([cola('reports','createdAt'),soyAdmin()?cola('blocklist','createdAt'):[]]); S.data.bloqueos=b; S.data[t]=r; }
   else S.data[t]=t==='buscan'?await cola('locate_requests','createdAt'):t==='dinero'?await cola('donation_ledger','createdAt'):t==='borrado'?await cola('deletion_requests','createdAt'):await cola('contact_access_logs','viewedAt');
   if(t==='buscan') await Promise.all(S.data.buscan.filter(x=>x.personPhone).map(async x=>{ const h=await API.call('huella',{tel:x.personPhone}); x.coinciden=Object.values(S.data.request_checks||{}).filter(k=>k.whatsappHash===h).map(k=>(S.data.solicitudes||{})[k._id]).filter(Boolean); }));
 }
@@ -368,7 +369,8 @@ function pintaCola(box){
     $$('[data-b]',box).forEach(b=>b.onclick=()=>hace(b,()=>API.call('admin_exclusion',{id:b.dataset.b,estado:b.dataset.e})));
   }else if(t==='vistas'){
     box.innerHTML=l.length?`<p class="sub" style="margin-bottom:12px">Los ${l.length} más recientes.</p><div class="card wrap"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Papel</th><th>Pedido</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(fecha(x.viewedAt))}</td><td>${esc(x.viewerUid===S.uid?'Vos':((S.data.ayudantes||{})[x.viewerUid]||{}).displayName||x.viewerUid.slice(0,8))}</td><td>${esc(VR[x.viewerRole]||'')}</td><td>${esc((ps[x.requestId]||{}).id||x.requestId.slice(0,8))}</td></tr>`).join('')}</tbody></table></div>`:vacio('Nadie abrió un contacto todavía.');
-  }else pintaDinero(box,l,hace);
+  }else if(t==='aliados') pintaAliados(box,l,hace);
+  else pintaDinero(box,l,hace);
   $$('[data-ped]',box).forEach(b=>b.onclick=()=>verPedido(b.dataset.ped)); $$('[data-ay]',box).forEach(b=>b.onclick=()=>verAyudante(b.dataset.ay));
 }
 function pintaDinero(box,l,hace){
@@ -392,6 +394,36 @@ function pintaDinero(box,l,hace){
     if(!Number.isInteger(n)||n<=0) return mal('Escribí el monto en números enteros.'); if(!v('df')) return mal('Poné la fecha.'); if(v('dd')!=='fondo'&&!v('dq')) return mal('Escribí cuál es el pedido o la campaña.');
     if(/\d{8,}/.test((v('dq')+' '+v('dn')).replace(/[\s.-]/g,''))) return mal('No escribas números de cuenta ni teléfonos en las notas.');
     hace($('button[type=submit]',fm),()=>API.call('admin_asiento',{d:{helperUid:h._id,helperName:h.displayName,amount:n,currency:v('dc'),date:v('df'),destinationType:v('dd'),destination:v('dq'),category:v('dr'),receipt:$('#dz').checked,note:v('dn')}})); };
+}
+/* aliados: el nombre sale sólo con el registro aprobado y una entrega confirmada. Renovar pide otra entrega. */
+const EAL={active:'Publicado',paused:'En pausa',removed:'Retirado'}, TIPOAL={bien:'Bienes',servicio:'Servicio',dinero:'Dinero'};
+const REGLAS_AL='El apoyo no influye en la atención ni en la prioridad. No recibe datos de quienes piden ayuda, no elige a quién se atiende y no usa el nombre, la foto ni la historia de nadie sin su permiso.';
+function pintaAliados(box,l,hace){
+  const ay=S.data.ayudantes||{}, o=a=>a.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join(''), vence=x=>Date.parse(x.publishedUntil)<=Date.now(), hoy=new Date().toLocaleDateString('en-CA');
+  const de=x=>ay[x.actual.helperUid], baja=x=>{ const h=de(x); return x.status==='active'&&!vence(x)?!h||!h.wantsPublicAlly?'Ya no quiere aparecer: sacalo de la página.':h.allyName!==x.displayName?'Cambió el nombre con el que quiere aparecer.':'':''; };
+  const pend=vals('ayudantes').filter(h=>h.status==='approved'&&h.wantsPublicAlly);
+  l.sort((a,b)=>(baja(b)?1:0)-(baja(a)?1:0)||(a.status==='active'&&!vence(a)?0:1)-(b.status==='active'&&!vence(b)?0:1)||a.displayName.localeCompare(b.displayName));
+  box.innerHTML=`<p class="warn">Una promesa no se publica: primero confirmá que la ayuda llegó. Los aliados no compran lugar ni prioridad.</p><div style="height:12px"></div>`+
+    (soyAdmin()?`<form class="card frm" id="fal"><p class="lead">Publicar o renovar</p><p class="sub" style="margin-bottom:12px">Sólo de quienes tienen el registro aprobado y pidieron aparecer.</p>${pend.length?`<div class="dos"><label>Quién<select id="ah">${pend.map(h=>`<option value="${esc(h._id)}">${esc(h.allyName)}${h.allyName!==h.displayName?` (${esc(h.displayName)})`:''}</option>`).join('')}</select></label><label>Rubro<select id="ac">${o(D.ALIADOS)}</select></label><label>Qué entregó<select id="at">${o(Object.entries(TIPOAL))}</select></label><label id="alas" hidden>Donación anotada<select id="aa"></select></label><label>Fecha de la entrega<input id="af" type="date" max="${hoy}" value="${hoy}"></label><label>Detalle interno de la entrega<input id="aq" maxlength="300" autocomplete="off" placeholder="Ejemplo: 40 cajas de suero"></label><label>Texto público, sin montos<input id="ax" maxlength="120" autocomplete="off" placeholder="Ejemplo: Medicamentos básicos"></label><label>Cuántos días aparece<select id="ad">${o([['30','30 días'],['90','90 días']])}</select></label><label>Recibo o factura, si hay<input id="ar" maxlength="120" autocomplete="off"></label><label>Sitio web, si querés mostrarlo<input id="aw" type="url" maxlength="200" autocomplete="off" placeholder="https://"></label></div>`+
+      `<label class="chk" id="alph" hidden style="margin-top:12px"><input type="checkbox" id="ap"> Es una farmacia identificada, con RUC y responsable conferidos. Los medicamentos están en fecha, cerrados y bien guardados, sin controlados, y los que piden receta van sólo con receta.</label><label class="chk" id="alwb" hidden style="margin-top:12px"><input type="checkbox" id="av"> Abrí el sitio web y es de esta empresa.</label><label class="chk" style="margin-top:12px"><input type="checkbox" id="az"> Aceptó las reglas: ${REGLAS_AL}</label><label class="chk" style="margin-top:12px"><input type="checkbox" id="ae"> Confirmo que la ayuda ya se entregó.</label><p class="warn" id="aerr" hidden style="margin-top:12px"></p><div class="acts"><button class="btn" type="submit">Publicar</button></div>`:nota('Todavía nadie aprobado pidió aparecer como aliado.')}</form>`:'')+
+    (l.length?l.map(x=>{ const v=vence(x), h=de(x), b=baja(x); return `<div class="card frm"><div class="top2"><p class="lead">${esc(x.displayName)}</p><span class="pill ${x.status!=='active'?'p2':v?'p3':'ok'}">${x.status==='active'&&v?'Vencido':EAL[x.status]}</span></div>${b?`<p class="warn">${b}</p>`:''}`+
+      dl([['Rubro',F.lista(D.ALIADOS,[x.category])],['Texto público',x.supportType],['Hasta',new Date(x.publishedUntil).toLocaleDateString('es-PY')],['Sitio web',x.link],['Entregó',[TIPOAL[x.actual.kind],x.actual.delivered].filter(Boolean).join(': ')],['Fecha de la entrega',String(x.actual.deliveredAt||'').split('-').reverse().join('/')],['Recibo o factura',x.actual.receipt],['Entregas publicadas',String(x.acuerdos.length)]])+
+      (x.actual.log||[]).map(y=>nota(`${EAL[y.status]} · ${fecha(y.at)} · ${y.reason}`)).join('')+(h?persona('data-ay',h._id,'Registro de '+h.displayName,'<b>Abrir</b>'):'')+
+      (soyAdmin()?`<div class="acts"><input data-n="${esc(x._id)}" maxlength="300" placeholder="Motivo del cambio (sólo el equipo)" aria-label="Motivo del cambio">${[['active','Volver a publicar'],['paused','Pausar'],['removed','Retirar']].filter(([k])=>k!==x.status&&(k!=='active'||!v)).map(([k,n])=>`<button class="btn o" data-b="${esc(x._id)}" data-e="${k}">${n}</button>`).join('')}</div>`:'')+`</div>`; }).join(''):vacio('Todavía no hay aliados publicados.'));
+  $$('[data-b]',box).forEach(b=>b.onclick=()=>hace(b,()=>{ const m=$$('[data-n]',box).find(x=>x.dataset.n===b.dataset.b).value.trim(); if(m.length<3) throw {aviso:'Escribí el motivo del cambio.'}; return API.call('admin_aliado_estado',{id:b.dataset.b,estado:b.dataset.e,motivo:m}); }));
+  const fm=$('#fal',box); if(!fm||!pend.length) return;
+  const v=id=>$('#'+id).value.trim(), ve=()=>{ const din=v('at')==='dinero'; $('#alas').hidden=!din; $('#alph').hidden=v('ac')!=='farmacia'; $('#alwb').hidden=!v('aw');
+    $('#aa').innerHTML=o((S.data.asientos||[]).filter(x=>x.helperUid===v('ah')&&x.state!=='prometido').map(x=>[x._id,`${dato(x.amount,x.currency)} · ${EDIN[x.state]} · ${x.date.split('-').reverse().join('/')}`])); };
+  ['ah','ac','at'].forEach(i=>$('#'+i).onchange=ve); $('#aw').oninput=()=>{ $('#alwb').hidden=!v('aw'); }; ve();
+  fm.onsubmit=e=>{ e.preventDefault(); const er=$('#aerr'), mal=x=>{ er.hidden=false; er.textContent=x; er.scrollIntoView({block:'center'}); }, h=ay[v('ah')], din=v('at')==='dinero', num=x=>/\d{5,}/.test(x.replace(/[\s.-]/g,'')); er.hidden=true;
+    if(din&&!v('aa')) return mal('No hay dinero recibido de esta persona. Anotalo primero en la pestaña Dinero.');
+    if(!v('af')||v('af')>hoy) return mal('Poné la fecha en que se entregó.'); if(v('aq').length<3) return mal('Escribí qué se entregó.');
+    if(v('ax').length<3) return mal('Escribí el texto público.'); if(num(v('ax'))) return mal('El texto público no lleva montos, teléfonos ni RUC.');
+    if(v('aw')&&!/^https:\/\/[^\s]+\.[^\s]+$/.test(v('aw'))) return mal('El sitio web tiene que empezar con https://'); if(v('aw')&&!$('#av').checked) return mal('Confirmá que el sitio web es de esta empresa.');
+    if(v('ac')==='farmacia'&&!h.hasRuc) return mal('Una farmacia necesita estar registrada con RUC.'); if(v('ac')==='farmacia'&&!$('#ap').checked) return mal('Confirmá los controles de la farmacia.');
+    if(!$('#az').checked) return mal('Falta que acepte las reglas.'); if(!$('#ae').checked) return mal('Falta confirmar la entrega.');
+    const ya=l.find(x=>x.actual.helperUid===h._id);
+    hace($('button[type=submit]',fm),()=>API.call('admin_aliado_publicar',{id:ya&&ya._id,h,d:{cat:v('ac'),tipo:v('at'),que:v('aq'),cuando:v('af'),asiento:din?v('aa'):null,dias:+v('ad'),recibo:v('ar'),web:v('aw'),ayuda:v('ax'),farmacia:v('ac')==='farmacia'}})); };
 }
 /* constancia para imprimir. No es un documento fiscal. */
 function constancia(x){
@@ -433,6 +465,7 @@ async function verAyudante(uid){
     sec('Qué ofrece',[['Tipo de ayuda',F.lista(D.AYUDAS,h.helpTypes)],['Cuándo',L(D.DISPO,h.availability)],['Cuenta con',F.lista(D.RECURSOS,h.resources)],['Zona',[h.city,h.department].filter(Boolean).join(', ')],['WhatsApp',F.tel(h.whatsapp)],['Detalle',h.description],
       ['Bienes o servicios',o.what],['Cantidad',o.quantity],['Entrega',L(D.ENTREGA,o.delivery)],['Llega hasta',o.coverage]])+
     (m?sec('Ayuda con dinero',[['Monto',L(D.MONTOS[m.currency]||[],m.amountRange)],['Frecuencia',L(D.FRECUENCIA,m.frequency)],['Forma',L(D.METODO,m.methodIntent)],['Recibo',m.wantsReceipt?`Sí, a nombre de ${h.displayName}, RUC ${h.ruc}`:'No'],['Figurar como donante',m.publicRecognition?'Sí':'Prefiere el anonimato']],nota('Es sólo una intención. La app no recibe pagos.')):'')+
+    (h.wantsPublicAlly?sec('Quiere aparecer como aliado',[['Nombre para publicar',h.allyName]],nota('Aprobar el registro no lo publica. Se publica en la pestaña Aliados, después de confirmar la entrega.')):'')+
     (suyas.length||den.length?sec('Cómo le fue ayudando',[['Promedio',notas.length?(notas.reduce((a,x)=>a+x.rating,0)/notas.length).toFixed(1).replace('.',',')+' de 5, '+plural(notas.length,'nota','notas'):''],['Ayudas confirmadas',String(suyas.filter(x=>x.received).length)],['Denuncias',den.length?den.map(x=>DENU[x.reason]||x.reason).join(', '):'Ninguna']],suyas.filter(x=>x.comment).map(x=>nota(`“${x.comment}”`)).join('')):'')+
     sec('Historial de revisión',[],r.hist.length?r.hist.map(x=>`<p class="nota"><b>${esc(AY[x.status]||x.status)}</b>${x.moneyApprovalStatus!=='not_applicable'?' · '+esc(DIN[x.moneyApprovalStatus]):''} · ${esc(fecha(x.createdAt))}${x.publicNote?'<br>Mensaje a la persona: '+esc(x.publicNote):''}${x.interna?'<br>Nota interna: '+esc(x.interna):''}</p>`).join(''):nota('Todavía nadie lo revisó.'))+
     (!soyAdmin()&&S.rol?'':`<section><h3>Notas de esta revisión</h3>${h.ruc?nota('Verificá el RUC en la consulta pública de la DNIT y anotá el resultado en la nota interna.'):''}<input id="npub" maxlength="500" placeholder="Mensaje para la persona (lo ve en su pantalla)" aria-label="Mensaje para la persona"><input id="nint" maxlength="1000" placeholder="Nota interna: sólo el administrador" aria-label="Nota interna" style="margin-top:8px"></section>`),

@@ -198,7 +198,7 @@ const FI={  // íconos rellenos de la tab bar (mismo estilo del componente)
   guia:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 5.2c0-.9.7-1.6 1.6-1.6 2.6 0 4.7.6 6.15 1.8v14.9c-1.5-1-3.5-1.5-6.15-1.5-.9 0-1.6-.7-1.6-1.6V5.2Zm9.25.2c1.45-1.2 3.55-1.8 6.15-1.8.9 0 1.6.7 1.6 1.6v12c0 .9-.7 1.6-1.6 1.6-2.65 0-4.65.5-6.15 1.5V5.4Z"/></svg>'
 };
 const TABS=[['ayuda','Ayuda'],['mapa','Mapa'],['911','911'],['alertas','Clima'],['donar','Donar']];
-const PAGS=['seguridad','guia','ahora'];   // se abren desde el inicio y el menú; en la barra queda marcada Ayuda
+const PAGS=['seguridad','guia','ahora','aliados'];   // se abren desde el inicio y el menú; en la barra queda marcada Ayuda
 let TB=null;
 function initTabs(){
   TB=LiquidGlassTabBar($('#tabs'),{ items:TABS.map(([id,label])=>({id,label:t(label),icon:FI[id==='911'?'e911':id]})),
@@ -229,6 +229,7 @@ function route(){
   if(k==='guia') renderGuia();
   if(k==='ahora'){ if(otra) S.ah=null; renderAhora(); }
   if(k==='donar') renderDonar($('#t-donar'));
+  if(k==='aliados') renderAliados($('#t-aliados'));
   if(k==='911') render911();
   if(k==='seguridad') renderSeguridad();
   if(k!=='ayuda'||S.view!=='cuenta') stopPoll();
@@ -503,7 +504,7 @@ const blankF=()=>{ const p=store.get('me',{});
     nac:p.nac||'',pais:p.pais||'',doctipo:p.doctipo||'',visible:'',ppl:1,vuln:[],donde:'',
     dir:p.dir||'',sits:[],agua:'',desde:'',detalle:'',nvuln:1,manual:false,dnombre:'',dedad:'',dvisto:'',needs:[],recursos:[],
     tipoP:'',oficio:'',conRuc:'',ruc:'',razon:'',fantasia:'',orgTipo:'',rubro:'',repNombre:'',repCi:'',repCargo:'',telCorp:'',ccCorp:'595',ayudas:[],dispo:'',desc:'',dinero:'',
-    ofQue:'',ofCant:'',ofEntrega:'',ofZona:'',moneda:'',monto:'',frec:'',metodo:'',recibo:'',publico:'' }; };
+    ofQue:'',ofCant:'',ofEntrega:'',ofZona:'',moneda:'',monto:'',frec:'',metodo:'',recibo:'',publico:'',aliado:'',aliNombre:'' }; };
 const has=(F,...k)=>k.some(x=>F.sits.includes(x));
 function depOpts(){
   const dec=D.DECREE.map(k=>[k,DEP[k].n,t('Bajo decreto de emergencia')]);
@@ -625,6 +626,9 @@ const FLOWS={
       {k:'metodo',t:'single',q:'De qué forma?',p:'No transfieras a cuentas personales. Esperá a que el equipo te confirme el canal oficial.',opts:()=>D.METODO},
       {k:'recibo',t:'single',q:'Querés un recibo?',p:'Sale con el nombre y el RUC que ya pusiste.',opts:()=>SINO,when:tieneRuc},
       {k:'publico',t:'single',q:'Querés figurar como donante?',opts:()=>[['si','Sí, con mi nombre'],['no','No, prefiero el anonimato']]}]),
+    ...soloSi(F=>!(F.dinero==='si'&&F.publico==='no'),[
+      {k:'aliado',t:'single',q:'Querés aparecer públicamente como aliado?',p:'Tu nombre se publica sólo cuando el equipo confirma que la ayuda se entregó. Ser aliado no da prioridad ni acceso a datos de nadie.',opts:()=>SINO},
+      {k:'aliNombre',t:'text',q:'Con qué nombre querés aparecer?',max:80,when:F=>F.aliado==='si',check:v=>v.trim().length<2?'Escribí el nombre.':/\d{5,}/.test(v.replace(/[\s.-]/g,''))?'Escribí sólo el nombre, sin teléfono ni RUC.':''}]),
     {k:'review',t:'review',q:'Revisá tu registro'}
   ]
 };
@@ -720,7 +724,7 @@ function renderDonar(el){
     `<div class="card list nec">${nec.map(([k,x])=>`<div class="li">${icon(k)}<span class="tx"><span class="nm">${t(x)}</span></span></div>`).join('')}</div></div><div>`+
     `<h2 class="sub">${t('En qué se usa el dinero')}</h2>`+
     (d.responsable||https(d.rendicion)?`<div class="card rv">${d.responsable?row(t('Administra el dinero'),d.responsable):''}${https(d.rendicion)?`<div><span>${t('Cuentas')}</span><span><a href="${esc(d.rendicion)}" target="_blank" rel="noopener noreferrer">${t('Ver en qué se usó')}</a></span></div>`:''}</div>`
-      :`<div class="card"><p class="small">${t('Acá se publica quién administra el dinero, cuánto se juntó y en qué se gastó.')}</p></div>`)+`<div id="cuentas"></div>`+
+      :`<div class="card"><p class="small">${t('Acá se publica quién administra el dinero, cuánto se juntó y en qué se gastó.')}</p></div>`)+`<div id="cuentas"></div><div class="card list minor" style="margin-top:14px"><a class="li" href="#aliados"><span class="tx"><span class="nm">${t('Aliados')}</span><span class="sb">${t('Quiénes ya entregaron ayuda')}</span></span>${icon('chevron','chev')}</a></div>`+
     `<div class="gpsno" style="margin-top:14px"><b>${t('Cuidado con las estafas')}</b><br>${t('Rescate Paraguay nunca te pide dinero por WhatsApp ni por teléfono. Pedir ayuda es siempre gratis.')}</div></div></div>`+
     (d.foto?`<p class="small center">${t('La foto es ilustrativa.')}</p>`:'')+footer();
   bindFooter(el);
@@ -731,6 +735,24 @@ function renderDonar(el){
     b.onclick=()=>{ clearTimeout(k); b.textContent=t('Próximamente'); $('#pronto',el).textContent=t('Las donaciones todavía no están abiertas.'); k=setTimeout(()=>{ b.textContent=txt; },2400); }; });
   $$('[data-copia]',el).forEach(b=>b.onclick=()=>{ const v=cs[+b.dataset.copia].copiar, mal=()=>{ b.textContent=v; };
     navigator.clipboard?navigator.clipboard.writeText(v).then(()=>{ b.textContent=t('Copiado'); },mal):mal(); });
+}
+
+/* ---------- aliados: quiénes ya entregaron ayuda y quisieron aparecer. Es un reconocimiento, no publicidad ----------
+   Lista por orden alfabético, sin posiciones pagas. Se guarda una hora en el teléfono para no gastar lecturas. */
+function renderAliados(el){
+  const g=store.get('aliados',null), viva=l=>(l||[]).filter(x=>Date.parse(x.hasta)>Date.now()).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es',{sensitivity:'base'}));
+  const pinta=(l,mal)=>{ const box=$('#aliados',el); if(!box) return;
+    box.innerHTML=l.length?`<div class="card list">${l.map(x=>`<div class="li"><span class="tx"><span class="nm">${esc(x.nombre)}</span><span class="sb">${esc([lbl(D.ALIADOS,x.cat),[x.ciu,x.dep].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span><span class="sb">${esc(x.ayuda)}</span></span>${https(x.web)?`<a class="lnk" href="${esc(x.web)}" target="_blank" rel="sponsored noopener noreferrer">${t('Sitio web')}</a>`:''}</div>`).join('')}</div>`
+      :`<div class="card"><p class="small">${t(mal?(navigator.onLine?'No pudimos cargar la lista. Probá más tarde.':'Necesitás conexión para ver la lista.'):'Todavía no hay aliados publicados.')}</p></div>`; };
+  el.innerHTML=`<div class="head"><a class="back" href="#donar" aria-label="${t('Volver')}">${icon('back')}</a><h1>${t('Aliados')}</h1></div>`+
+    `<p class="small" style="margin:0 2px 16px">${t('Empresas y personas que ya entregaron ayuda y quisieron aparecer. Están por orden alfabético.')}</p>`+
+    `<div id="aliados"><p class="small center">${t('Cargando…')}</p></div>`+
+    `<div class="gpsno" style="margin-top:16px"><b>${t('El apoyo de los aliados no influye en la atención ni en la prioridad de los pedidos.')}</b><br>${t('Los aliados no reciben datos de quienes piden ayuda ni eligen a quién se atiende.')}</div>`+
+    `<button class="btn ghost" id="quiero" type="button" style="margin-top:16px">${t('Quiero ayudar')}</button>`+footer();
+  bindFooter(el); $('#quiero',el).onclick=()=>{ go('ayuda'); runAction('ayudar'); };
+  if(g) pinta(viva(g.l)); if(g&&Date.now()-g.ts<36e5) return;
+  if(!API.on()||!navigator.onLine){ if(!g) pinta([],true); return; }
+  API.call('aliados').then(l=>{ store.set('aliados',{ts:Date.now(),l}); pinta(viva(l)); },()=>{ if(!g) pinta([],true); });
 }
 
 /* ------------------------------------------------------------
@@ -943,6 +965,7 @@ function reviewRows(F){
     p('Ofrecés',F.ayudas.map(v=>lbl(D.AYUDAS,v)).join(', ')); p('Cuándo',lbl(D.DISPO,F.dispo)); p('Contás con',F.recursos.map(v=>lbl(D.RECURSOS,v)).join(', ')); p('Detalle',F.desc);
     if(F.dinero==='si'){ p('Dinero',lbl(D.MONTOS[F.moneda],F.monto)); p('Frecuencia',lbl(D.FRECUENCIA,F.frec)); p('Forma',lbl(D.METODO,F.metodo)); p('Recibo',t(tieneRuc(F)&&F.recibo==='si'?'Sí':'No')); p('Figurar como donante',t(F.publico==='si'?'Sí':'No')); }
     else{ p('Bienes o servicios',F.ofQue); p('Cantidad',F.ofCant); p('Entrega',lbl(D.ENTREGA,F.ofEntrega)); p('Zona',F.ofZona); }
+    p('Aparecer como aliado',esAliado(F)?F.aliNombre.trim():t('No'));
   }else{
     r.push([t('Nombre'),F.nombre]); r.push([docName(F),F.ci]); r.push(['WhatsApp',fmtLocal(normTel(F.tel,F.cc).local)]);
     if(F.dir.trim()) r.push([t('Dirección'),F.dir.trim()]);
@@ -1016,12 +1039,13 @@ async function submitPedido(){
 function idPayload(F){ const t=F.doctipo||'ci';
   return { nacionalidad:F.nac==='EX'?'extranjera':'paraguaya', pais:F.pais||'PY', docTipo:t,
     doc:NUMERIC_DOCS.includes(t)?digits(F.ci):String(F.ci).trim().toUpperCase(), ci:t==='ci'||t==='ci_py'?digits(F.ci):null }; }
+const esAliado=F=>F.aliado==='si'&&!(F.dinero==='si'&&F.publico==='no');
 async function submitAyudar(){
   const F=S.F, emp=F.tipoP==='con_ruc', con=tieneRuc(F), din=F.dinero==='si', btn=$('#t-ayuda #send'), tx=v=>String(v||'').trim()||null;
   const h={ personType:F.tipoP, hasRuc:con, ruc:con?rucDe(F.ruc):null, displayName:(emp?F.razon:F.nombre).trim(), tradeName:emp?tx(F.fantasia):null, orgType:emp?F.orgTipo:null, activity:emp?tx(F.rubro):null,
     whatsapp:normTel(F.tel,F.cc).tel, city:F.ciu||'', department:depName(F.dep), helpTypes:F.ayudas.slice(), availability:F.dispo, resources:F.recursos.slice(), description:tx(F.desc),
     willDonateMoney:din, donation:din?{amountRange:F.monto,currency:F.moneda,frequency:F.frec,methodIntent:F.metodo,wantsReceipt:con&&F.recibo==='si',publicRecognition:F.publico==='si'}:null,
-    offer:din?null:{what:F.ofQue.trim(),quantity:F.ofCant.trim(),delivery:F.ofEntrega,coverage:F.ofZona.trim()}, consent:D.TERMS_DATE };
+    offer:din?null:{what:F.ofQue.trim(),quantity:F.ofCant.trim(),delivery:F.ofEntrega,coverage:F.ofZona.trim()}, wantsPublicAlly:esAliado(F), allyName:esAliado(F)?F.aliNombre.trim():null, consent:D.TERMS_DATE };
   const d=idPayload(F), i=emp?{fullName:F.repNombre.trim(),nationality:null,country:null,docType:'ci',docNumber:digits(F.repCi),profession:null,representativeRole:tx(F.repCargo),corporatePhone:normTel(F.telCorp,F.ccCorp).tel,address:tx(F.dir)}
     :{fullName:F.nombre.trim(),nationality:d.nacionalidad,country:d.pais,docType:d.docTipo,docNumber:d.doc,profession:tx(F.oficio),representativeRole:null,corporatePhone:null,address:null};
   btn.disabled=true; btn.textContent=t('Enviando…'); const er=$('#t-ayuda .bot-foot .err'); if(er) er.remove();
@@ -1357,6 +1381,7 @@ function openMenu(){
           (dentro&&me.nombre?`<span class="sb">${esc(me.nombre)}</span>`:'')+`</span>${icon('chevron','chev')}</button>`+
         `<button class="li" data-m="seguridad"><span class="tx"><span class="nm">${t('Seguridad')}</span></span>${icon('chevron','chev')}</button>`+
         `<button class="li" data-m="guia"><span class="tx"><span class="nm">${t('Guía')}</span></span>${icon('chevron','chev')}</button>`+
+        `<button class="li" data-m="aliados"><span class="tx"><span class="nm">${t('Aliados')}</span></span>${icon('chevron','chev')}</button>`+
         `<button class="li" data-m="pedido"><span class="tx"><span class="nm">${t('Mi pedido de rescate')}</span></span>${icon('chevron','chev')}</button>`+
         (standalone()?'':`<button class="li" data-m="install"><span class="tx"><span class="nm">${t('Descargar la app')}</span></span>${icon('chevron','chev')}</button>`)+
         `<button class="li" data-m="terms"><span class="tx"><span class="nm">${t('Términos y privacidad')}</span></span>${icon('chevron','chev')}</button>`+
@@ -1708,7 +1733,7 @@ async function editarAyudante(b){
     const tel=n=>{ const m=D.COUNTRIES.filter(c=>c.cc&&String(n||'').startsWith(c.cc)).sort((x,y)=>y.cc.length-x.cc.length)[0], cc=m?m.cc:''; return [cc,n?(cc==='595'?'0':'')+String(n).slice(cc.length):'']; };
     const [cc,t1]=tel(h.whatsapp), [cc2,t2]=tel(id.corporatePhone), si=v=>v==null?'':v?'si':'no';
     startFlow('ayudar',Object.assign({antes:h.status,tipoP:h.personType,conRuc:si(h.hasRuc),ruc:h.ruc||'',cc,tel:t1,dep:D.slug(h.department||''),ciu:h.city,ayudas:h.helpTypes||[],dispo:h.availability||'',recursos:h.resources||[],desc:h.description||'',
-      dinero:si(h.willDonateMoney),moneda:d.currency||'',monto:d.amountRange||'',frec:d.frequency||'',metodo:d.methodIntent||'',recibo:si(d.wantsReceipt),publico:si(d.publicRecognition),
+      dinero:si(h.willDonateMoney),moneda:d.currency||'',monto:d.amountRange||'',frec:d.frequency||'',metodo:d.methodIntent||'',recibo:si(d.wantsReceipt),publico:si(d.publicRecognition),aliado:si(h.wantsPublicAlly),aliNombre:h.allyName||'',
       ofQue:o.what||'',ofCant:o.quantity||'',ofEntrega:o.delivery||'',ofZona:o.coverage||''},
       emp?{razon:h.displayName,fantasia:h.tradeName||'',orgTipo:h.orgType||'',rubro:h.activity||'',repNombre:id.fullName||'',repCi:id.docNumber||'',repCargo:id.representativeRole||'',telCorp:t2,ccCorp:cc2||'595',dir:id.address||''}
         :{nombre:id.fullName||h.displayName,nac:id.nationality==='extranjera'?'EX':'PY',pais:id.country||'PY',doctipo:id.docType||'ci',ci:id.docNumber||'',oficio:id.profession||''}));

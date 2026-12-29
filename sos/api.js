@@ -229,6 +229,10 @@ async function pedidoNuevo(p){
     const d=await getDoc(r).catch(()=>null); if(!d||d.userId!==uid) throw e.status===403?Object.assign(e,{motivo:'rechazado'}):e; }
   return {hash:h};
 }
+async function estadoAliado(id,estado,motivo){
+  const a=await token(), p=await getDoc(`public_allies/${id}`), c=`ally_agreements/${p.agreementId}`, k=await getDoc(c);
+  return [W.patch(c,{log:(k.log||[]).concat({status:estado,reason:motivo,by:a.uid,at:now()})}),conHora(W.patch(`public_allies/${id}`,{status:estado}),'updatedAt')];
+}
 /* consulta ordenada: hace falta el índice de firebase/firestore.indexes.json */
 async function consulta(padre,col,donde,orden,lim){
   const q={from:[{collectionId:col}],orderBy:[{field:{fieldPath:orden},direction:'DESCENDING'}],limit:lim}; if(donde) q.where=donde;
@@ -579,6 +583,10 @@ const FN={
     const c=conHora(W.patch(p,{status:estado,moneyApprovalStatus:dinero,publicNote:nota||'',reviewedBy:a.uid}),'reviewedAt','updatedAt'); c.currentDocument={updateTime:v};
     const w=[c,conHora(W.create(`${p}/review_history/${ev}`,{fromStatus:antes,status:estado,moneyApprovalStatus:dinero,publicNote:nota||'',reviewedBy:a.uid}),'createdAt')];
     if(interna) w.push(conHora(W.create(`${p}/internal_notes/${ev}`,{note:interna,createdBy:a.uid}),'createdAt'));
+    if(estado!=='approved'){                                       // si deja de estar aprobado, su nombre sale de la página Aliados en el mismo momento
+      const ids=[...new Set((await run('','ally_agreements',[eq('helperUid',uid)],50)).map(x=>x.allyId))];
+      for(const id of ids){ const x=await getDoc(`public_allies/${id}`); if(x&&x.status==='active') w.push(...await estadoAliado(id,'paused','El registro dejó de estar aprobado')); }
+    }
     await commit(w); return {ok:true};
   },
   /* listas del equipo por fecha del servidor; con "desde" trae sólo lo nuevo */
@@ -595,6 +603,23 @@ const FN={
   async admin_asiento_mover({id,estado,nota}){ const a=await token(); await commit([conHora(W.patch(`donation_ledger/${id}`,Object.assign({state:estado,updatedBy:a.uid},nota!=null?{note:nota}:{})),'updatedAt')]); return {ok:true}; },
   async admin_asiento_firmar({id}){ const a=await token(); await commit([conHora(W.patch(`donation_ledger/${id}`,{secondBy:a.uid,updatedBy:a.uid}),'secondAt','updatedAt')]); return {ok:true}; },
   async admin_publicar_resumen({rows}){ await commit([conHora(W.set('public_reports/dinero',{rows}),'publishedAt')]); return {ok:true}; },
+  /* página Aliados: sin sesión, sólo lo vigente. Diez minutos de margen por si el reloj del teléfono atrasa. */
+  async aliados(){
+    const f=[eq('status','active'),{fieldFilter:{field:{fieldPath:'publishedUntil'},op:'GREATER_THAN',value:enc(new Date(Date.now()+6e5))}}];
+    const l=await post(`${BASE}:runQuery?key=${KEY}`,{structuredQuery:{from:[{collectionId:'public_allies'}],where:{compositeFilter:{op:'AND',filters:f}},orderBy:[{field:{fieldPath:'publishedUntil'},direction:'ASCENDING'}],limit:100}});
+    return (l||[]).filter(x=>x.document).map(x=>obj(x.document.fields)).map(x=>({nombre:x.displayName,cat:x.category,ciu:x.city,dep:x.department,ayuda:x.supportType,web:x.link,hasta:x.publishedUntil}));
+  },
+  async admin_aliados(){
+    const [p,a]=await Promise.all([consulta('','public_allies',null,'updatedAt',200),consulta('','ally_agreements',null,'createdAt',300)]);
+    return p.map(x=>Object.assign(x,{acuerdos:a.filter(y=>y.allyId===x._id)})).map(x=>Object.assign(x,{actual:x.acuerdos.find(y=>y._id===x.agreementId)||{}}));
+  },
+  /* el acuerdo (interno) y la ficha pública entran juntos o no entra ninguno */
+  async admin_aliado_publicar({id,h,d}){
+    const a=await token(), az=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join(''), al=id||az(), ac=az(), t=(await ahora(`helpers/${h._id}`)).hora;
+    await commit([conHora(W.create(`ally_agreements/${ac}`,{allyId:al,helperUid:h._id,category:d.cat,kind:d.tipo,delivered:d.que,deliveredAt:d.cuando,ledgerId:d.asiento||null,days:d.dias,receipt:d.recibo||'',rulesAccepted:true,pharmacyChecked:!!d.farmacia,log:[],createdBy:a.uid}),'createdAt'),
+      conHora(W.set(`public_allies/${al}`,{displayName:h.allyName,category:d.cat,city:h.city||'',department:h.department||'',supportType:d.ayuda,link:d.web||null,publishedUntil:new Date(t+d.dias*864e5),status:'active',agreementId:ac}),'publishedFrom','updatedAt')]); return {id:al};
+  },
+  async admin_aliado_estado({id,estado,motivo}){ await commit(await estadoAliado(id,estado,motivo)); return {ok:true}; },
   async resumen_dinero(){ return leerPublico('public_reports/dinero'); },
   /* quien pidió ayuda: confirma, califica, denuncia. El estado lo cambia el equipo. */
   async opinion({rid}){ return getDoc(`feedback/${rid}`); },

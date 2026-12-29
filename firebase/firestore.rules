@@ -321,20 +321,21 @@ service cloud.firestore {
       function datos() {
         return request.resource.size() < 10000 && h().uid == uid && h().updatedAt == request.time && correoGoogle()
           && h().keys().hasOnly(['uid','googleEmail','googleName','personType','hasRuc','ruc','displayName','tradeName','orgType','activity','whatsapp','city','department','helpTypes','availability','resources','description',
-               'willDonateMoney','donation','offer','consent','status','moneyApprovalStatus','publicNote','createdAt','updatedAt','submittedAt','reviewedBy','reviewedAt'])
+               'willDonateMoney','donation','offer','wantsPublicAlly','allyName','consent','status','moneyApprovalStatus','publicNote','createdAt','updatedAt','submittedAt','reviewedBy','reviewedAt'])
           && h().personType in ['fisica','con_ruc'] && h().hasRuc is bool && (h().personType == 'fisica' || h().hasRuc == true)
           && (h().hasRuc ? rucValido(h().get('ruc','')) : h().get('ruc',null) == null)
           && h().displayName is string && h().displayName.size() >= 3 && txt('displayName',160) && txt('googleName',160) && txt('tradeName',160) && txt('orgType',30) && txt('activity',160)
           && h().whatsapp is string && h().whatsapp.matches('[0-9]{8,15}') && h().city is string && txt('city',80) && h().department is string && txt('department',60)
           && h().helpTypes is list && h().helpTypes.size() > 0 && lst('helpTypes',12) && lst('resources',20) && txt('availability',30) && txt('description',500) && txt('consent',60)
-          && h().willDonateMoney is bool && dinero() && bienes();
+          && h().willDonateMoney is bool && dinero() && bienes()
+          && (h().get('wantsPublicAlly',false) == true ? largo(h().allyName,2,80) && !h().allyName.matches('.*[0-9]{5,}.*') : h().get('wantsPublicAlly',false) == false && h().get('allyName',null) == null);
       }
       // en revisión otra vez: siempre con los datos de identidad guardados y el dinero sin aprobar
       function aRevision() {
         return h().status == 'pending_review' && h().moneyApprovalStatus == (h().willDonateMoney ? 'pending' : 'not_applicable') && h().submittedAt == request.time
           && getAfter(/databases/$(database)/documents/helpers/$(uid)/private/identity).data.ownerId == uid;
       }
-      function comunes() { return only(['whatsapp','city','department','helpTypes','availability','resources','description','offer','googleName','googleEmail','consent','updatedAt']); }
+      function comunes() { return only(['whatsapp','city','department','helpTypes','availability','resources','description','offer','wantsPublicAlly','allyName','googleName','googleEmail','consent','updatedAt']); }
       allow get: if (google() && uid == me()) || rol() in ['admin','auditor'];
       allow list: if rol() in ['admin','auditor'];
       allow create: if google() && uid == me() && datos() && aRevision() && h().createdAt == request.time
@@ -466,6 +467,57 @@ service cloud.firestore {
     match /public_reports/{id} {
       allow get: if true;
       allow create, update: if admin() && dato().keys().hasOnly(['rows','publishedAt']) && dato().rows is list && dato().rows.size() <= 200 && dato().publishedAt == request.time;
+    }
+
+    // ============ FASE 4: aliados ============
+    // Lo público: nombre, rubro y zona. Aparece sólo con el registro aprobado y una entrega confirmada, y desaparece solo al vencer.
+    match /public_allies/{id} {
+      function acuerdo() { return getAfter(/databases/$(database)/documents/ally_agreements/$(dato().agreementId)).data; }
+      function quien() { return get(/databases/$(database)/documents/helpers/$(acuerdo().helperUid)).data; }
+      // sigue aprobado y sigue queriendo aparecer, con el nombre que eligió
+      function quiere() { let h = quien(); return h.status == 'approved' && h.get('wantsPublicAlly',false) == true && h.allyName == dato().displayName; }
+      function ficha() {
+        let d = dato();
+        return d.keys().hasOnly(['displayName','category','city','department','supportType','link','publishedFrom','publishedUntil','status','agreementId','updatedAt'])
+          && largo(d.displayName,2,80) && d.category in ['farmacia','alimentos','transporte','abrigo','salud','financiero','otro'] && txt('city',80) && txt('department',60)
+          && largo(d.supportType,3,120) && !d.supportType.matches('.*[0-9]{5,}.*') && (d.link == null || (d.link is string && d.link.size() <= 200 && d.link.matches('https://[^ ]+')))
+          && d.status == 'active' && d.publishedFrom == request.time && d.updatedAt == request.time;
+      }
+      // cada publicación o renovación necesita un acuerdo nuevo, con su propia entrega
+      function publica() {
+        return ficha() && quiere() && !exists(/databases/$(database)/documents/ally_agreements/$(dato().agreementId)) && acuerdo().allyId == id && acuerdo().category == dato().category
+          && dato().publishedUntil is timestamp && dato().publishedUntil > request.time && dato().publishedUntil <= request.time + duration.value(acuerdo().days * 24 + 1, 'h');
+      }
+      // pausar, sacar o volver a mostrar: siempre con el motivo anotado en el acuerdo
+      function cambiaEstado() {
+        return only(['status','updatedAt']) && dato().status in ['active','paused','removed'] && dato().updatedAt == request.time
+          && acuerdo().log.size() == get(/databases/$(database)/documents/ally_agreements/$(dato().agreementId)).data.log.size() + 1
+          && (dato().status != 'active' || (quiere() && resource.data.publishedUntil > request.time));
+      }
+      allow get: if rol() in ['admin','auditor'] || (resource.data.status == 'active' && resource.data.publishedUntil > request.time);
+      allow list: if rol() in ['admin','auditor'] || (resource.data.status == 'active' && resource.data.publishedUntil > request.time && request.query.limit <= 100);
+      allow create: if admin() && publica();
+      allow update: if admin() && (publica() || cambiaEstado());
+    }
+    // el acuerdo con cada aliado: quién es, qué entregó y cuándo. Sólo el administrador; no se corrige, se agrega.
+    match /ally_agreements/{id} {
+      function a() { return dato(); }
+      function entrego() {
+        let h = get(/databases/$(database)/documents/helpers/$(a().helperUid)).data;
+        return h.status == 'approved' && h.get('wantsPublicAlly',false) == true
+          && (a().category != 'farmacia' || (h.hasRuc == true && a().pharmacyChecked == true))
+          && (a().kind != 'dinero' ? a().ledgerId == null : h.moneyApprovalStatus == 'approved' && pago(get(/databases/$(database)/documents/donation_ledger/$(a().ledgerId)).data));
+      }
+      // una promesa no alcanza
+      function pago(l) { return l.helperUid == a().helperUid && l.state in ['recibido','entregado']; }
+      allow read: if rol() in ['admin','auditor'];
+      allow create: if admin() && a().keys().hasOnly(['allyId','helperUid','category','kind','delivered','deliveredAt','ledgerId','days','receipt','rulesAccepted','pharmacyChecked','log','createdBy','createdAt'])
+        && a().allyId is string && a().allyId.size() == 20 && a().helperUid is string && a().category is string && a().kind in ['bien','servicio','dinero'] && largo(a().delivered,3,300)
+        && a().deliveredAt is string && a().deliveredAt.matches('20[0-9]{2}-[01][0-9]-[0-3][0-9]') && num('days',1,365) && a().receipt is string && txt('receipt',120)
+        && a().rulesAccepted == true && a().pharmacyChecked is bool && a().log == [] && a().createdBy == me() && a().createdAt == request.time && entrego()
+        && getAfter(/databases/$(database)/documents/public_allies/$(a().allyId)).data.agreementId == id;
+      allow update: if admin() && only(['log']) && a().log is list && a().log.size() == resource.data.log.size() + 1 && a().log.size() <= 50 && ultimo(a().log[a().log.size() - 1]);
+      function ultimo(x) { return x.keys().hasOnly(['status','reason','by','at']) && x.by == me() && x.status in ['active','paused','removed'] && largo(x.reason,3,300) && x.at is string && x.at.size() <= 40; }
     }
 
     match /deletion_requests/{uid} {
