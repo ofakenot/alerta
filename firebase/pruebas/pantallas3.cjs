@@ -24,6 +24,7 @@ const pasa = async (r, url) => { const q = r.request(), h = { ...q.headers() }; 
   const T = (p, s = '#t-ayuda', n = 900) => p.$eval(s, (e, n) => e.innerText.replace(/\n+/g, ' / ').slice(0, n), n).catch(() => '(nada)'), URL0 = 'http://localhost:8099/sos/index.html';
   const llenar = async (p, D = {}) => { for (let i = 0; i < 44; i++) { await p.waitForTimeout(200); if (await p.$('#t-ayuda .done') || !(await p.isHidden('#sheet'))) break; const h = await T(p, '#t-ayuda h1');
       await p.evaluate(D => { const e = document.querySelector('#t-ayuda'), ag = e.querySelector('#agree'); if (ag) for (const x of e.querySelectorAll('.agree input')) if (!x.checked) x.click();
+        if (!e.querySelector('h1')) return;   // la pantalla está cambiando
         const q = e.querySelector('h1').innerText, V = /WhatsApp/.test(q) ? D.tel || '0981 000 111' : /cédula/i.test(q) ? D.ci || '1234567' : /llamás/i.test(q) ? D.nombre || 'Ana Demo' : /Contanos/.test(q) ? 'Entró agua y no podemos salir' : 'Frente a la plaza, casa verde';
         e.querySelectorAll('input.field').forEach(n => { if (!n.value) { n.value = V; n.dispatchEvent(new Event('input', { bubbles: true })); } });
         const o = [...e.querySelectorAll('.opt')].filter(x => x.offsetParent), k = /departamento/.test(q) ? o.find(x => x.textContent.includes('Central')) : e.querySelector('.opt[data-v=inundada]') || o[0]; if (k && !e.querySelector('.opt.on')) k.click(); }, D);
