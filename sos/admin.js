@@ -138,6 +138,8 @@ function render(){
 }
 const esSeg=()=>S.tab==='seguridad'||S.tab==='revisar';
 const listo=()=>esCola()?!!S.data[S.tab]:esSeg()?!!S.data[S.tab]:!!S.data.pedidos;
+/* la actualización automática no borra lo que se está escribiendo en una cola */
+const escribiendo=()=>esCola()&&$$('#tbl input').some(i=>i===document.activeElement||(i.type==='checkbox'?i.checked!==i.defaultChecked:i.value!==i.defaultValue));
 async function load(full){
   const n=++S.seq, tab=S.tab;
   try{
@@ -145,7 +147,7 @@ async function load(full){
     else if(esSeg()) S.data[tab]=tab==='revisar'?await API.call('pending_security'):await API.call('admin_list',{col:'seguridad',lim:200});
     else await sync(full===true);
     if(n!==S.seq) return;                       // ya se cambió de pestaña
-    if(!(esCola()&&$('#tbl').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))) paint(); $('#upd').textContent='Actualizado '+fecha(new Date().toISOString());
+    if(!escribiendo()||S.guardo){ S.guardo=false; paint(); } $('#upd').textContent='Actualizado '+fecha(new Date().toISOString());
   }catch(e){ if(n!==S.seq) return;
     if(listo()) $('#upd').textContent='No pudimos actualizar. Lo que ves puede estar atrasado.';
     else $('#tbl').innerHTML=`<div class="card empty">No pudimos cargar (${esc(e.message||'error')}).</div>`; }
@@ -173,6 +175,7 @@ function match(o){
 const nivel=p=>p.urgencia||{1:'critica',2:'alta'}[p.prio]||'media';
 const op=p=>(S.data.feedback||{})[p._id], reabrir=p=>{ const o=op(p); return !!(p.nuevo&&o&&!o.received); };
 const parado=p=>!listoYa(p.estado)&&Date.now()-Date.parse(p.actualizado||p.ts)>((C.paradoHoras||{})[nivel(p)]||12)*H;
+const enY=l=>l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0];
 const VERIF={pending:'Falta confirmar',verified:'Confirmado',unreachable:'No atiende',suspected_false:'Puede ser falso'}, IGUAL=[['whatsappHash','WhatsApp'],['documentHash','documento'],['locationHash','lugar']];
 const pillVer=p=>p.nuevo?`<span class="pill ${p.verif==='verified'?'ok':p.verif==='suspected_false'?'p1':'p2'}">${VERIF[p.verif]||VERIF.pending}</span>`:'';
 /* otros pedidos de las últimas 48 horas con el mismo WhatsApp, documento o lugar */
@@ -180,7 +183,7 @@ function repetidos(p){ const k=S.data.request_checks||{}, m=k[p._id]; if(!m) ret
   return Object.values(k).filter(x=>x._id!==p._id&&Math.abs(Date.parse(x.createdAt)-Date.parse(m.createdAt))<48*H&&S.data.solicitudes[x._id]).map(x=>({p:S.data.solicitudes[x._id],en:IGUAL.filter(([c])=>x[c]&&x[c]===m[c]).map(c=>c[1])})).filter(x=>x.en.length); }
 const listoSalir=(p,u)=>!p.nuevo||p.verif==='verified'||(u||nivel(p))==='critica';
 const quien=p=>!p.asignado?'':p.asignado===S.uid?'Vos':((S.data.ayudantes||{})[p.asignado]||{}).displayName||p.asignadoNombre||'Asignado';
-const marcas=p=>{ const m=[]; if(reabrir(p)) m.push(['p1','Dice que todavía necesita ayuda']); if(p.nuevo&&!listoYa(p.estado)&&!p.asignado) m.push(['p2','Sin responsable']); if(parado(p)) m.push(['p1','Sin novedades '+ago(p.actualizado||p.ts)]); if(p.fuente==='manual'&&p.verif!=='verified') m.push(['p2','Sin GPS']); { const r=repetidos(p); if(r.length) m.push(['p3','Mismo '+[...new Set(r.flatMap(x=>x.en))].join(' y ')+' que otro pedido']); }
+const marcas=p=>{ const m=[]; if(reabrir(p)) m.push(['p1','Dice que todavía necesita ayuda']); if(p.nuevo&&!listoYa(p.estado)&&!p.asignado) m.push(['p2','Sin responsable']); if(parado(p)) m.push(['p1','Sin novedades '+ago(p.actualizado||p.ts)]); if(p.fuente==='manual'&&p.verif!=='verified') m.push(['p2','Sin GPS']); { const r=repetidos(p); if(r.length) m.push(['p3','Mismo '+enY([...new Set(r.flatMap(x=>x.en))])+' que otro pedido']); }
   return m.length?`<div class="marcas">${m.map(([c,x])=>`<span class="pill ${c}">${esc(x)}</span>`).join('')}</div>`:''; };
 function cardPedido(p){
   const c=quienesContactaron(p._id);
@@ -290,7 +293,7 @@ async function verNuevo(id,contacto){
     ((p.needs||[]).length?sec('Qué necesita',[],chips(p.needs.map(n=>F.lista(D.NEEDS,[n])))):'')+
     sec('Dónde está',g['Lugar'])+sec('Quiénes son',g['Grupo'])+sec('Servicios que corresponden',[],chips(servicios(p).map(SERV)))+(contacto?conex(o,g):'')+
     (f?sec('Lo que contó la persona',[['Recibió la ayuda',f.received?'Sí':'No, todavía la necesita'],['Nota',f.rating?f.rating+' de 5':''],['Comentario',f.comment],['Cuándo',fecha(f.updatedAt)]]):'')+
-    (rep.length?sec('Posible pedido repetido',[],nota('Pedidos de las últimas 48 horas con datos iguales. Puede ser la misma familia o un vecino: revisá antes de cerrar uno.')+rep.map(x=>persona('data-ped',x.p._id,`${x.p.id} · mismo ${x.en.join(' y ')} · ${ago(x.p.ts)}`,estadoPill(x.p.estado))).join('')):'')+
+    (rep.length?sec('Posible pedido repetido',[],nota('Pedidos de las últimas 48 horas con datos iguales. Puede ser la misma familia o un vecino: revisá antes de cerrar uno.')+rep.map(x=>persona('data-ped',x.p._id,`${x.p.id} · mismo ${enY(x.en)} · ${ago(x.p.ts)}`,estadoPill(x.p.estado))).join('')):'')+
     `<section id="sver"><h3>Confirmar que el pedido es real</h3>${p.verif&&p.verif!=='pending'?nota(`${VERIF[p.verif]} · ${p.verifPor===S.uid?'vos':'otra persona del equipo'} · ${fecha(p.verifEl)}`):''}${puede()?nota('Llamá o escribí por WhatsApp y confirmá nombre, documento, lugar y qué necesita. Hasta que esté confirmado no se puede asignar ni mandar a nadie, salvo urgencia crítica.')+(contacto?`<input id="vint" maxlength="1000" placeholder="Qué te dijeron (sólo el equipo)" aria-label="Qué te dijeron" style="margin-top:10px"><div class="acts"><button class="btn g" data-v="verified">Confirmado</button><button class="btn o" data-v="unreachable">No atiende</button><button class="btn o" data-v="suspected_false">Puede ser falso</button></div>`:nota('Primero abrí el contacto.')):''}<p class="warn" id="verr" hidden></p></section>`+
     (vio?sec('Quién vio el contacto',[],vio.length?vio.sort((a,b)=>String(b.viewedAt).localeCompare(String(a.viewedAt))).map(filaVista).join(''):nota('Nadie lo abrió todavía.')):'')+
     sec('Historial',[],h.length?h.map(x=>`<p class="nota"><b>${esc(NUEVOS[x.estado]||x.estado)}</b> · ${esc(fecha(x.ts))}${x.nota?'<br>Nota pública: '+esc(x.nota):''}${x.interna?'<br>Nota interna: '+esc(x.interna):''}</p>`).join(''):nota('Sin cambios todavía.'))+
@@ -333,7 +336,7 @@ async function traeCola(t){
 }
 const vacio=x=>`<div class="card empty">${x}</div>`, dato=(n,m)=>Number(n||0).toLocaleString('es-PY')+(m==='USD'?' USD':' Gs.');
 const grande=x=>x.amount>((C.montoSegundaFirma||{})[x.currency]||0);
-const DEST={pedido:'Un pedido',campana:'Una campaña',fondo:'Fondo general'}, EDIN={prometido:'Prometido',recibido:'Recibido',entregado:'Entregado'};
+const DEST={fondo:'Fondo general',pedido:'Un pedido',campana:'Una campaña'}, EDIN={prometido:'Prometido',recibido:'Recibido',entregado:'Entregado'};
 /* totales por mes, rubro y moneda, de los últimos 12 meses. Sin nombres ni montos sueltos. */
 function resumen(l){
   const m={}, d=new Date(); d.setMonth(d.getMonth()-11); const desde=d.toISOString().slice(0,7);
@@ -342,7 +345,7 @@ function resumen(l){
 }
 function pintaCola(box){
   const l=S.data[S.tab], t=S.tab, ps=S.data.solicitudes||{};
-  const hace=async(b,f)=>{ b.disabled=true; const tx=b.textContent; b.textContent='Guardando…'; try{ await f(); await load(); }catch(e){ if(b.isConnected){ b.disabled=false; b.textContent=tx; } $('#upd').textContent=e.aviso||'No pudimos guardar el cambio. Probá de nuevo.'; } };
+  const hace=async(b,f)=>{ b.disabled=true; const tx=b.textContent; b.textContent='Guardando…'; try{ await f(); S.guardo=true; await load(); }catch(e){ if(b.isConnected){ b.disabled=false; b.textContent=tx; } $('#upd').textContent=e.aviso||'No pudimos guardar el cambio. Probá de nuevo.'; } };
   if(t==='buscan'){
     const N=D.BUSQUEDA; l.sort((a,b)=>(a.status==='closed')-(b.status==='closed')||String(a.createdAt).localeCompare(String(b.createdAt)));
     box.innerHTML=`<p class="warn">Primero hablá con la persona buscada y preguntale si quiere que avisemos. Nunca pases su teléfono, dirección ni ubicación: respondé sólo si está de acuerdo.</p><div style="height:12px"></div>`+(l.length?l.map(x=>`<div class="card"><div class="top2"><p class="lead">${esc(x.person)}</p><span class="pill ${x.status==='pending'?'p2':x.status==='closed'?'ok':'p3'}">${esc(N[x.status]||x.status)}</span></div>`+
@@ -371,10 +374,10 @@ function pintaCola(box){
 function pintaDinero(box,l,hace){
   const ok=vals('ayudantes').filter(h=>h.moneyApprovalStatus==='approved'), lim=C.montoSegundaFirma||{}, o=(a)=>a.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
   const tot=(e,m)=>l.filter(x=>x.currency===m&&(e==='recibido'?x.state!=='prometido':x.state===e)).reduce((a,x)=>a+x.amount,0);
-  box.innerHTML=`<p class="warn">Acá sólo se anota. La app no recibe, no guarda ni mueve dinero. No escribas números de cuenta. Desde ${dato(lim.PYG,'PYG')} o ${dato(lim.USD,'USD')} otra persona del equipo tiene que firmar antes de marcarlo como recibido.</p>`+
+  box.innerHTML=`<p class="warn">Acá sólo se anota. La app no recibe, no guarda ni mueve dinero. No escribas números de cuenta. Si pasa de ${dato(lim.PYG,'PYG')} o ${dato(lim.USD,'USD')} otra persona del equipo tiene que firmar antes de marcarlo como recibido.</p>`+
     `<div class="kpis">${['PYG','USD'].map(m=>`<div class="card"><p class="sub">${m==='PYG'?'Guaraníes':'Dólares'}</p>${dl([['Prometido',dato(tot('prometido',m),m)],['Recibido',dato(tot('recibido',m),m)],['Entregado',dato(tot('entregado',m),m)]])}</div>`).join('')}</div>`+
     (soyAdmin()?`<form class="card frm" id="fdi"><p class="lead">Anotar una donación</p><p class="sub" style="margin-bottom:12px">Sólo de quienes tienen el dinero aprobado en Quieren ayudar.</p>${ok.length?`<div class="dos"><label>De quién<select id="dh">${ok.map(h=>`<option value="${esc(h._id)}">${esc(h.displayName)}</option>`).join('')}</select></label><label>Monto<input id="dm" inputmode="numeric" autocomplete="off"></label><label>Moneda<select id="dc"><option value="PYG">Guaraníes</option><option value="USD">Dólares</option></select></label><label>Fecha<input id="df" type="date" value="${new Date().toLocaleDateString('en-CA')}"></label><label>Destino<select id="dd">${o(Object.entries(DEST))}</select></label><label>Cuál pedido o campaña<input id="dq" maxlength="120" autocomplete="off"></label><label>Para qué<select id="dr">${o(D.RUBROS)}</select></label><label>Nota interna<input id="dn" maxlength="300" autocomplete="off"></label></div><label class="chk" style="margin-top:12px"><input type="checkbox" id="dz">Pidió constancia</label><p class="warn" id="derr" hidden></p><div class="acts"><button class="btn" type="submit">Anotar como prometido</button></div>`:nota('Todavía no hay nadie con el dinero aprobado.')}</form>`:'')+
-    (soyAdmin()?`<div class="card top2"><div><p class="lead">Resumen público</p><p class="sub">Totales por mes y rubro de los últimos 12 meses, sin nombres. Aparece en la pantalla de donaciones.</p></div><button class="btn o" id="dpub">Publicar el resumen</button></div>`:'')+
+    (soyAdmin()?`<div class="card top2"><div><p class="lead">Resumen público</p><p class="sub">Totales por mes y rubro de los últimos 12 meses, sin nombres. Aparece en la pantalla de donaciones.</p></div><button class="btn o" id="dpub" style="margin-top:10px">Publicar el resumen</button></div>`:'')+
     (l.length?l.map(x=>{ const g=grande(x), falta=g&&!x.secondBy; return `<div class="card"><div class="top2"><p class="lead">${dato(x.amount,x.currency)} · ${esc(x.helperName)}</p><span class="pill ${x.state==='entregado'?'ok':x.state==='recibido'?'p3':'p2'}">${EDIN[x.state]}</span></div>`+
       dl([['Fecha',x.date.split('-').reverse().join('/')],['Destino',[DEST[x.destinationType],x.destination].filter(Boolean).join(': ')],['Para qué',F.lista(D.RUBROS,[x.category])],['Constancia',x.receipt?'La pidió':''],['Nota',x.note],['Segunda firma',g?(x.secondBy?'Firmado '+fecha(x.secondAt):'Falta'):'']])+
       (puede()?`<div class="acts">${falta&&x.createdBy!==S.uid?`<button class="btn" data-f="${esc(x._id)}">Firmar</button>`:''}${falta&&x.createdBy===S.uid?nota('Falta la firma de otra persona del equipo.'):''}${x.state==='prometido'&&!falta?`<button class="btn" data-m="${esc(x._id)}" data-e="recibido">Marcar recibido</button>`:''}${x.state==='recibido'?`<button class="btn g" data-m="${esc(x._id)}" data-e="entregado">Marcar entregado</button>`:''}${x.state!=='prometido'?`<button class="btn o" data-m="${esc(x._id)}" data-e="${x.state==='entregado'?'recibido':'prometido'}">Volver atrás</button>`:''}${x.receipt&&x.state!=='prometido'?`<button class="btn o" data-r="${esc(x._id)}">Constancia</button>`:''}</div>`:'')+`</div>`; }).join(''):vacio('Todavía no se anotó ninguna donación.'));

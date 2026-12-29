@@ -563,7 +563,7 @@ const rucOk=v=>rucDe(v)?'':'El RUC no es válido. Revisá el número y el dígit
 const soloSi=(c,l)=>l.map(x=>Object.assign({},x,{when:F=>c(F)&&(!x.when||x.when(F))}));
 const FLOWS={
   pedido:[
-    {k:'gps',t:'gps',q:'Dónde estás?',p:'Necesitamos tu ubicación para encontrarte. Sólo la ve el equipo que atiende los pedidos.'},
+    {k:'gps',t:'gps',q:'Dónde estás?',p:'Necesitamos tu ubicación para encontrarte. Sólo la ven el equipo y la persona que te asignen.'},
     {k:'dep',t:'single',q:'En qué departamento?',opts:depOpts,when:F=>!F.depGps},
     {k:'ciu',t:'single',q:F=>F.dep==='asuncion'?'En qué barrio?':'En qué ciudad?',opts:F=>(D.CITIES[F.dep]||[]).map(c=>[c,c])},
     {k:'dir',t:'text',q:'Cuál es la dirección?',p:'Calle, número y barrio o compañía. Si no hay calle, escribí el camino o el lugar.',ac:'street-address',max:300,check:largo(8,'Escribí la dirección completa.')},
@@ -655,6 +655,7 @@ function ponSalida(){
   let b=$('#salida'); const ver=(S.tab==='ayuda'&&SENSIBLES.includes(S.view)&&!(S.view==='flow'&&S.flow==='ayudar'))||S.tab==='seguridad';
   if(!b){ b=document.createElement('button'); b.id='salida'; b.type='button'; b.onclick=salidaRapida; document.body.appendChild(b); }
   b.textContent=t('Salida rápida'); b.hidden=!ver; document.documentElement.classList.toggle('sens',ver);
+  document.documentElement.classList.toggle('sens-alto',ver&&S.tab==='ayuda'&&!$('#t-ayuda .back'));   // sin fila de volver, el botón taparía la tarjeta
   document.title=discreto()?t('Clima'):TITULO;
 }
 const TITULO=document.title;
@@ -1332,7 +1333,7 @@ function openSheet(html){
 }
 function openTerms(){
   openSheet(`<div class="terms"><div class="eyebrow">Rescate Paraguay</div><h2>${t('Términos de uso y privacidad')}</h2>`+
-    D.TERMS.map(([h,x])=>`<h3>${esc(t(h))}</h3><p>${esc(t(x))}</p>`).join('')+
+    D.TERMS.map(([h,x])=>`<h3>${esc(t(h))}</h3><p>${esc(t(x).replace('{dias}',(self.CONFIG||{}).retencionDias||90))}</p>`).join('')+
     `<p class="small" style="margin-top:14px">${t('Última actualización:')} ${esc(D.TERMS_DATE)}</p></div>`);
 }
 const IG='https://instagram.com/rescate.py', MAIL='resgatepy@opro.ac';
@@ -1405,6 +1406,7 @@ function renderBuscar(el){
     `<div class="sos" style="margin-top:18px">${t('Si creés que está en peligro, no esperes: llamá al')} <a href="tel:${esc(C.emergencyTel)}">${esc(C.emergencyTel)}</a></div></div></div>`;
   $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); };
   const v=id=>$('#'+id,el).value.trim(), box=$('#misb');
+  $('#flo',el).addEventListener('input',e=>{ const x=$('#e-'+e.target.id,el); if(x) x.textContent=''; });
   const mias=()=>{ if(!API.on()||!API.user()||!navigator.onLine) return; API.call('mis_busquedas').then(l=>{ if(!box.isConnected||!l.length) return;
     box.innerHTML=`<h2 class="sub" style="margin-top:0">${t('Tus búsquedas')}</h2><div class="card list" style="margin-bottom:18px">${l.sort((x,y)=>String(y.createdAt).localeCompare(String(x.createdAt))).map(x=>`<div class="li"><span class="tx"><span class="nm">${esc(x.person)}</span><span class="sb">${t(D.BUSQUEDA[x.status]||D.BUSQUEDA.pending)} · ${esc(cuandoFue(x.updatedAt))}</span>${x.publicNote?`<span class="sb">${esc(x.publicNote)}</span>`:''}</span></div>`).join('')}</div>`; }).catch(()=>{}); };
   enviarForm(el,'#flo',()=>({ bper:v('bper').length>=4?'':'Escribí nombre y apellido.', btel:!v('btel')||digits(v('btel')).length>=8?'':'Poné un número válido.', brel:'', blug:'', bnom:nameOk(v('bnom')), bmio:telOk(v('bmio'),{cc:v('bcc')}) }),
@@ -1434,8 +1436,8 @@ const ESTADOS={
   en_revision:{t:'En revisión',n:1,h:'El equipo está revisando tu pedido',p:'Todavía no hay nadie asignado. Si es urgente, no esperes: llamá.'},
   equipo_asignado:{t:'Con un equipo asignado',n:2,h:'Tu pedido tiene un equipo asignado',p:'Mantené el teléfono libre y con batería: te pueden llamar.'},
   en_camino:{t:'En camino',n:2,h:'La ayuda está en camino',p:'Atendé si te llaman. Si la situación empeora, no esperes: llamá al 911.'},
-  resuelto:{t:'Resuelto',n:3,h:'Tu pedido figura como resuelto',p:'Si todavía necesitás ayuda, hacé un pedido nuevo. Si es urgente, llamá al 911.'},
-  cerrado:{t:'Cerrado',n:3,h:'Tu pedido está cerrado',p:'Si todavía necesitás ayuda, hacé un pedido nuevo. Si es urgente, llamá al 911.'}
+  resuelto:{t:'Resuelto',n:3,h:'Tu pedido figura como resuelto',p:'Si todavía necesitás ayuda, avisanos acá abajo. Si es urgente, llamá al 911.'},
+  cerrado:{t:'Cerrado',n:3,h:'Tu pedido está cerrado',p:'Si todavía necesitás ayuda, avisanos acá abajo. Si es urgente, llamá al 911.'}
 };
 const terminado=e=>['ayudado','resuelto','cerrado'].includes(e);
 /* lo que avisó un voluntario. No se promete que llega: si pasan 2 horas sin novedades, el pedido vuelve a la lista */
@@ -1468,10 +1470,11 @@ async function buscarAbierto(){
   try{ const p=await API.call('mi_pedido'); if(p&&!pedidoAbierto()&&!(await qAll()).some(x=>x.type==='pedido')) sesionDe(p); return pedidoAbierto(); }catch(_){ return null; }
 }
 function pedidoCerrado(){
-  stopPoll(); store.set('session',null); renderAcct();
+  const nuevo=!!(store.get('session',null)||{}).rid; stopPoll(); store.set('session',null); renderAcct();
   if(S.tab==='ayuda'&&['cuenta','home'].includes(S.view)){ S.view='home'; renderAyuda(); window.scrollTo(0,0); }
-  const close=openSheet(`<div class="cf911"><h2>${t('Tu pedido se cerró')}</h2><p class="small">${t('Ya no aparece en las listas. Si volvés a necesitar ayuda, podés hacer uno nuevo.')}</p><button class="btn" id="okC">${t('Entendido')}</button></div>`);
-  $('#okC').onclick=close;
+  if(discreto()) return;                                     // en modo discreto no aparece solo: se ve en Mis pedidos
+  const close=openSheet(`<div class="cf911"><h2>${t('Tu pedido se cerró')}</h2><p class="small">${t('Ya no aparece en las listas. Si volvés a necesitar ayuda, podés hacer uno nuevo.')}</p>${nuevo?`<button class="btn" id="contar">${t('Contar si recibí la ayuda')}</button>`:''}<button class="btn${nuevo?' ghost':''}" id="okC"${nuevo?' style="margin-top:10px"':''}>${t('Entendido')}</button></div>`);
+  $('#okC').onclick=close; const c=$('#contar'); if(c) c.onclick=()=>{ close(); S.view='mis'; go('ayuda'); renderAyuda(); window.scrollTo(0,0); };
 }
 /* guarda el estado que llegó; true si el pedido propio quedó cerrado */
 function anotarEstado(cur,r){
