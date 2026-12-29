@@ -8,7 +8,7 @@ const J = { 'Content-Type': 'application/json' }, espera = async (n, quiero, r) 
 const post = (u, b, h) => fetch(u, { method: 'POST', headers: { ...J, ...h }, body: JSON.stringify(b) });
 const anonima = async () => (await post(`${AU}/accounts:signUp?key=x`, { returnSecureToken: true })).json();
 const google = async n => (await post(`${AU}/accounts:signInWithIdp?key=x`, { postBody: `id_token=${encodeURIComponent(JSON.stringify({ sub: n, email: n + '@prueba.test', email_verified: true }))}&providerId=google.com`, requestUri: 'http://localhost', returnSecureToken: true })).json();
-const papel = async (u, role) => { await post(`${AU}/projects/resgatepy/accounts:update`, { localId: u.localId, customAttributes: JSON.stringify({ role }) }, { Authorization: 'Bearer owner' });
+const papel = async (u, role) => { if (process.env.PAPEL === 'ficha') { await post('http://127.0.0.1:8085/v1/projects/resgatepy/databases/(default)/documents:commit', { writes: [{ update: { name: 'projects/resgatepy/databases/(default)/documents/staff/' + u.localId, fields: { role: { stringValue: role } } } }] }, { Authorization: 'Bearer owner' }); return u; } await post(`${AU}/projects/resgatepy/accounts:update`, { localId: u.localId, customAttributes: JSON.stringify({ role }) }, { Authorization: 'Bearer owner' });
   const r = await (await post('http://127.0.0.1:9099/securetoken.googleapis.com/v1/token?key=x', { grant_type: 'refresh_token', refresh_token: u.refreshToken })).json(); u.idToken = r.id_token; return u; };
 const S = x => ({ stringValue: x }), N = { nullValue: null }, I = x => ({ integerValue: String(x) }), L = a => ({ arrayValue: { values: a.map(S) } }), B = x => ({ booleanValue: x });
 const auth = u => u ? { Authorization: 'Bearer ' + (u.idToken || u) } : {};
