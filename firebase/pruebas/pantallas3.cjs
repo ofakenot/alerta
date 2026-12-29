@@ -8,6 +8,7 @@ const pasa = async (r, url) => { const q = r.request(), h = { ...q.headers() }; 
   await fetch(FS + '/emulator/v1/projects/resgatepy/databases/(default)/documents', { method: 'DELETE' }); await fetch(AU + '/emulator/v1/projects/resgatepy/accounts', { method: 'DELETE', headers: OW });
   const equipo = {}; for (const [n, role] of [['admin', 'admin'], ['operador', 'operator'], ['auditor', 'auditor']]) {
     const x = await (await fetch(AU + '/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: n + '@prueba.test', password: 'prueba123', returnSecureToken: true }) })).json(); equipo[n] = x.localId;
+    if (process.env.PAPEL === 'ficha') await fetch(DOC + '/staff/' + x.localId, { method: 'PATCH', headers: OW, body: JSON.stringify({ fields: { role: { stringValue: role } } }) }); else
     await fetch(AU + '/identitytoolkit.googleapis.com/v1/projects/resgatepy/accounts:update', { method: 'POST', headers: OW, body: JSON.stringify({ localId: x.localId, customAttributes: JSON.stringify({ role }) }) }); }
   const b = await chromium.launch(), err = [];
   const abrir = async (lang, vista) => { const c = await b.newContext({ viewport: vista || { width: 390, height: 844 }, serviceWorkers: 'block', permissions: ['geolocation', 'notifications'], geolocation: { latitude: -25.31, longitude: -57.38 }, deviceScaleFactor: 1 }), p = await c.newPage(); p.setDefaultTimeout(7000); p.on('pageerror', e => err.push(e.message));

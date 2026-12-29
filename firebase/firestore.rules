@@ -8,7 +8,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
     function me() { return request.auth.uid; }
-    function staff() { return signed() && (admin() || exists(/databases/$(database)/documents/staff/$(me()))); }
+    // un papel de operador o auditor no abre los pedidos anteriores a la fase 1
+    function staff() { return signed() && (admin() || (exists(/databases/$(database)/documents/staff/$(me())) && rol() == '')); }
     // quien ayuda: entró con Google y el administrador aprobó su registro (helpers/{uid}.status). Vale en el momento, sin claims.
     function google() { return signed() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
     function vol() { return google() && get(/databases/$(database)/documents/helpers/$(me())).data.status == 'approved'; }
@@ -159,7 +160,8 @@ service cloud.firestore {
 
     // ============ FASE 1: pedir ayuda con cuenta anónima ============
     // El papel del equipo es un claim (scripts/equipo/rol.mjs). Una cuenta anónima nunca es equipo, aunque tenga el claim.
-    function rol() { return signed() && request.auth.token.firebase.sign_in_provider != 'anonymous' ? request.auth.token.get('role', '') : ''; }
+    // o el campo role de staff/{uid}, que sólo se escribe desde la consola de Firebase: ninguna cuenta puede dárselo.
+    function rol() { return !signed() || request.auth.token.firebase.sign_in_provider == 'anonymous' ? '' : 'role' in request.auth.token ? request.auth.token.role : exists(/databases/$(database)/documents/staff/$(me())) ? get(/databases/$(database)/documents/staff/$(me())).data.get('role', '') : ''; }
     function admin() { return rol() == 'admin'; }
     function equipo() { return rol() in ['admin','operator']; }
     // auditor: mira lo mismo que se audita, nunca contactos ni documentos, y no cambia nada
