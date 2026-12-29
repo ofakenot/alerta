@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "29 de Diciembre, 10:58 h.",
- "leido": "2026-12-29T12:17:19-03:00",
+ "leido": "2026-12-29T12:30:00-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -40,9 +40,9 @@
     {
      "nombre": "Martes",
      "fecha": "29",
-     "max": "34º",
+     "max": "35º",
      "min": "26º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables. Lluvias dispersas con ocasionales tormentas eléctricas.",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -96,7 +96,7 @@
     {
      "nombre": "Martes",
      "fecha": "29",
-     "max": "33º",
+     "max": "35º",
      "min": "25º",
      "texto": "",
      "icono": "tormenta"
