@@ -1,20 +1,20 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "28 de Diciembre, 19:56 h.",
- "leido": "2026-12-28T19:58:45-03:00",
+ "actualizado": "28 de Diciembre, 20:58 h.",
+ "leido": "2026-12-28T21:02:44-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "29.4",
-   "estado": "Nublado",
-   "presion": "998.1 hPa",
-   "sensacion": "35.4°C",
-   "humedad": "78 %",
+   "temp": "28.0",
+   "estado": "Cubierto",
+   "presion": "998.6 hPa",
+   "sensacion": "31.6°C",
+   "humedad": "77 %",
    "viento": {
-    "vel": "7",
+    "vel": "9",
     "unidad": "Km/h",
-    "dir": "Este"
+    "dir": "Oeste Suroeste"
    },
    "periodos": [
     {
@@ -81,26 +81,18 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "30.8",
+   "temp": "27.0",
    "estado": "Nublado",
-   "presion": "984.8 hPa",
-   "sensacion": "35.7°C",
-   "humedad": "65 %",
+   "presion": "983.4 hPa",
+   "sensacion": "29.5°C",
+   "humedad": "77 %",
    "viento": {
-    "vel": "16",
+    "vel": "10",
     "unidad": "Km/h",
     "dir": "Norte"
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Lunes",
-     "fecha": "28",
-     "max": "31º",
-     "min": "24º",
-     "texto": "",
-     "icono": "tormenta"
-    },
     {
      "nombre": "Martes",
      "fecha": "29",
