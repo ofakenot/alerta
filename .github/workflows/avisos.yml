@@ -2,7 +2,7 @@ name: Notificaciones
 # Escucha los cambios de los pedidos y manda las notificaciones (avisos/robot.mjs).
 # Cada turno dura casi 6 horas (el máximo por trabajo) y al terminar arranca el siguiente.
 on:
-  # al activar el robot, agregar:  schedule: [{ cron: '*/15 * * * *' }]
+  schedule: [{ cron: '*/15 * * * *' }]   # si un turno se corta, el siguiente arranca solo
   workflow_dispatch:
 permissions:
   contents: read
