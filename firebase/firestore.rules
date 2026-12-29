@@ -2,14 +2,16 @@ rules_version = '2';
 // Rescate Paraguay — reglas de Firestore.
 // Sin Cloud Functions: la privacidad se garantiza acá.
 // - La ubicación y el documento sólo están en pedidos/ (dueño y organismos).
-// - Voluntarios ven publico/ (sin ubicación ni documento) y piden el teléfono en contacto/ (queda registro en accesos/).
+// - Quien ayuda, ya aprobado, ve publico/ (sin ubicación ni documento) y pide el teléfono en contacto/ (queda registro en accesos/).
 // - Búsqueda de personas y estado del pedido: claves sha256 que sólo conoce quien tiene el dato (get, nunca list).
 service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
     function me() { return request.auth.uid; }
     function staff() { return signed() && (admin() || exists(/databases/$(database)/documents/staff/$(me()))); }
-    function vol() { return signed() && exists(/databases/$(database)/documents/voluntarios/$(me())) && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    // quien ayuda: entró con Google y el administrador aprobó su registro (helpers/{uid}.status). Vale en el momento, sin claims.
+    function google() { return signed() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function vol() { return google() && get(/databases/$(database)/documents/helpers/$(me())).data.status == 'approved'; }
     // cuenta que envía las notificaciones (avisos/robot.mjs): lee estados, publico y push; nada con teléfonos ni ubicación
     function robot() { return signed() && exists(/databases/$(database)/documents/robots/$(me())); }
     function mine() { return signed() && request.resource.data.uid == me(); }
@@ -50,6 +52,7 @@ service cloud.firestore {
 
     match /voluntarios/{uid} {
       allow read: if signed() && (uid == me() || staff());
+      // registro anterior a la fase 2: ya no da acceso a ningún contacto
       allow create, update: if signed() && uid == me() && mine() && small() && request.auth.token.firebase.sign_in_provider == 'google.com'
         && txt('nombre',120) && txt('tel',20) && txt('doc',40) && txt('dir',300) && txt('dep',60) && txt('ciu',80) && txt('ts',40) && txt('actualizado',40) && lst('recursos',20);
       allow delete: if signed() && uid == me();
@@ -159,6 +162,7 @@ service cloud.firestore {
     function equipo() { return rol() in ['admin','operator']; }
     function estadoPedido() { return dato().status in ['recibido','en_revision','equipo_asignado','en_camino','resuelto','cerrado']; }
     function esHash(k) { return k.matches('[0-9a-f]{64}'); }
+    function hora() { return int(request.time.toMillis() / 3600000); }
     function num(k, a, b) { return dato()[k] is int && dato()[k] >= a && dato()[k] <= b; }
 
     match /users/{uid} {
@@ -186,7 +190,9 @@ service cloud.firestore {
         && dato().statusAccessHash is string && esHash(dato().statusAccessHash)
         && getAfter(/databases/$(database)/documents/help_requests/$(rid)/private/contact).data.ownerId == me()
         && getAfter(/databases/$(database)/documents/status_by_code/$(dato().statusAccessHash)).data.protocol == dato().protocol;
-      allow read: if (signed() && resource.data.userId == me()) || equipo();
+      // quien ayuda sólo ve los pedidos de las personas que lo aceptaron, y mientras siguen abiertos
+      allow read: if (signed() && resource.data.userId == me()) || equipo()
+                  || (resource.data.volunteersOk == true && resource.data.status in ['recibido','en_revision','equipo_asignado','en_camino'] && vol());
       allow update: if (signed() && resource.data.userId == me() && only(['description','city','department','updatedAt'])
                           && dato().updatedAt == request.time && dato().description is string && txt('description',500) && dato().city is string && txt('city',80) && dato().department is string && txt('department',60))
                     || (equipo() && only(['status','assignedTo','priority','updatedAt','closedAt']) && estadoPedido() && txt('assignedTo',128) && num('priority',1,3)
@@ -196,12 +202,22 @@ service cloud.firestore {
         allow create: if signed() && dato().ownerId == me() && request.resource.size() < 8000 && dato().createdAt == request.time
           && getAfter(/databases/$(database)/documents/help_requests/$(rid)).data.userId == me()
           && !exists(/databases/$(database)/documents/help_requests/$(rid))
-          && dato().keys().hasOnly(['ownerId','name','phone','whatsapp','address','reference','location','nationality','country','docType','docNumber','missing','consent','network','createdAt'])
-          && dato().phone is string && dato().phone.matches('[0-9]{6,20}') && txt('whatsapp',20) && txt('name',120) && txt('address',500) && txt('reference',500)
-          && txt('nationality',20) && txt('country',10) && txt('docType',20) && txt('docNumber',40) && txt('consent',60)
+          && dato().keys().hasOnly(['ownerId','name','phone','whatsapp','address','reference','location','consent','createdAt'])
+          && dato().phone is string && dato().phone.matches('[0-9]{6,20}') && txt('whatsapp',20) && txt('name',120) && txt('address',500) && txt('reference',500) && txt('consent',60)
           && (dato().location == null || (dato().location is map && dato().location.lat is number && dato().location.lon is number));
-        allow read: if (signed() && resource.data.ownerId == me()) || equipo();
+        // quien ayuda tiene que dejar antes el registro de esta hora (o de la anterior, si justo cambió)
+        allow read: if (signed() && resource.data.ownerId == me()) || equipo() || (vol() && visible() && (anotado(0) || anotado(1)));
+        function visible() { let p = get(/databases/$(database)/documents/help_requests/$(rid)).data; return p.volunteersOk == true && !(p.status in ['resuelto','cerrado']); }
+        function anotado(n) { return exists(/databases/$(database)/documents/contact_access_logs/$(me() + '_' + rid + '_' + string(hora() - n))); }
         allow update: if equipo() && dato().ownerId == resource.data.ownerId && request.resource.size() < 8000;
+      }
+      // documento, conexión y persona que falta: sólo el dueño y el equipo, nunca quien ayuda
+      match /private/identity {
+        allow create: if signed() && dato().ownerId == me() && request.resource.size() < 6000 && !exists(/databases/$(database)/documents/help_requests/$(rid))
+          && getAfter(/databases/$(database)/documents/help_requests/$(rid)).data.userId == me()
+          && dato().keys().hasOnly(['ownerId','nationality','country','docType','docNumber','missing','network'])
+          && txt('nationality',20) && txt('country',10) && txt('docType',20) && txt('docNumber',40);
+        allow read: if (signed() && resource.data.ownerId == me()) || equipo();
       }
       match /status_history/{ev} {
         allow read: if equipo() || duenio();
@@ -229,10 +245,90 @@ service cloud.firestore {
     // Mapa y lista: sin nombre, teléfono, dirección ni ubicación. La escribe sólo el equipo.
     match /public_requests/{rid} {
       allow get: if true;
-      allow list: if request.query.limit <= 50;
+      allow list: if request.query.limit <= 50 || robot();
       allow create, update: if equipo() && dato().keys().hasOnly(['type','status','city','department','createdAt','updatedAt']) && estadoPedido()
         && txt('type',30) && txt('city',80) && txt('department',60);
       allow delete: if equipo();
+    }
+
+    // ============ FASE 2: quien quiere ayudar ============
+    // La persona nunca se aprueba sola. Si cambia identidad, RUC o dinero, vuelve a revisión y pierde el acceso.
+    match /helpers/{uid} {
+      function h() { return request.resource.data; }
+      function correoGoogle() { return h().googleEmail is string && (h().googleEmail == request.auth.token.get('email','') || h().googleEmail in request.auth.token.firebase.identities.get('email',[])); }
+      // RUC paraguayo: número, guion y dígito verificador (módulo 11, pesos 2 a 9 desde la derecha)
+      function rucValido(t) { return t is string && t.matches('[1-9][0-9]{2,7}-[0-9]') && int(t.split('-')[1]) == dv(resto(int(t.split('-')[0]))); }
+      function resto(n) { return (n % 10 * 2 + n / 10 % 10 * 3 + n / 100 % 10 * 4 + n / 1000 % 10 * 5 + n / 10000 % 10 * 6 + n / 100000 % 10 * 7 + n / 1000000 % 10 * 8 + n / 10000000 % 10 * 9) % 11; }
+      function dv(x) { return x > 1 ? 11 - x : 0; }
+      function dinero() {
+        let d = h().donation;
+        return h().willDonateMoney == false ? d == null
+          : d is map && d.keys().hasOnly(['amountRange','currency','frequency','methodIntent','wantsReceipt','publicRecognition'])
+            && d.amountRange in ['r1','r2','r3','r4','a_definir'] && d.currency in ['PYG','USD'] && d.frequency in ['unica','mensual','emergencia']
+            && d.methodIntent in ['transferencia','deposito','efectivo','otro'] && d.wantsReceipt is bool && d.publicRecognition is bool && (d.wantsReceipt == false || h().hasRuc == true);
+      }
+      function bienes() {
+        let o = h().get('offer', null);
+        return o == null || (h().willDonateMoney == false && o is map && o.keys().hasOnly(['what','quantity','delivery','coverage']) && o.what is string && o.what.size() <= 300
+          && o.quantity is string && o.quantity.size() <= 120 && o.delivery in ['llevo','retiran','coordinar'] && o.coverage is string && o.coverage.size() <= 200);
+      }
+      function datos() {
+        return request.resource.size() < 10000 && h().uid == uid && h().updatedAt == request.time && correoGoogle()
+          && h().keys().hasOnly(['uid','googleEmail','googleName','personType','hasRuc','ruc','displayName','tradeName','orgType','activity','whatsapp','city','department','helpTypes','availability','resources','description',
+               'willDonateMoney','donation','offer','consent','status','moneyApprovalStatus','publicNote','createdAt','updatedAt','submittedAt','reviewedBy','reviewedAt'])
+          && h().personType in ['fisica','con_ruc'] && h().hasRuc is bool && (h().personType == 'fisica' || h().hasRuc == true)
+          && (h().hasRuc ? rucValido(h().get('ruc','')) : h().get('ruc',null) == null)
+          && h().displayName is string && h().displayName.size() >= 3 && txt('displayName',160) && txt('googleName',160) && txt('tradeName',160) && txt('orgType',30) && txt('activity',160)
+          && h().whatsapp is string && h().whatsapp.matches('[0-9]{8,15}') && h().city is string && txt('city',80) && h().department is string && txt('department',60)
+          && h().helpTypes is list && h().helpTypes.size() > 0 && lst('helpTypes',12) && lst('resources',20) && txt('availability',30) && txt('description',500) && txt('consent',60)
+          && h().willDonateMoney is bool && dinero() && bienes();
+      }
+      // en revisión otra vez: siempre con los datos de identidad guardados y el dinero sin aprobar
+      function aRevision() {
+        return h().status == 'pending_review' && h().moneyApprovalStatus == (h().willDonateMoney ? 'pending' : 'not_applicable') && h().submittedAt == request.time
+          && getAfter(/databases/$(database)/documents/helpers/$(uid)/private/identity).data.ownerId == uid;
+      }
+      function comunes() { return only(['whatsapp','city','department','helpTypes','availability','resources','description','offer','googleName','googleEmail','consent','updatedAt']); }
+      allow get: if (google() && uid == me()) || admin();
+      allow list: if admin();
+      allow create: if google() && uid == me() && datos() && aRevision() && h().createdAt == request.time
+        && h().get('publicNote',null) == null && h().get('reviewedBy',null) == null && h().get('reviewedAt',null) == null;
+      allow update: if (google() && uid == me() && datos() && resource.data.status in ['incomplete','pending_review','needs_info','approved']
+                          && !h().diff(resource.data).affectedKeys().hasAny(['uid','createdAt','publicNote','reviewedBy','reviewedAt'])
+                          && (aRevision() || (resource.data.status == 'approved' && comunes())))
+                    || (admin() && only(['status','moneyApprovalStatus','publicNote','reviewedBy','reviewedAt','updatedAt'])
+                          && h().status in ['incomplete','pending_review','needs_info','approved','rejected','suspended']
+                          && (h().willDonateMoney ? h().moneyApprovalStatus in ['pending','approved','rejected'] : h().moneyApprovalStatus == 'not_applicable')
+                          && h().publicNote is string && txt('publicNote',500) && h().reviewedBy == me() && h().reviewedAt == request.time && h().updatedAt == request.time);
+
+      // cédula, representante y dirección: sólo la persona y el administrador
+      match /private/identity {
+        allow read: if (google() && uid == me()) || admin();
+        allow create, update: if google() && uid == me() && dato().ownerId == uid && request.resource.size() < 4000 && dato().updatedAt == request.time
+          && dato().keys().hasOnly(['ownerId','fullName','nationality','country','docType','docNumber','profession','representativeRole','corporatePhone','address','updatedAt'])
+          && dato().fullName is string && dato().fullName.size() >= 4 && txt('fullName',120) && dato().docNumber is string && dato().docNumber.size() >= 5 && txt('docNumber',20)
+          && txt('nationality',20) && txt('country',10) && txt('docType',20) && txt('profession',160) && txt('representativeRole',80) && txt('corporatePhone',20) && txt('address',300)
+          && getAfter(/databases/$(database)/documents/helpers/$(uid)).data.status == 'pending_review' && getAfter(/databases/$(database)/documents/helpers/$(uid)).data.submittedAt == request.time;
+      }
+      match /review_history/{ev} {
+        allow read: if (google() && uid == me()) || admin();
+        allow create: if admin() && dato().keys().hasOnly(['fromStatus','status','moneyApprovalStatus','publicNote','reviewedBy','createdAt']) && txt('fromStatus',30) && txt('publicNote',500)
+          && dato().status == getAfter(/databases/$(database)/documents/helpers/$(uid)).data.status && dato().moneyApprovalStatus == getAfter(/databases/$(database)/documents/helpers/$(uid)).data.moneyApprovalStatus
+          && dato().reviewedBy == me() && dato().createdAt == request.time;
+      }
+      // aparte: la persona puede leer su historial, no lo que anota el equipo
+      match /internal_notes/{ev} {
+        allow read: if admin();
+        allow create: if admin() && dato().keys().hasOnly(['note','createdBy','createdAt']) && dato().note is string && txt('note',1000) && dato().createdBy == me() && dato().createdAt == request.time;
+      }
+    }
+
+    // Quién vio el contacto de quién. Un registro por persona, pedido y hora: sin él no se entrega el contacto.
+    match /contact_access_logs/{log} {
+      allow create: if vol() && dato().keys().hasOnly(['requestId','viewerUid','viewerRole','viewedAt']) && dato().viewerUid == me() && dato().viewerRole == 'helper' && dato().viewedAt == request.time
+        && dato().requestId is string && dato().requestId.matches('[A-Za-z0-9]{20}') && log == me() + '_' + dato().requestId + '_' + string(hora())
+        && exists(/databases/$(database)/documents/help_requests/$(dato().requestId));
+      allow read: if admin();
     }
 
     // recuperaciones de cuenta y otras acciones del administrador: las escribe sólo el Admin SDK (scripts/equipo)

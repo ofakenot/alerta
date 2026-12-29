@@ -10,7 +10,7 @@ const pasa = async (r, url) => { const q = r.request(), h = { ...q.headers() }; 
   await fetch(AU + '/identitytoolkit.googleapis.com/v1/projects/resgatepy/accounts:update', { method: 'POST', headers: OW, body: JSON.stringify({ localId: adm.localId, customAttributes: '{"role":"admin"}' }) });
   const viejos = new Set(((await (await fetch(AU + '/emulator/v1/projects/resgatepy/oobCodes', { headers: OW })).json()).oobCodes || []).map(x => x.oobCode));
   const b = await chromium.launch(), err = [];
-  const abrir = async (lang, vista, extra) => { const c = await b.newContext({ viewport: vista || { width: 390, height: 844 }, serviceWorkers: 'block', permissions: [], deviceScaleFactor: 1 }), p = await c.newPage(); p.setDefaultTimeout(7000); p.on('pageerror', e => err.push(e.message));
+  const abrir = async (lang, vista, extra) => { const c = await b.newContext({ viewport: (vista !== 'sin' && vista) || { width: 390, height: 844 }, serviceWorkers: 'block', permissions: vista === 'sin' ? [] : ['geolocation', 'notifications'], geolocation: { latitude: -25.31, longitude: -57.38 }, deviceScaleFactor: 1 }), p = await c.newPage(); p.setDefaultTimeout(7000); p.on('pageerror', e => err.push(e.message));
     await c.route('**/*', async r => { const u = r.request().url();
       if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
       if (u.includes('localhost:8099') && u.includes('config.js')) { const x = await r.fetch(); return r.fulfill({ response: x, body: (await x.text()) + '\n' + (extra || '') }); }
@@ -18,19 +18,22 @@ const pasa = async (r, url) => { const q = r.request(), h = { ...q.headers() }; 
       if (u.startsWith('https://firestore')) return pasa(r, u.replace('https://firestore.googleapis.com', FS));
       if (/^https:\/\/(identitytoolkit|securetoken)/.test(u)) return pasa(r, u.replace('https://', AU + '/'));
       return r.abort(); });
+    if (vista !== 'sin') await p.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'granted' }));   // el navegador sin pantalla nunca lo concede
     await p.addInitScript(l => { if (!localStorage['sospy.lang']) localStorage.setItem('sospy.lang', JSON.stringify(l)); }, lang || 'es'); return p; };
   const T = (p, s = '#t-ayuda', n = 600) => p.$eval(s, (e, n) => e.innerText.replace(/\n+/g, ' / ').slice(0, n), n).catch(() => '(nada)');
   const uid = p => p.evaluate(() => API.user() && API.user().uid), URL0 = 'http://localhost:8099/sos/index.html';
   const llenar = async p => { for (let i = 0; i < 34; i++) { await p.waitForTimeout(200); if (await p.$('#t-ayuda .code.largo') || !(await p.isHidden('#sheet'))) break; const h = await T(p, '#t-ayuda h1');
-      await p.evaluate(() => { const e = document.querySelector('#t-ayuda'), ag = e.querySelector('#agree'); if (ag && !ag.checked) ag.click(); const m = e.querySelector('.opt[data-v=manual]'); if (m) { m.click(); return; }
+      await p.evaluate(() => { const e = document.querySelector('#t-ayuda'), ag = e.querySelector('#agree'); if (ag && !ag.checked) ag.click(); 
         const q = e.querySelector('h1').innerText, V = /WhatsApp/.test(q) ? '0981 000 111' : /cédula|ID number/i.test(q) ? '1234567' : /llamás|name/i.test(q) ? 'Ana Demo' : 'Frente a la plaza';
         e.querySelectorAll('input.field').forEach(n => { if (!n.value) { n.value = V; n.dispatchEvent(new Event('input', { bubbles: true })); } });
         const o = [...e.querySelectorAll('.opt')].filter(x => x.offsetParent), k = /departamento/.test(q) ? o.find(x => x.textContent.includes('Central')) : e.querySelector('.opt[data-v=inundada]') || o[0]; if (k && !e.querySelector('.opt.on')) k.click(); });
       await p.waitForTimeout(220); const bt = await p.$('#t-ayuda #send, #t-ayuda .q .btn:not(.ghost):not([disabled])'); if (bt && h === await T(p, '#t-ayuda h1')) await bt.click({ timeout: 1200 }).catch(() => {}); } await p.waitForTimeout(900); };
   const foto = (p, n) => p.screenshot({ path: `/tmp/n1/f1-${n}.png` });
 
-  const A = await abrir(); await A.goto(URL0); await A.waitForTimeout(1500);
-  await foto(A, 'puerta'); await A.click('#puerta .pe [data-p=seguir]'); await A.waitForTimeout(300); ver('13 sin permisos se puede entrar', await A.$eval('#puerta', e => e.hidden));
+  const A = await abrir(); await A.goto(URL0); await A.waitForSelector('#splash', { state: 'detached' }); await A.waitForTimeout(300);
+  const Z = await abrir('es', 'sin'); await Z.goto(URL0); await Z.waitForSelector('#splash', { state: 'detached' }); await Z.waitForTimeout(300); await foto(Z, 'puerta'); ver('sin permisos no se entra', await Z.isVisible('#puerta') && !(await Z.$('#puerta [data-p=seguir]')), await T(Z, '#puerta'));
+  ver('sin permisos: el 911 a mano', !!(await Z.$('#puerta a[href="tel:911"]'))); await Z.click('#puerta [data-p=ahora]'); await Z.waitForTimeout(400); ver('sin permisos: la guía de peligro abre', !(await Z.isVisible('#puerta')) && (await T(Z, '#t-ahora', 80)).length > 5);
+  ver('con permisos entra directo', !(await A.$('#puerta')) || await A.$eval('#puerta', e => e.hidden));
   for (const h of ['ahora', 'guia', '911', 'mapa', 'alertas']) { await A.evaluate(h => location.hash = h, h); await A.waitForTimeout(350); ver('13 #' + h + ' abre sin cuenta', (await T(A, '#t-' + (h === '911' ? '911' : h), 60)).length > 5 && !(await A.$('#lreg')), h); }
   ver('13 nada de eso creó una cuenta', !(await uid(A)), await uid(A));
   await A.evaluate(() => location.hash = 'ayuda'); await A.waitForTimeout(300); await foto(A, 'inicio'); await A.click('.big.pedir'); await A.waitForTimeout(500);
@@ -55,7 +58,7 @@ const pasa = async (r, url) => { const q = r.request(), h = { ...q.headers() }; 
   const oob = async () => ((await (await fetch(AU + '/emulator/v1/projects/resgatepy/oobCodes', { headers: OW })).json()).oobCodes || []).filter(x => !viejos.has(x.oobCode)); ver('5 no se mandó ningún correo', !(await oob()).length, await oob());
   await A.reload(); await A.waitForTimeout(1500); await A.click('[data-v=mis]'); await A.waitForTimeout(900); await foto(A, 'mis'); ver('5 y conserva el pedido', /RP-/.test(await T(A, '#mlist')), await T(A));
 
-  const C = await abrir(); await C.goto(URL0); await C.waitForTimeout(1200); await C.click('#puerta .pe [data-p=seguir]'); await C.click('.big.pedir'); await C.waitForTimeout(500); const u2 = await uid(C); await C.click('#t-ayuda .back'); await C.click('[data-v=mis]'); await C.waitForTimeout(500);
+  const C = await abrir(); await C.goto(URL0); await C.waitForSelector('#splash', { state: 'detached' }); await C.waitForTimeout(300); await C.click('.big.pedir'); await C.waitForTimeout(500); const u2 = await uid(C); await C.click('#t-ayuda .back'); await C.click('[data-v=mis]'); await C.waitForTimeout(500);
   await C.click('[data-guardar]'); await err1(C, { gtel: '0982 333 444', co: 'ana@prueba.test', cl: 'otra-clave-1', cl2: 'otra-clave-1' }); await C.waitForTimeout(700); const y = await T(C, '#sheet'); ver('5 correo repetido: avisa, no mezcla ni cuenta nada', /Ya existe una cuenta/.test(y) && !/Ana Demo|RP-/.test(y) && await uid(C) === u2, y); await foto(C, 'existe');
   await C.click('#yaE'); await err1(C, { cl: 'otra-clave' }); await C.waitForTimeout(700); ver('6 contraseña errada no muestra nada', /no coinciden/.test(await T(C, '#e-gen')) && await uid(C) === u2, await T(C, '#sheet')); await foto(C, 'entrar');
   await C.click('#colv'); const pide = async c => { await err1(C, { co: c }); await C.waitForTimeout(600); return T(C, '#e-gen'); }; const g1 = await pide('nadie@prueba.test'); ver('6 espera entre envíos', await C.$eval('#fol button', e => e.disabled)); await foto(C, 'olvide');
@@ -65,7 +68,7 @@ const pasa = async (r, url) => { const q = r.request(), h = { ...q.headers() }; 
   await err1(C, { co: 'ana@prueba.test', cl: 'clave-de-prueba' }); await C.waitForTimeout(600); ver('6 la vieja ya no sirve', /no coinciden/.test(await T(C, '#e-gen')), await T(C, '#sheet')); await err1(C, { cl: 'clave-nueva-1' }); await C.waitForTimeout(1600);
   ver('6 otro teléfono, misma cuenta y pedido', await uid(C) === u1 && /RP-/.test(await T(C, '#mlist')), await T(C)); ver('6 y el perfil', await C.evaluate(() => { const m = JSON.parse(localStorage['sospy.me']); return m.nombre === 'Ana Demo' && m.telIn === '0981000111' && m.cc === '595'; }), await C.evaluate(() => localStorage['sospy.me']));
 
-  const D = await abrir(); await D.goto(URL0); await D.waitForTimeout(1200); await D.click('#puerta .pe [data-p=seguir]'); const cons = async c => { await D.click('[data-v=codigo]'); await D.fill('#tel', '0981 000 111'); await D.fill('#code', c); await D.click('#go'); await D.waitForTimeout(700); return T(D); };
+  const D = await abrir(); await D.goto(URL0); await D.waitForSelector('#splash', { state: 'detached' }); await D.waitForTimeout(300); const cons = async c => { await D.click('[data-v=codigo]'); await D.fill('#tel', '0981 000 111'); await D.fill('#code', c); await D.click('#go'); await D.waitForTimeout(700); return T(D); };
   const m1 = await cons('PY-AAAAA-AAAA-AAAA'); await foto(D, 'codigo'); ver('3 código errado: error genérico', /No encontramos un pedido con esos datos/.test(m1), m1); await D.click('#t-ayuda .back');
   const m2 = await cons(cod.toLowerCase().replace(/-/g, ' ')); await foto(D, 'consulta'); ver('3 código correcto: sólo el estado', /RP-.*Registrado/.test(m2) && !/Ana|plaza|0981|Areguá|Mi casa/.test(m2), m2); ver('3 no crea una cuenta', !(await uid(D)));
 
@@ -79,7 +82,7 @@ const pasa = async (r, url) => { const q = r.request(), h = { ...q.headers() }; 
   // en portugués, sin acceso al correo
   const H = await abrir('pt'); await H.goto(URL0 + '?cuenta=entrar'); await H.waitForTimeout(1200); await H.click('#colv'); await H.click('#osin'); ver('6 sin acceso al correo: código y equipo', /código/.test(await T(H, '#sheet')) && /equipe/.test(await T(H, '#sheet')), await T(H, '#sheet')); await foto(H, 'sin-pt');
   // sin señal: queda en el teléfono y sale solo
-  const K = await abrir(); await K.goto(URL0); await K.waitForTimeout(1200); await K.click('#puerta .pe [data-p=seguir]'); await K.click('.big.pedir'); await K.waitForTimeout(400); const antes = (await lee('help_requests')).length; await K.context().setOffline(true); await llenar(K);
+  const K = await abrir(); await K.goto(URL0); await K.waitForSelector('#splash', { state: 'detached' }); await K.waitForTimeout(300); await K.click('.big.pedir'); await K.waitForTimeout(400); const antes = (await lee('help_requests')).length; await K.context().setOffline(true); await llenar(K);
   ver('sin señal: avisa que está guardado', /Sin conexión/.test(await T(K)), await T(K)); await K.context().setOffline(false); await K.waitForTimeout(2500); ver('al volver la señal se envía solo, una vez', (await lee('help_requests')).length === antes + 1 && /quedó registrado/.test(await T(K)), await T(K));
   ver('sin errores en las pantallas', !err.length, err); console.log(mal ? mal + ' MAL' : 'TODO BIEN'); await b.close(); process.exit(mal ? 1 : 0);
 })().catch(e => { console.log('ERR', e.message.slice(0, 700)); process.exit(1); });

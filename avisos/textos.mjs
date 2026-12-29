@@ -56,3 +56,5 @@ export function subValida(s) {
       && typeof s.keys.p256dh === 'string' && typeof s.keys.auth === 'string';
   } catch (_) { return false; }
 }
+/* public_requests/ con la forma de publico/: libre mientras no tenga equipo */
+export const casoPublico = d => ({ estado: ['recibido', 'en_revision'].includes(d.status) ? 'recibido' : 'en_atencion', actualizado: '', dep: d.department, ciu: d.city, sits: [] });

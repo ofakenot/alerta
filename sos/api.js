@@ -200,8 +200,9 @@ async function pedidoNuevo(p){
       sector:p.sector,sectors:p.sectores,volunteersOk:!!p.visibleVoluntarios,reportedAt:p.ts}),'createdAt','updatedAt'),
     conHora(W.create(r+'/private/contact',{ownerId:uid,name:p.nombre,phone:p.tel,whatsapp:p.tel,address:p.ref||p.dir||null,reference:p.ref||null,
       location:p.coords?{lat:p.coords.lat,lon:p.coords.lon,acc:p.coords.acc,adjusted:!!p.coords.ajustada,outside:!!p.coords.fuera}:null,
-      nationality:p.nacionalidad,country:p.pais,docType:p.docTipo,docNumber:p.doc,
-      missing:falta?{name:falta.nombre,age:falta.edad,seen:falta.visto}:null,consent:p.terminos,network:await redDe(p)}),'createdAt'),
+      consent:p.terminos}),'createdAt'),
+    W.create(r+'/private/identity',{ownerId:uid,nationality:p.nacionalidad,country:p.pais,docType:p.docTipo,docNumber:p.doc,
+      missing:falta?{name:falta.nombre,age:falta.edad,seen:falta.visto}:null,network:await redDe(p)}),   // aparte: quien ayuda nunca lo ve
     conHora(W.create(`status_by_code/${h}`,{protocol:p.id,status:'recibido',publicNote:''}),'updatedAt')];
   try{ await commit(w); }
   catch(e){ // si la respuesta anterior se perdió, el pedido ya está y no se duplica
@@ -220,6 +221,9 @@ const comoPedido=d=>sano({_id:d._id,rid:d._id,nuevo:true,id:d.protocol,uid:d.use
   prio:d.priority,sits:d.situations,sitLabels:d.description?[d.description]:[],needs:d.needs,agua:d.waterLevel,desde:d.since,donde:d.where,ppl:d.people,vuln:d.vulnerable,
   sector:d.sector,sectores:d.sectors,visibleVoluntarios:d.volunteersOk,asignado:d.assignedTo});
 const CERRADOS=['resuelto','cerrado'];
+/* si cambia algo de esto, el registro de quien ayuda vuelve a revisión (igual que en las reglas) */
+const SENSIBLE=['personType','hasRuc','ruc','displayName','tradeName','orgType','activity','willDonateMoney','donation'];
+const orden=x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().map(k=>[k,orden(x[k])]):x===undefined?null:x;
 
 async function clavesBusqueda(ped){ return [await sha('n:'+normName(ped.nombre)),await sha('t:'+ped.tel)]; }
 /* cierra el pedido: todo o nada. Desaparece para los voluntarios y se borra el teléfono compartido. */
@@ -353,12 +357,6 @@ const FN={
     if(!otra) await commit([W.patch(`estados/${key}`,{estado:'ayudado',actualizado:t,por})]);   // entró con el código desde otro teléfono
     return otra?null:{ok:true};
   },
-  async register_volunteer({p}){
-    const a=await token();
-    await commit([W.set(`voluntarios/${a.uid}`,conFicha(Object.assign({},p,{uid:a.uid,actualizado:now(),red:await redDe(p)}),'voluntario'))]);
-    if(p.terminos) await anotar({nombre:p.nombre,numero:p.tel,direccion:p.dir,ciudad:p.ciu,departamento:p.dep,voluntario:true,terminos:p.terminos});
-    return {token:a.uid};
-  },
   async region_cases({dep}){
     const list=await run('','publico',[eq('dep',dep)],80);
     return list.map(libre).filter(x=>x.estado!=='ayudado').sort((x,y)=>String(y.ts).localeCompare(String(x.ts))).slice(0,40);
@@ -436,7 +434,38 @@ const FN={
     const o={nombre:u.name,telIn:u.phone?(cc==='595'?'0':'')+u.phone.slice(cc.length):null,cc,nac:u.nationality?(u.nationality==='extranjera'?'EX':'PY'):null,pais:u.country,doctipo:u.docType,ci:u.docNumber,
       dir:u.address,ciu:u.city,dep:u.department?self.SOS.slug(u.department):null,terminos:u.consent};
     return Object.fromEntries(Object.entries(o).filter(([,v])=>v!=null)); },
-  async load_volunteer(){ const a=await token(); return getDoc(`voluntarios/${a.uid}`); },
+  /* ---------- quien quiere ayudar (fase 2) ----------
+     helpers/{uid} + private/identity. Nace en revisión; sólo el administrador lo aprueba y las reglas lo hacen cumplir. */
+  async ayudante(){ const a=await token(); return getDoc(`helpers/${a.uid}`); },
+  async ayudante_datos(){ const a=await token(), [h,i]=await Promise.all([getDoc(`helpers/${a.uid}`),getDoc(`helpers/${a.uid}/private/identity`)]); return {h,i}; },
+  async ayudante_enviar({h,i}){
+    const a=await token(), p=`helpers/${a.uid}`, ya=await getDoc(p), d=Object.assign({uid:a.uid,googleEmail:a.email||'',googleName:a.name||''},h);
+    const id=ya&&await getDoc(p+'/private/identity'), igual=(x,y)=>JSON.stringify(orden(x))===JSON.stringify(orden(y));
+    const deId=Object.assign({ownerId:a.uid},i), mismo=ya&&id&&ya.status==='approved'&&SENSIBLE.every(k=>igual(ya[k],d[k]))&&Object.keys(deId).every(k=>igual(id[k],deId[k]));
+    if(mismo){ const c=Object.fromEntries(Object.entries(d).filter(([k])=>k!=='uid'&&!SENSIBLE.includes(k))); await commit([conHora(W.patch(p,c),'updatedAt')]); return getDoc(p); }   // sólo cambió disponibilidad, zona o contacto
+    Object.assign(d,{status:'pending_review',moneyApprovalStatus:d.willDonateMoney?'pending':'not_applicable'});
+    await commit([ya?conHora(W.patch(p,d),'updatedAt','submittedAt'):conHora(W.create(p,d),'createdAt','updatedAt','submittedAt'),
+      conHora(W.set(p+'/private/identity',deId),'updatedAt')]);
+    return getDoc(p);
+  },
+  /* lo que puede ver cualquiera: sin nombre, teléfono, dirección ni ubicación */
+  async pedidos_publicos({dep}){ return (await consulta('','public_requests',eq('department',dep),'createdAt',40)).filter(x=>!CERRADOS.includes(x.status))
+    .map(x=>({id:x._id,publico:true,sits:[x.type],estado:x.status,ciu:x.city,dep:x.department,ts:x.createdAt})); },
+  /* ya aprobado: pedidos de quienes aceptaron que los contacten. El contacto no viene acá. */
+  async pedidos_ayudante({dep}){
+    const ab=['recibido','en_revision','equipo_asignado','en_camino'];
+    const [n,v]=await Promise.all([consulta('','help_requests',{compositeFilter:{op:'AND',filters:[eq('department',dep),eq('volunteersOk',true),
+      {fieldFilter:{field:{fieldPath:'status'},op:'IN',value:enc(ab)}}]}},'createdAt',40),FN.region_cases({dep}).catch(()=>[])]);   // v: pedidos anteriores a la fase 1
+    return n.map(comoPedido).map(({hash,uid,...x})=>x).concat(v);
+  },
+  /* primero queda el registro; las reglas no entregan el contacto sin él. La hora sale del servidor: el reloj del teléfono puede estar mal. */
+  async ver_contacto({rid}){
+    const a=await token(), r=await req('POST',`${BASE}:batchGet`,{documents:[`${ROOT}/helpers/${a.uid}`]}), h=Math.floor(Date.parse(r[0].readTime)/3600e3);
+    try{ await commit([conHora(W.create(`contact_access_logs/${a.uid}_${rid}_${h}`,{requestId:rid,viewerUid:a.uid,viewerRole:'helper'}),'viewedAt')]); }
+    catch(e){ if(e.status!==409) throw e; }                       // 409: ya quedó registrado en esta hora
+    const c=await getDoc(`help_requests/${rid}/private/contact`); if(!c||!c.phone) throw Object.assign(new Error('sin contacto'),{status:404});
+    return {nombre:c.name,tel:c.phone,ref:c.reference||c.address,coords:c.location&&{lat:c.location.lat,lon:c.location.lon}};
+  },
   async security_alerts({dep}){
     const f=[eq('aprobado',true)]; if(dep) f.push(eq('dep',dep));
     const list=await run('','seguridad',f,40);
@@ -482,7 +511,7 @@ const FN={
   async admin_solicitudes({desde}){
     return (await consulta('','help_requests',desde?{fieldFilter:{field:{fieldPath:'updatedAt'},op:'GREATER_THAN',value:enc(new Date(desde))}}:null,'updatedAt',200)).map(comoPedido);
   },
-  async admin_contacto({rid}){ const c=await getDoc(`help_requests/${rid}/private/contact`); if(!c) throw Object.assign(new Error('sin contacto'),{status:404});
+  async admin_contacto({rid}){ const [k,i]=await Promise.all(['contact','identity'].map(x=>getDoc(`help_requests/${rid}/private/${x}`))), c=k&&Object.assign({},i,k); if(!c) throw Object.assign(new Error('sin contacto'),{status:404});
     return {nombre:c.name,tel:c.phone,ref:c.reference||c.address,nacionalidad:c.nationality,pais:c.country,docTipo:c.docType,doc:c.docNumber,red:c.network,
       coords:c.location&&{lat:c.location.lat,lon:c.location.lon,acc:c.location.acc,ajustada:c.location.adjusted,fuera:c.location.outside},
       desaparecido:c.missing&&{nombre:c.missing.name,edad:c.missing.age,visto:c.missing.seen}}; },
@@ -502,6 +531,25 @@ const FN={
     if(d.volunteersOk) w.push(conHora(W.set(`public_requests/${rid}`,{type:d.type,status:estado,city:d.city,department:d.department,createdAt:new Date(d.createdAt)}),'updatedAt'));
     await commit(w); return {ok:true};
   },
+  /* registros de quienes quieren ayudar: sólo el administrador */
+  async admin_ayudantes({desde,estado}){
+    const f=estado?eq('status',estado):desde?{fieldFilter:{field:{fieldPath:'updatedAt'},op:'GREATER_THAN',value:enc(new Date(desde))}}:null;
+    return consulta('','helpers',f,'updatedAt',200);
+  },
+  async admin_ayudante({uid}){
+    const p=`helpers/${uid}`, [d,i,h,n]=await Promise.all([req('GET',`${BASE}/${p}`),getDoc(p+'/private/identity'),consulta(p,'review_history',null,'createdAt',30),consulta(p,'internal_notes',null,'createdAt',30)]);
+    const m=Object.fromEntries(n.map(x=>[x._id,x.note]));
+    return {h:Object.assign(obj(d.fields),{_id:uid}),v:d.updateTime,i:i||{},hist:h.map(x=>Object.assign(x,{interna:m[x._id]||''}))};
+  },
+  /* v: versión que miró el administrador. Si la persona cambió algo después, no se aprueba a ciegas. */
+  async admin_revisar({uid,v,antes,estado,dinero,nota,interna}){
+    const a=await token(), p=`helpers/${uid}`, ev=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const c=conHora(W.patch(p,{status:estado,moneyApprovalStatus:dinero,publicNote:nota||'',reviewedBy:a.uid}),'reviewedAt','updatedAt'); c.currentDocument={updateTime:v};
+    const w=[c,conHora(W.create(`${p}/review_history/${ev}`,{fromStatus:antes,status:estado,moneyApprovalStatus:dinero,publicNote:nota||'',reviewedBy:a.uid}),'createdAt')];
+    if(interna) w.push(conHora(W.create(`${p}/internal_notes/${ev}`,{note:interna,createdBy:a.uid}),'createdAt'));
+    await commit(w); return {ok:true};
+  },
+  async admin_vistas({rid}){ return run('','contact_access_logs',[eq('requestId',rid)],50); },
   async pending_security(){ return run('','seguridad',[eq('aprobado',false)],30); },
   /* panel del equipo */
   async admin_list({col,dep,estado,lim}){

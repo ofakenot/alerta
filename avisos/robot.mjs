@@ -1,11 +1,12 @@
 /* Rescate Paraguay — envía las notificaciones con la app cerrada.
-   Entra a Firebase con una cuenta propia que, según las reglas, sólo puede leer estados/, publico/ y push/:
+   Entra a Firebase con una cuenta propia que, según las reglas, sólo puede leer estados/, publico/, public_requests/ y push/:
    no ve teléfonos, documentos ni ubicaciones. Este registro es público: nunca imprimir datos de personas. */
 import { createECDH } from 'node:crypto';
 import { Firestore, Timestamp } from '@google-cloud/firestore';
 import grpc from '@grpc/grpc-js';
 import webpush from 'web-push';
 import { crearNucleo } from './nucleo.mjs';
+import { casoPublico } from './textos.mjs';
 
 const E = process.env, MINUTOS = +(E.MINUTOS || 340), PROYECTO = 'resgatepy', API = E.FIREBASE_API_KEY;
 const EMU = E.FIRESTORE_EMULADOR, REF = { Referer: 'https://opro.ac/', 'Content-Type': 'application/json' };
@@ -64,6 +65,9 @@ async function main() {
   const corte6 = new Date(Date.now() - 6 * 3600e3).toISOString();   // los cortes se juntan en seis horas
   db.collection('publico').where('actualizado', '>', corte6).onSnapshot(s => s.docChanges().forEach(c => {
     if (c.type === 'removed') N.quitar(c.doc.id); else N.publico(c.doc.id, c.doc.data(), c.doc.updateTime.toMillis()); }), caer);
+  /* pedidos nuevos ya revisados por el equipo: versión pública, sin nombre ni contacto. Se avisa una sola vez por pedido */
+  db.collection('public_requests').where('updatedAt', '>', Timestamp.fromMillis(Date.now() - 6 * 3600e3)).onSnapshot(s => s.docChanges().forEach(c => {
+    if (c.type === 'removed') N.quitar(c.doc.id); else N.publico(c.doc.id, casoPublico(c.doc.data()), c.doc.createTime.toMillis()); }), caer);
   const oidos = new Map();   // un oído por pedido con avisos activados; se cierran cuando el teléfono se da de baja
   const oir = () => {
     const hs = N.hashes;
