@@ -522,6 +522,43 @@ service cloud.firestore {
       function ultimo(x) { return x.keys().hasOnly(['status','reason','by','at']) && x.by == me() && x.status in ['active','paused','removed'] && largo(x.reason,3,300) && x.at is string && x.at.size() <= 40; }
     }
 
+    /* Red de ayuda: puntos y organizaciones. El público lee sólo lo activo y vigente; publica sólo el administrador.
+       visibleUntil: 90 días desde la última verificación, o antes si es un albergue o acopio temporal. */
+    function redLee() { return resource.data.status == 'active' && resource.data.visibleUntil > request.time; }
+    function telRed(k, r) { return dato().get(k, null) == null || (dato()[k] is string && dato()[k].matches(r)); }
+    function horaRed() { let h = dato().hours; return h == null || (h is map && h.keys().hasOnly(['days','from','to']) && h.days.matches('[1-7]{1,7}') && h.from.matches('[0-2][0-9]:[0-5][0-9]') && h.to.matches('[0-2][0-9]:[0-5][0-9]')); }
+    function fichaRed(cats) {
+      let d = dato();
+      return d.keys().hasOnly(['name','category','services','city','department','address','phone','whatsapp','hours','isFree','eligibility','sourceUrl','lat','lng','temporary','status','verifiedBy','verifiedAt','visibleUntil','updatedAt'])
+        && largo(d.name,3,120) && d.category in cats && txt('services',200) && largo(d.city,2,80) && largo(d.department,3,60) && txt('address',200) && telRed('phone','[0-9]{3,15}') && telRed('whatsapp','[0-9]{8,15}')
+        && horaRed() && (d.isFree == null || d.isFree is bool) && txt('eligibility',200) && largo(d.sourceUrl,3,300) && d.temporary is bool && d.updatedAt == request.time
+        && ((d.lat == null && d.lng == null) || (d.lat is number && d.lng is number && d.lat > -28 && d.lat < -19 && d.lng > -63 && d.lng < -54))
+        && (d.status == 'inactive' ? d.verifiedAt == null && d.verifiedBy == null && d.visibleUntil == null
+          : d.status == 'active' && d.verifiedBy == me() && d.verifiedAt == request.time && d.visibleUntil is timestamp && d.visibleUntil > request.time && d.visibleUntil <= request.time + duration.value(2161, 'h'));
+    }
+    function redBaja() { return only(['status','updatedAt']) && dato().status in ['inactive','expired'] && dato().updatedAt == request.time; }
+    match /help_points/{id} {
+      allow get: if redLee() || rol() in ['admin','auditor'];
+      allow list: if rol() in ['admin','auditor'] || (redLee() && request.query.limit <= 100);
+      allow create, update: if admin() && (redBaja() || fichaRed(['hospital','comisaria','bomberos','municipalidad','oficina','albergue','acopio']));
+    }
+    match /organizations/{id} {
+      allow get: if redLee() || rol() in ['admin','auditor'];
+      allow list: if rol() in ['admin','auditor'] || (redLee() && request.query.limit <= 100);
+      allow create, update: if admin() && (redBaja() || fichaRed(['desastres','salud','alimentos','abrigo','mujer','ninez','mayores','discapacidad','mental','animales']));
+    }
+    // sugerencias y datos incorrectos: tres por cuenta y por día, siempre pendientes, y las lee sólo el administrador
+    match /directory_suggestions/{id} {
+      function hoy() { return request.time.year() * 10000 + request.time.month() * 100 + request.time.day(); }
+      allow read: if rol() in ['admin','auditor'];
+      allow create: if signed() && mine() && dato().keys().hasOnly(['uid','kind','targetCol','targetId','name','city','text','source','status','createdAt','updatedAt'])
+        && id.matches('.*_[1-3]') && id.split('_')[0] == me() && id.split('_')[1] == string(hoy()) && id.split('_').size() == 3
+        && dato().status == 'pending' && dato().createdAt == request.time && dato().updatedAt == request.time && largo(dato().name,3,120) && largo(dato().text,5,500) && txt('city',80) && txt('source',300)
+        && (dato().kind == 'nuevo' ? dato().targetCol == null && dato().targetId == null
+          : dato().kind == 'incorrecto' && dato().targetCol in ['help_points','organizations'] && dato().targetId is string && dato().targetId.size() <= 60);
+      allow update: if admin() && only(['status','resolution','reviewedBy','updatedAt']) && dato().status in ['resolved','dismissed'] && dato().resolution is string && txt('resolution',300)
+        && dato().reviewedBy == me() && dato().updatedAt == request.time;
+    }
     match /deletion_requests/{uid} {
       allow read: if signed() && (uid == me() || rol() in ['admin','auditor']);
       allow create: if signed() && uid == me() && mine() && dato().keys().hasOnly(['uid','status','createdAt']) && dato().status == 'pending' && dato().createdAt == request.time;

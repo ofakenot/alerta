@@ -5,7 +5,11 @@
     {"collectionGroup": "help_requests", "queryScope": "COLLECTION", "fields": [{"fieldPath": "department", "order": "ASCENDING"}, {"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "volunteersOk", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]},
     {"collectionGroup": "public_requests", "queryScope": "COLLECTION", "fields": [{"fieldPath": "department", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]},
     {"collectionGroup": "helpers", "queryScope": "COLLECTION", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "updatedAt", "order": "DESCENDING"}]},
-    {"collectionGroup": "public_allies", "queryScope": "COLLECTION", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "publishedUntil", "order": "ASCENDING"}]}
+    {"collectionGroup": "public_allies", "queryScope": "COLLECTION", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "publishedUntil", "order": "ASCENDING"}]},
+    {"collectionGroup": "help_points", "queryScope": "COLLECTION", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "visibleUntil", "order": "ASCENDING"}]},
+    {"collectionGroup": "organizations", "queryScope": "COLLECTION", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "visibleUntil", "order": "ASCENDING"}]},
+    {"collectionGroup": "help_points", "queryScope": "COLLECTION", "fields": [{"fieldPath": "department", "order": "ASCENDING"}, {"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "visibleUntil", "order": "ASCENDING"}]},
+    {"collectionGroup": "organizations", "queryScope": "COLLECTION", "fields": [{"fieldPath": "department", "order": "ASCENDING"}, {"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "visibleUntil", "order": "ASCENDING"}]}
   ],
   "fieldOverrides": []
 }

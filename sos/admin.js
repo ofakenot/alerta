@@ -110,12 +110,12 @@ const quienesContactaron=id=>[...new Set(vals('accesos').filter(a=>a.caso===id).
 const casosDe=uid=>[...new Set(vals('accesos').filter(a=>a.uid===uid).map(a=>a.caso))];
 
 /* ---------- panel ---------- */
-const TABS=[['pedidos','Piden ayuda'],['ayudantes','Quieren ayudar'],['buscan','Buscan a alguien'],['denuncias','Denuncias'],['dinero','Dinero'],['aliados','Aliados'],['borrado','Borrar datos'],['vistas','Accesos a contactos'],['voluntarios','Registro anterior'],['seguridad','Seguridad'],['revisar','Para revisar']];
-const TITU={pedidos:'Personas que piden ayuda',ayudantes:'Quieren ayudar',buscan:'Buscan a alguien',denuncias:'Denuncias y bloqueos',dinero:'Dinero de las donaciones',aliados:'Aliados publicados',borrado:'Pedidos para borrar datos',vistas:'Quién abrió contactos',voluntarios:'Voluntarios del registro anterior',seguridad:'Reportes de seguridad',revisar:'Reportes para revisar'};
+const TABS=[['pedidos','Piden ayuda'],['ayudantes','Quieren ayudar'],['buscan','Buscan a alguien'],['denuncias','Denuncias'],['dinero','Dinero'],['aliados','Aliados'],['red','Red de ayuda'],['borrado','Borrar datos'],['vistas','Accesos a contactos'],['voluntarios','Registro anterior'],['seguridad','Seguridad'],['revisar','Para revisar']];
+const TITU={pedidos:'Personas que piden ayuda',ayudantes:'Quieren ayudar',buscan:'Buscan a alguien',denuncias:'Denuncias y bloqueos',dinero:'Dinero de las donaciones',aliados:'Aliados publicados',red:'Red de ayuda',borrado:'Pedidos para borrar datos',vistas:'Quién abrió contactos',voluntarios:'Voluntarios del registro anterior',seguridad:'Reportes de seguridad',revisar:'Reportes para revisar'};
 /* cada papel ve sólo lo que las reglas le dejan leer */
-const SOLO={buscan:['admin','operator'],denuncias:['admin','auditor'],dinero:['admin','operator','auditor'],borrado:['admin','auditor'],vistas:['admin','auditor'],aliados:['admin','auditor'],ayudantes:['admin','auditor']};
+const SOLO={buscan:['admin','operator'],denuncias:['admin','auditor'],dinero:['admin','operator','auditor'],borrado:['admin','auditor'],vistas:['admin','auditor'],aliados:['admin','auditor'],red:['admin','auditor'],ayudantes:['admin','auditor']};
 const misTabs=()=>TABS.filter(([k])=>!SOLO[k]||SOLO[k].includes(S.rol)||(k==='ayudantes'&&!S.rol));
-const esCola=t=>['buscan','denuncias','dinero','borrado','vistas','aliados'].includes(t||S.tab);
+const esCola=t=>['buscan','denuncias','dinero','borrado','vistas','aliados','red'].includes(t||S.tab);
 const sel=(id,todos,ops,v)=>`<select id="${id}" aria-label="${esc(todos)}"><option value="">${esc(todos)}</option>${ops.map(([k,n])=>`<option value="${esc(k)}"${v===k?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
 function render(){
   const deps=D.DEPS.map(d=>[d.n,d.n]).sort((a,b)=>a[1].localeCompare(b[1])), t=S.tab;
@@ -330,7 +330,8 @@ const DENU=Object.fromEntries([].concat(...Object.values(D.DENUNCIAS))), dl=o=>`
 const cola=(col,campo,lim)=>API.call('admin_cola',{col,campo,lim});
 async function traeCola(t){
   if(!S.full) await sync(true);                              // los nombres y los pedidos que se citan
-  if(t==='aliados'){ const [l,d]=await Promise.all([API.call('admin_aliados'),cola('donation_ledger','createdAt')]); S.data.asientos=d; S.data[t]=l; }
+  if(t==='red'){ const r=await API.call('admin_red'); S.data.sugerencias=r.s; S.data[t]=r.l; }
+  else if(t==='aliados'){ const [l,d]=await Promise.all([API.call('admin_aliados'),cola('donation_ledger','createdAt')]); S.data.asientos=d; S.data[t]=l; }
   else if(t==='denuncias'){ const [r,b]=await Promise.all([cola('reports','createdAt'),soyAdmin()?cola('blocklist','createdAt'):[]]); S.data.bloqueos=b; S.data[t]=r; }
   else S.data[t]=t==='buscan'?await cola('locate_requests','createdAt'):t==='dinero'?await cola('donation_ledger','createdAt'):t==='borrado'?await cola('deletion_requests','createdAt'):await cola('contact_access_logs','viewedAt');
   if(t==='buscan') await Promise.all(S.data.buscan.filter(x=>x.personPhone).map(async x=>{ const h=await API.call('huella',{tel:x.personPhone}); x.coinciden=Object.values(S.data.request_checks||{}).filter(k=>k.whatsappHash===h).map(k=>(S.data.solicitudes||{})[k._id]).filter(Boolean); }));
@@ -370,6 +371,7 @@ function pintaCola(box){
   }else if(t==='vistas'){
     box.innerHTML=l.length?`<p class="sub" style="margin-bottom:12px">Los ${l.length} más recientes.</p><div class="card wrap"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Papel</th><th>Pedido</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(fecha(x.viewedAt))}</td><td>${esc(x.viewerUid===S.uid?'Vos':((S.data.ayudantes||{})[x.viewerUid]||{}).displayName||x.viewerUid.slice(0,8))}</td><td>${esc(VR[x.viewerRole]||'')}</td><td>${esc((ps[x.requestId]||{}).id||x.requestId.slice(0,8))}</td></tr>`).join('')}</tbody></table></div>`:vacio('Nadie abrió un contacto todavía.');
   }else if(t==='aliados') pintaAliados(box,l,hace);
+  else if(t==='red') pintaRed(box,l,hace);
   else pintaDinero(box,l,hace);
   $$('[data-ped]',box).forEach(b=>b.onclick=()=>verPedido(b.dataset.ped)); $$('[data-ay]',box).forEach(b=>b.onclick=()=>verAyudante(b.dataset.ay));
 }
@@ -424,6 +426,44 @@ function pintaAliados(box,l,hace){
     if(!$('#az').checked) return mal('Falta que acepte las reglas.'); if(!$('#ae').checked) return mal('Falta confirmar la entrega.');
     const ya=l.find(x=>x.actual.helperUid===h._id);
     hace($('button[type=submit]',fm),()=>API.call('admin_aliado_publicar',{id:ya&&ya._id,h,d:{cat:v('ac'),tipo:v('at'),que:v('aq'),cuando:v('af'),asiento:din?v('aa'):null,dias:+v('ad'),recibo:v('ar'),web:v('aw'),ayuda:v('ax'),farmacia:v('ac')==='farmacia'}})); };
+}
+/* Red de ayuda: nada sale sin que alguien abra la fuente y lo confirme. A los 90 días deja de mostrarse hasta confirmarlo otra vez. */
+function pintaRed(box,l,hace){
+  const vto=x=>Date.parse(x.visibleUntil||0), est=x=>x.status!=='active'?(x.verifiedAt?'oculto':'pend'):vto(x)<=Date.now()?'venc':vto(x)-Date.now()<15*864e5?'pronto':'ok';
+  const E={pend:['Para verificar','p2'],venc:['Vencido, no se muestra','p3'],pronto:['Vence pronto','p2'],ok:['Publicado','ok'],oculto:['Oculto','p3']}, O={venc:0,pend:1,pronto:2,ok:3,oculto:4}, cat=x=>F.lista(x.col==='help_points'?D.PUNTOS:D.TEMAS,[x.category]);
+  const sg=(S.data.sugerencias||[]).filter(x=>x.status==='pending'), f=S.redf||'', q=l.filter(x=>!f||est(x)===f).sort((a,b)=>O[est(a)]-O[est(b)]||a.name.localeCompare(b.name));
+  const o=(a,v)=>a.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join(''), ad=soyAdmin(), web=u=>/^https:\/\//.test(u||'');
+  const nue=S.redn, ed=nue&&nue.col?nue:null, h=(ed&&ed.hours)||{}, val=k=>esc((ed&&ed[k])==null?'':ed[k]);
+  box.innerHTML=`<p class="warn">Antes de publicar, abrí la fuente y compará el teléfono y la dirección. Nadie paga por aparecer acá.</p><div style="height:12px"></div>`+
+    (sg.length?`<h2 class="g">Avisos del público <span>${sg.length}</span></h2>`+sg.map(x=>`<div class="card frm"><div class="top2"><p class="lead">${esc(x.name)}</p><span class="pill p2">${x.kind==='nuevo'?'Lugar nuevo':'Dato incorrecto'}</span></div>`+dl([['Ciudad',x.city],['Dice',x.text],['Fuente',x.source],['Enviado',fecha(x.createdAt)]])+
+      (ad?`<div class="acts"><input data-n="${esc(x._id)}" maxlength="300" placeholder="Qué se hizo (sólo el equipo)" aria-label="Qué se hizo"><button class="btn" data-s="${esc(x._id)}" data-e="resolved">Resuelto</button><button class="btn o" data-s="${esc(x._id)}" data-e="dismissed">Descartar</button></div>`:'')+`</div>`).join(''):'')+
+    (ad?(nue?`<form class="card frm" id="frd"><p class="lead">${ed?'Editar':'Agregar'}</p><div class="dos" style="margin-top:12px">`+
+      `<label>Es<select id="rc"${ed?' disabled':''}>${o([['help_points','Un lugar'],['organizations','Una organización']],ed&&ed.col)}</select></label><label>Tipo<select id="rt"></select></label><label>Nombre<input id="rn" maxlength="120" value="${val('name')}"></label><label>Qué ofrece<input id="rs" maxlength="200" value="${val('services')}"></label>`+
+      `<label>Departamento<select id="rd">${o(D.DEPS.map(d=>[d.n,d.n]).sort((a,b)=>a[1].localeCompare(b[1])),ed&&ed.department)}</select></label><label>Ciudad<input id="ru" maxlength="80" value="${val('city')}"></label><label>Dirección<input id="ra" maxlength="200" value="${val('address')}"></label><label>Teléfono<input id="rp" inputmode="tel" maxlength="20" value="${val('phone')}"></label>`+
+      `<label>WhatsApp con código de país<input id="rw" inputmode="tel" maxlength="20" placeholder="595…" value="${val('whatsapp')}"></label><label>Días que abre<select id="ry">${o([['','No lo sé'],['1234567','Todos los días'],['12345','Lunes a viernes'],['123456','Lunes a sábado']].concat(h.days&&!['1234567','12345','123456'].includes(h.days)?[[h.days,h.days]]:[]),h.days)}</select></label><label>Desde<input id="r1" type="time" value="${esc(h.from||'')}"></label><label>Hasta<input id="r2" type="time" value="${esc(h.to||'')}"></label>`+
+      `<label>Es gratis<select id="rg">${o([['','No lo sé'],['si','Sí'],['no','No']],ed&&ed.isFree!=null?(ed.isFree?'si':'no'):'')}</select></label><label>A quién atiende<input id="re" maxlength="200" value="${val('eligibility')}"></label><label>Latitud y longitud, si las tenés<input id="rl" maxlength="40" placeholder="-25.30, -57.63" value="${ed&&ed.lat!=null?esc(ed.lat+', '+ed.lng):''}"></label><label>Fuente (dirección web o con quién hablaste)<input id="rf" maxlength="300" value="${val('sourceUrl')}"></label></div>`+
+      `<label class="chk" style="margin-top:12px"><input type="checkbox" id="rx"${ed&&ed.temporary?' checked':''}> Es temporal, como un albergue o un punto de donaciones.</label>`+
+      `<p class="warn" id="rerr" hidden style="margin-top:12px"></p><div class="acts"><button class="btn" type="submit">Guardar para verificar</button><button class="btn o" type="button" id="rno">Cancelar</button></div></form>`
+      :`<div class="acts frm" style="margin-bottom:12px"><button class="btn" id="rmas">Agregar</button>${l.length?'':'<button class="btn o" id="rini">Cargar la lista inicial para verificar</button>'}</div>`):'')+
+    `<div class="acts frm" style="margin-bottom:12px"><select id="rfe" aria-label="Estado">${o([['','Todos los estados']].concat(Object.entries(E).map(([k,v])=>[k,`${v[0]} (${l.filter(x=>est(x)===k).length})`])),f)}</select></div>`+
+    (q.length?q.map(x=>{ const e=est(x), k=x.col+'/'+x._id; return `<div class="card frm"><div class="top2"><p class="lead">${esc(x.name)}</p><span class="pill ${E[e][1]}">${E[e][0]}</span></div>`+
+      dl([['Tipo',cat(x)],['Qué ofrece',x.services],['Lugar',[x.address,x.city,x.department!==x.city?x.department:''].filter(Boolean).join(', ')],['Teléfono',x.phone],['WhatsApp',x.whatsapp?F.tel(x.whatsapp):''],['Horario',x.hours?`${x.hours.days==='1234567'?'Todos los días':x.hours.days==='12345'?'Lunes a viernes':x.hours.days==='123456'?'Lunes a sábado':'Días '+x.hours.days}, ${x.hours.from} a ${x.hours.to}`:''],['Gratis',x.isFree==null?'':x.isFree?'Sí':'No'],['A quién atiende',x.eligibility],['Verificado',x.verifiedAt?fecha(x.verifiedAt):''],['Se muestra hasta',x.visibleUntil?new Date(x.visibleUntil).toLocaleDateString('es-PY'):''],['Fuente',web(x.sourceUrl)?'':x.sourceUrl]])+
+      (ad?`<div class="acts">${x.temporary?`<label>Funciona hasta<input type="date" data-h="${esc(k)}"></label>`:''}${web(x.sourceUrl)?`<a class="btn o" target="_blank" rel="noopener noreferrer" href="${esc(x.sourceUrl)}">Abrir la fuente</a>`:''}<button class="btn" data-pu="${esc(k)}">${e==='pend'?'Lo comprobé, publicar':'Lo comprobé de nuevo'}</button><button class="btn o" data-ed="${esc(k)}">Editar</button>${x.status==='active'?`<button class="btn o" data-oc="${esc(k)}">Ocultar</button>`:''}</div>`:'')+`</div>`; }).join(''):vacio(l.length?'Nada con ese estado.':'Todavía no hay nada cargado.'));
+  const de=k=>l.find(x=>x.col+'/'+x._id===k), otra=()=>pintaRed(box,l,hace), fin=v=>v?Date.parse(v+'T23:59:00-03:00'):0;
+  $('#rfe',box).onchange=e=>{ S.redf=e.target.value; otra(); };
+  $$('[data-s]',box).forEach(b=>b.onclick=()=>hace(b,()=>API.call('admin_sugerencia',{id:b.dataset.s,estado:b.dataset.e,nota:$$('[data-n]',box).find(x=>x.dataset.n===b.dataset.s).value.trim()})));
+  $$('[data-pu]',box).forEach(b=>b.onclick=()=>hace(b,()=>{ const x=de(b.dataset.pu), i=$$('[data-h]',box).find(y=>y.dataset.h===b.dataset.pu), t=i?fin(i.value):0; if(x.temporary&&!(t>Date.now())) throw {aviso:'Poné hasta qué día funciona.'}; return API.call('admin_red_guardar',{col:x.col,id:x._id,d:x,publicar:true,hasta:t}); }));
+  $$('[data-oc]',box).forEach(b=>b.onclick=()=>hace(b,()=>{ const x=de(b.dataset.oc); return API.call('admin_red_ocultar',{col:x.col,id:x._id}); }));
+  $$('[data-ed]',box).forEach(b=>b.onclick=()=>{ S.redn=de(b.dataset.ed); otra(); $('#frd').scrollIntoView({block:'start'}); });
+  if($('#rmas',box)) $('#rmas',box).onclick=()=>{ S.redn={}; otra(); };
+  if($('#rini',box)) $('#rini',box).onclick=e=>hace(e.target,async()=>{ const j=await (await fetch('red-inicial.json',{cache:'no-store'})).json(); for(const x of j) await API.call('admin_red_guardar',{col:x.col,id:x.id,d:x,publicar:false}); });
+  const fm=$('#frd',box); if(!fm) return; const v=i=>$('#'+i).value.trim(), tipos=()=>{ $('#rt').innerHTML=o(v('rc')==='help_points'?D.PUNTOS:D.TEMAS,ed&&ed.category); }; tipos(); $('#rc').onchange=tipos;
+  $('#rno').onclick=()=>{ S.redn=null; otra(); };
+  fm.onsubmit=e=>{ e.preventDefault(); const er=$('#rerr'), mal=x=>{ er.hidden=false; er.textContent=x; er.scrollIntoView({block:'center'}); }, n=x=>x.replace(/\D/g,''), ll=v('rl')?v('rl').split(',').map(Number):[null,null]; er.hidden=true;
+    if(v('rn').length<3) return mal('Escribí el nombre.'); if(v('ru').length<2) return mal('Escribí la ciudad.'); if(!v('rp')&&!v('rw')&&!v('ra')) return mal('Poné al menos un teléfono, un WhatsApp o una dirección.');
+    if(v('rp')&&n(v('rp')).length<3) return mal('Revisá el teléfono.'); if(v('rw')&&!/^\d{8,15}$/.test(n(v('rw')))) return mal('Revisá el WhatsApp: va con código de país.'); if(v('ry')&&(!v('r1')||!v('r2')||v('r1')===v('r2'))) return mal('Completá el horario.');
+    if(v('rl')&&!(ll.length===2&&ll[0]>-28&&ll[0]<-19&&ll[1]>-63&&ll[1]<-54)) return mal('Revisá la latitud y la longitud.'); if(v('rf').length<3) return mal('Poné la fuente.');
+    hace($('button[type=submit]',fm),async()=>{ await API.call('admin_red_guardar',{col:v('rc'),id:ed&&ed._id,publicar:false,d:{name:v('rn'),category:v('rt'),services:v('rs'),city:v('ru'),department:v('rd'),address:v('ra'),phone:n(v('rp')),whatsapp:n(v('rw')),hours:v('ry')?{days:v('ry'),from:v('r1'),to:v('r2')}:null,isFree:v('rg')?v('rg')==='si':null,eligibility:v('re'),sourceUrl:v('rf'),lat:ll[0],lng:ll[1],temporary:$('#rx').checked}}); S.redn=null; }); };
 }
 /* constancia para imprimir. No es un documento fiscal. */
 function constancia(x){

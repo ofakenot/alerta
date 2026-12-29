@@ -134,6 +134,9 @@ const FRECUENCIA = [['unica','Una sola vez'],['mensual','Todos los meses'],['eme
 const METODO = [['transferencia','Transferencia'],['deposito','Depósito'],['efectivo','Efectivo'],['otro','Otro']];
 
 /* aliados: quien ya ayudó de verdad y quiso aparecer (fase 4) */
+/* Red de ayuda: tipos de lugar y temas de las organizaciones */
+const PUNTOS = [['hospital','Hospital o centro de salud'],['comisaria','Comisaría'],['bomberos','Bomberos'],['municipalidad','Municipalidad'],['oficina','Oficina de atención'],['albergue','Albergue temporal'],['acopio','Punto de donaciones']];
+const TEMAS = [['desastres','Desastres'],['salud','Salud'],['alimentos','Alimentos'],['abrigo','Abrigo'],['mujer','Mujer'],['ninez','Niñez'],['mayores','Adultos mayores'],['discapacidad','Discapacidad'],['mental','Salud mental'],['animales','Animales']];
 const ALIADOS = [['farmacia','Farmacia'],['alimentos','Alimentos'],['transporte','Transporte'],['abrigo','Abrigo'],['salud','Salud'],['financiero','Apoyo con dinero'],['otro','Otro']];
 const RUBROS = [['alimentos','Alimentos'],['agua','Agua'],['abrigo','Abrigo'],['salud','Salud'],['transporte','Transporte'],['materiales','Materiales'],['otro','Otro']];
 const DENUNCIAS = {ayudante:[['dinero','Me pidió dinero'],['trato','Me trató mal o me hizo sentir inseguro'],['no_vino','Dijo que venía y no vino'],['datos','Usó mis datos para otra cosa'],['otro','Otro motivo']],
@@ -255,6 +258,7 @@ const CONTACTS = [
   { g:'emerg', ab:'911',   n:'Sistema 911 · Policía Nacional',      d:'Emergencias de vida y seguridad',    tel:'911',        c:'#ff3b30', logo:'icons/org/policia.png' },
   { g:'emerg', ab:'132',   n:'Bomberos Voluntarios',                d:'Rescate, incendios, árboles caídos', tel:'132',        c:'#ff6a00', logo:'icons/org/bomberos.png' },
   { g:'salud', ab:'141',   n:'SEME · Ambulancias',                  d:'Emergencias médicas',                tel:'141',        c:'#34c759', logo:'icons/org/gobierno.png' },
+  { g:'salud', ab:'155',   n:'Línea 155 Te Escucha',                d:'Apoyo emocional, gratis y confidencial', tel:'155',    c:'#34c759', logo:'icons/org/gobierno.png' },
   { g:'emerg', ab:'SEN',   n:'SEN · Emergencia Nacional',   d:'Inundaciones, albergues, asistencia',tel:'0986111001', show:'0986 111 001', c:'#0071e3', logo:'icons/org/gobierno.png' },
   { g:'energia', ab:'ANDE',  n:'ANDE',                                d:'Cortes de luz y cables caídos',      tel:'160',        c:'#d9a400', logo:'icons/org/ande.png' },
   { g:'agua', ab:'ESSAP', n:'ESSAP',                               d:'Agua potable y desagüe',             tel:'162',        c:'#32ade6', logo:'icons/org/essap.png' },
@@ -307,5 +311,5 @@ const TERMS = [
 ];
 
 self.SOS = { CONTACTS, CGROUPS, DISCLAIMER, COUNTRIES, FOREIGN_DOCS, DOC_NAMES, TERMS, TERMS_DATE, KIT_IMG:null, slug, DEPS, DECREE, CITIES, SECTORS, SITS, VULN, DONDE, AGUA, DESDE, EDAD,
-  VISTO, NEEDS, RECURSOS, AYUDAS, DISPO, ORGS, ENTREGA, MONEDAS, MONTOS, FRECUENCIA, METODO, RUBROS, ALIADOS, DENUNCIAS, BUSQUEDA, HAZARDS, LEVELS, GUIDE, KIT, AHORA, AHORA_F };
+  VISTO, NEEDS, RECURSOS, AYUDAS, DISPO, ORGS, ENTREGA, MONEDAS, MONTOS, FRECUENCIA, METODO, RUBROS, ALIADOS, PUNTOS, TEMAS, DENUNCIAS, BUSQUEDA, HAZARDS, LEVELS, GUIDE, KIT, AHORA, AHORA_F };
 })();
