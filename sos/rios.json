@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-30T04:37:21-03:00",
+ "leido": "2026-12-30T04:48:00-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -51,8 +51,8 @@
     {
      "nombre": "Yuty - Río Tebicuary",
      "fecha": "30-12-2026",
-     "nivel": "4.23 m",
-     "var": "-6 cm",
+     "nivel": "4.22 m",
+     "var": "-7 cm",
      "dir": "baja"
     },
     {
