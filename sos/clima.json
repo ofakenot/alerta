@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "30 de Diciembre, 10:56 h.",
- "leido": "2026-12-30T11:34:46-03:00",
+ "leido": "2026-12-30T11:47:27-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -40,7 +40,7 @@
     {
      "nombre": "Miércoles",
      "fecha": "30",
-     "max": "34º",
+     "max": "35º",
      "min": "29º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego moderados del sur. Lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -48,7 +48,7 @@
     {
      "nombre": "Jueves",
      "fecha": "31",
-     "max": "26º",
+     "max": "27º",
      "min": "23º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur. Lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -66,7 +66,7 @@
      "fecha": "02",
      "max": "32º",
      "min": "22º",
-     "texto": "Caluroso, cielo mayormente nublado, vientos del sureste, luego variables. Chaparrones.",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables. Chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -74,7 +74,7 @@
      "fecha": "03",
      "max": "33º",
      "min": "23º",
-     "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos variables, luego del noreste. Chaparrones.",
+     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos variables, luego del noreste. Chaparrones.",
      "icono": "lluvia"
     }
    ]
