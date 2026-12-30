@@ -1,11 +1,11 @@
 [
  {
-  "id": "dmh-20261230013330-neembucu",
+  "id": "dmh-20261230032123-neembucu",
   "region": "Ñeembucú",
   "hazard": "tormenta",
-  "level": "amarillo",
-  "desde": "2026-12-30T01:33:30-03:00",
-  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes.",
+  "level": "naranja",
+  "desde": "2026-12-30T03:21:23-03:00",
+  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caida de granizo.",
   "fuente": "DMH"
  }
 ]
