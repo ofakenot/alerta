@@ -1,20 +1,20 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "30 de Diciembre, 15:59 h.",
- "leido": "2026-12-30T16:55:49-03:00",
+ "actualizado": "30 de Diciembre, 17:07 h.",
+ "leido": "2026-12-30T17:12:27-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "35.0",
+   "temp": "22.6",
    "estado": "Nublado",
-   "presion": "997.0 hPa",
-   "sensacion": "43.6°C",
-   "humedad": "57 %",
+   "presion": "1000.2 hPa",
+   "sensacion": "22.6°C",
+   "humedad": "95 %",
    "viento": {
-    "vel": "18",
+    "vel": "46",
     "unidad": "Km/h",
-    "dir": "Norte"
+    "dir": "Sur"
    },
    "periodos": [
     {
@@ -81,15 +81,15 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "23.4",
+   "temp": "25.8",
    "estado": "Nublado",
-   "presion": "980.4 hPa",
-   "sensacion": "23.4°C",
-   "humedad": "83 %",
+   "presion": "979.4 hPa",
+   "sensacion": "27.5°C",
+   "humedad": "87 %",
    "viento": {
-    "vel": "16",
+    "vel": "14",
     "unidad": "Km/h",
-    "dir": "Oeste Suroeste"
+    "dir": "Este Noreste"
    },
    "periodos": [],
    "dias": [
@@ -116,6 +116,606 @@
      "min": "23º",
      "texto": "",
      "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "Concepción",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "27º",
+     "max": "37º",
+     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "24º",
+     "max": "28º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "24º",
+     "max": "32º",
+     "texto": "Caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "San Pedro",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "27º",
+     "max": "36º",
+     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "24º",
+     "max": "28º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "23º",
+     "max": "32º",
+     "texto": "Caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "Caacupé",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "28º",
+     "max": "35º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego moderados del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "23º",
+     "max": "27º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "22º",
+     "max": "30º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
+     "icono": "lluvia"
+    }
+   ]
+  },
+  {
+   "ciudad": "Villarrica",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "26º",
+     "max": "35º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego moderados del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "22º",
+     "max": "27º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "22º",
+     "max": "29º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "Coronel Oviedo",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "27º",
+     "max": "36º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "22º",
+     "max": "27º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "22º",
+     "max": "30º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "Caazapá",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "26º",
+     "max": "35º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego moderados del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "22º",
+     "max": "27º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "22º",
+     "max": "30º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "Encarnación",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "25º",
+     "max": "34º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego moderados del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "21º",
+     "max": "26º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "21º",
+     "max": "29º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "San Juan Bautista",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "25º",
+     "max": "33º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego moderados del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "21º",
+     "max": "26º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "21º",
+     "max": "29º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
+     "icono": "lluvia"
+    }
+   ]
+  },
+  {
+   "ciudad": "Paraguarí",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "27º",
+     "max": "35º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego moderados del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "22º",
+     "max": "27º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "22º",
+     "max": "29º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
+     "icono": "lluvia"
+    }
+   ]
+  },
+  {
+   "ciudad": "Pilar",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "25º",
+     "max": "31º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego moderados del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "21º",
+     "max": "26º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas, luego mejorando.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "21º",
+     "max": "28º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
+     "icono": "lluvia"
+    }
+   ]
+  },
+  {
+   "ciudad": "Pedro Juan Caballero",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "25º",
+     "max": "36º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "23º",
+     "max": "29º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, luego del sur, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "22º",
+     "max": "30º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "Salto del Guairá",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "24º",
+     "max": "36º",
+     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "23º",
+     "max": "30º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "23º",
+     "max": "30º",
+     "texto": "Caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "Pozo Colorado",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "28º",
+     "max": "35º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte, luego del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "24º",
+     "max": "28º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "23º",
+     "max": "31º",
+     "texto": "Caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "Fuerte Olimpo",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "27º",
+     "max": "39º",
+     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "25º",
+     "max": "34º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, luego del sur, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "25º",
+     "max": "34º",
+     "texto": "Caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    }
+   ]
+  },
+  {
+   "ciudad": "Mariscal José Félix Estigarribia",
+   "temp": "",
+   "estado": "",
+   "presion": "",
+   "sensacion": "",
+   "humedad": "",
+   "viento": {
+    "vel": "",
+    "unidad": "Km/h",
+    "dir": ""
+   },
+   "periodos": [],
+   "dias": [
+    {
+     "nombre": "Miércoles",
+     "fecha": "30",
+     "min": "28º",
+     "max": "36º",
+     "texto": "Muy caluroso y húmedo, cielo mayormente nublado, vientos moderados del norte, luego variables, lluvias con ocasionales tormentas eléctricas, al final de la jornada.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Jueves",
+     "fecha": "31",
+     "min": "24º",
+     "max": "28º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur, lluvias con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Viernes",
+     "fecha": "1",
+     "min": "23º",
+     "max": "31º",
+     "texto": "Caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
+     "icono": "lluvia"
     }
    ]
   }
