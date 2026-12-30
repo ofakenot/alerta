@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "29 de Diciembre, 20:22 h.",
- "leido": "2026-12-29T20:47:51-03:00",
+ "leido": "2026-12-29T21:02:01-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -93,14 +93,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Martes",
-     "fecha": "29",
-     "max": "34º",
-     "min": "25º",
-     "texto": "",
-     "icono": "tormenta"
-    },
     {
      "nombre": "Miércoles",
      "fecha": "30",
