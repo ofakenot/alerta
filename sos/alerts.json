@@ -1,11 +1,20 @@
 [
  {
-  "id": "dmh-20261230032123-neembucu",
+  "id": "dmh-20261230052443-misiones",
+  "region": "Misiones",
+  "hazard": "tormenta",
+  "level": "amarillo",
+  "desde": "2026-12-30T05:24:43-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes.",
+  "fuente": "DMH"
+ },
+ {
+  "id": "dmh-20261230052443-neembucu",
   "region": "Ñeembucú",
   "hazard": "tormenta",
-  "level": "naranja",
-  "desde": "2026-12-30T03:21:23-03:00",
-  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes y la ocasional caida de granizo.",
+  "level": "amarillo",
+  "desde": "2026-12-30T05:24:43-03:00",
+  "texto": "Lluvias con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  }
 ]
