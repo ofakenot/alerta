@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "31 de Diciembre, 05:50 h.",
- "leido": "2026-12-31T06:13:26-03:00",
+ "leido": "2026-12-31T06:25:06-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -42,7 +42,7 @@
      "fecha": "31",
      "max": "27º",
      "min": "21º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del sur. Lluvias con ocasionales tormentas eléctricas.",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sur. Lluvias dispersas con ocasionales tormentas eléctricas, luego mejorando.",
      "icono": "tormenta"
     },
     {
@@ -57,8 +57,8 @@
      "nombre": "Sábado",
      "fecha": "02",
      "max": "32º",
-     "min": "23º",
-     "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos variables. Chaparrones.",
+     "min": "22º",
+     "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos variables. Chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -72,9 +72,9 @@
     {
      "nombre": "Lunes",
      "fecha": "04",
-     "max": "29º",
-     "min": "23º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del noreste, luego variables. Lluvias dispersas con ocasionales tormentas eléctricas.",
+     "max": "28º",
+     "min": "24º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -96,8 +96,8 @@
     {
      "nombre": "Jueves",
      "fecha": "31",
-     "max": "29º",
-     "min": "22º",
+     "max": "28º",
+     "min": "20º",
      "texto": "",
      "icono": "tormenta"
     },
@@ -105,7 +105,7 @@
      "nombre": "Viernes",
      "fecha": "01",
      "max": "30º",
-     "min": "23º",
+     "min": "22º",
      "texto": "",
      "icono": "tormenta"
     },
