@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2026-12-30T21:36:05-03:00",
+ "leido": "2026-12-30T21:49:13-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -10,9 +10,9 @@
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
      "fecha": "31-12-2026",
-     "nivel": "0.98 m",
-     "var": "2 cm",
-     "dir": "sube"
+     "nivel": "0.95 m",
+     "var": "-1 cm",
+     "dir": "baja"
     },
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
@@ -24,8 +24,8 @@
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
      "fecha": "31-12-2026",
-     "nivel": "1.36 m",
-     "var": "2 cm",
+     "nivel": "1.35 m",
+     "var": "1 cm",
      "dir": "sube"
     },
     {
