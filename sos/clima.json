@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "31 de Diciembre, 04:52 h.",
- "leido": "2026-12-31T05:06:14-03:00",
+ "leido": "2026-12-31T05:21:26-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -83,7 +83,7 @@
    "ciudad": "Ciudad del Este",
    "temp": "20.2",
    "estado": "Nublado",
-   "presion": "984.4 hPa",
+   "presion": "984.8 hPa",
    "sensacion": "20.2°C",
    "humedad": "92 %",
    "viento": {
