@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "31 de Diciembre, 16:58 h.",
- "leido": "2026-12-31T17:20:58-03:00",
+ "leido": "2026-12-31T17:33:09-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -38,19 +38,11 @@
    ],
    "dias": [
     {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "max": "26º",
-     "min": "21º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur. Lluvias dispersas, luego mejorando.",
-     "icono": "lluvia"
-    },
-    {
      "nombre": "Viernes",
      "fecha": "01",
-     "max": "30º",
+     "max": "31º",
      "min": "21º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste. Lluvias dispersas.",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste. Lluvias dispersas.",
      "icono": "lluvia"
     },
     {
@@ -65,17 +57,25 @@
      "nombre": "Domingo",
      "fecha": "03",
      "max": "32º",
-     "min": "24º",
+     "min": "23º",
      "texto": "Caluroso y húmedo, cielo parcialmente nublado a nublado, vientos del noreste, luego variables. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
      "nombre": "Lunes",
      "fecha": "04",
-     "max": "29º",
+     "max": "30º",
      "min": "23º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables. Lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
+    },
+    {
+     "nombre": "Martes",
+     "fecha": "05",
+     "max": "32º",
+     "min": "24º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables. Lluvias dispersas.",
+     "icono": "lluvia"
     }
    ]
   },
@@ -96,10 +96,10 @@
     {
      "nombre": "Jueves",
      "fecha": "31",
-     "max": "27º",
+     "max": "26º",
      "min": "20º",
      "texto": "",
-     "icono": "tormenta"
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
@@ -138,14 +138,14 @@
      "fecha": "31",
      "min": "22º",
      "max": "29º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas, luego mejorando.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "22º",
-     "max": "32º",
+     "max": "33º",
      "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -177,24 +177,24 @@
      "nombre": "Jueves",
      "fecha": "31",
      "min": "21º",
-     "max": "28º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur, lluvias dispersas con ocasionales tormentas eléctricas, luego mejorando.",
-     "icono": "tormenta"
+     "max": "26º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
      "fecha": "1",
-     "min": "22º",
+     "min": "21º",
      "max": "32º",
-     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, chaparrones con ocasionales tormentas eléctricas.",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
      "nombre": "Sábado",
      "fecha": "2",
-     "min": "23º",
-     "max": "34º",
-     "texto": "Caluroso, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "min": "22º",
+     "max": "33º",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -218,21 +218,21 @@
      "fecha": "31",
      "min": "20º",
      "max": "26º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur, lluvias dispersas, luego mejorando.",
-     "icono": "lluvia"
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "21º",
-     "max": "30º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
+     "max": "31º",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
      "icono": "lluvia"
     },
     {
      "nombre": "Sábado",
      "fecha": "2",
-     "min": "21º",
+     "min": "22º",
      "max": "31º",
      "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos variables, chaparrones.",
      "icono": "lluvia"
@@ -258,21 +258,21 @@
      "fecha": "31",
      "min": "20º",
      "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur, lluvias dispersas, luego mejorando.",
-     "icono": "lluvia"
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "20º",
      "max": "31º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
      "nombre": "Sábado",
      "fecha": "2",
-     "min": "21º",
+     "min": "22º",
      "max": "32º",
      "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos del sureste, luego variables, chaparrones con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -297,9 +297,9 @@
      "nombre": "Jueves",
      "fecha": "31",
      "min": "20º",
-     "max": "26º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur, lluvias dispersas con ocasionales tormentas eléctricas, luego mejorando.",
-     "icono": "tormenta"
+     "max": "28º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
@@ -338,8 +338,8 @@
      "fecha": "31",
      "min": "19º",
      "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur, lluvias dispersas, luego mejorando.",
-     "icono": "lluvia"
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
@@ -352,7 +352,7 @@
     {
      "nombre": "Sábado",
      "fecha": "2",
-     "min": "21º",
+     "min": "22º",
      "max": "31º",
      "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos del sureste, luego variables, chaparrones con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -378,7 +378,7 @@
      "fecha": "31",
      "min": "20º",
      "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "texto": "Cálido, cielo parcialmente nublado, vientos del sureste.",
      "icono": "nublado"
     },
     {
@@ -417,8 +417,8 @@
      "nombre": "Jueves",
      "fecha": "31",
      "min": "20º",
-     "max": "25º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "max": "26º",
+     "texto": "Cálido, cielo parcialmente nublado, vientos del sureste.",
      "icono": "nublado"
     },
     {
@@ -458,21 +458,21 @@
      "fecha": "31",
      "min": "19º",
      "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur, lluvias dispersas, luego mejorando.",
-     "icono": "lluvia"
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "20º",
-     "max": "30º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
+     "max": "31º",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
      "icono": "lluvia"
     },
     {
      "nombre": "Sábado",
      "fecha": "2",
-     "min": "21º",
+     "min": "22º",
      "max": "32º",
      "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos del sureste, luego variables, chaparrones con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -498,15 +498,15 @@
      "fecha": "31",
      "min": "21º",
      "max": "26º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "texto": "Cálido, cielo parcialmente nublado, vientos del sureste.",
      "icono": "nublado"
     },
     {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "20º",
-     "max": "29º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
+     "max": "30º",
+     "texto": "Cálido, cielo parcialmente nublado a nublado, vientos del sureste, lluvias dispersas.",
      "icono": "lluvia"
     },
     {
@@ -538,8 +538,8 @@
      "fecha": "31",
      "min": "19º",
      "max": "26º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas, luego mejorando.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Viernes",
@@ -554,7 +554,7 @@
      "fecha": "2",
      "min": "22º",
      "max": "31º",
-     "texto": "Caluroso, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -577,9 +577,9 @@
      "nombre": "Jueves",
      "fecha": "31",
      "min": "21º",
-     "max": "29º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "max": "28º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas, luego mejorando.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Viernes",
@@ -618,14 +618,14 @@
      "fecha": "31",
      "min": "22º",
      "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas, luego mejorando.",
-     "icono": "tormenta"
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "21º",
-     "max": "31º",
+     "max": "32º",
      "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
      "icono": "lluvia"
     },
@@ -633,7 +633,7 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "23º",
-     "max": "33º",
+     "max": "34º",
      "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos variables, chaparrones.",
      "icono": "lluvia"
     }
@@ -657,14 +657,14 @@
      "nombre": "Jueves",
      "fecha": "31",
      "min": "23º",
-     "max": "34º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del sur, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "max": "32º",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas, luego mejorando.",
+     "icono": "lluvia"
     },
     {
      "nombre": "Viernes",
      "fecha": "1",
-     "min": "23º",
+     "min": "24º",
      "max": "35º",
      "texto": "Caluroso, cielo mayormente nublado, vientos del sur, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
@@ -698,22 +698,22 @@
      "fecha": "31",
      "min": "20º",
      "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "icono": "nublado"
     },
     {
      "nombre": "Viernes",
      "fecha": "1",
-     "min": "22º",
-     "max": "31º",
+     "min": "21º",
+     "max": "32º",
      "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, lluvias dispersas.",
      "icono": "lluvia"
     },
     {
      "nombre": "Sábado",
      "fecha": "2",
-     "min": "23º",
-     "max": "33º",
+     "min": "24º",
+     "max": "34º",
      "texto": "Caluroso, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
