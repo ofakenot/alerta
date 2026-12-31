@@ -1,28 +1,22 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "31 de Diciembre, 11:02 h.",
- "leido": "2026-12-31T11:45:28-03:00",
+ "actualizado": "31 de Diciembre, 11:54 h.",
+ "leido": "2026-12-31T11:59:06-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "23.4",
+   "temp": "23.8",
    "estado": "Cubierto",
    "presion": "1007.2 hPa",
-   "sensacion": "23.4°C",
-   "humedad": "80 %",
+   "sensacion": "23.8°C",
+   "humedad": "77 %",
    "viento": {
-    "vel": "18",
+    "vel": "13",
     "unidad": "Km/h",
     "dir": "Sur sureste"
    },
    "periodos": [
-    {
-     "nombre": "MAÑANA",
-     "rango": "21 a 25 °C",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur. Lluvias dispersas con ocasionales tormentas eléctricas.",
-     "icono": "tormenta"
-    },
     {
      "nombre": "TARDE",
      "rango": "25 a 27 °C",
@@ -31,9 +25,15 @@
     },
     {
      "nombre": "NOCHE",
-     "rango": "26 a 23 °C",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sur. Lluvias leves y dispersas.",
-     "icono": "lluvia"
+     "rango": "25 a 23 °C",
+     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
+     "icono": "nublado"
+    },
+    {
+     "nombre": "MADRUGADA",
+     "rango": "23 a 21 °C",
+     "texto": "Cálido, cielo parcialmente nublado, vientos del sur.",
+     "icono": "nublado"
     }
    ],
    "dias": [
