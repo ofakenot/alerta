@@ -1,55 +1,28 @@
 [
  {
-  "id": "dmh-20261230230235-alto-paraguay",
+  "id": "dmh-20261231020251-alto-paraguay",
   "region": "Alto Paraguay",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-30T23:02:35-03:00",
+  "desde": "2026-12-31T02:02:51-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261230230235-amambay",
-  "region": "Amambay",
-  "hazard": "tormenta",
-  "level": "naranja",
-  "desde": "2026-12-30T23:02:35-03:00",
-  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261230230235-boqueron",
+  "id": "dmh-20261231020251-boqueron",
   "region": "Boquerón",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-30T23:02:35-03:00",
+  "desde": "2026-12-31T02:02:51-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  },
  {
-  "id": "dmh-20261230230235-canindeyu",
-  "region": "Canindeyú",
-  "hazard": "tormenta",
-  "level": "naranja",
-  "desde": "2026-12-30T23:02:35-03:00",
-  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261230230235-concepcion",
+  "id": "dmh-20261231020251-concepcion",
   "region": "Concepción",
   "hazard": "tormenta",
   "level": "naranja",
-  "desde": "2026-12-30T23:02:35-03:00",
-  "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes.",
-  "fuente": "DMH"
- },
- {
-  "id": "dmh-20261230230235-san-pedro",
-  "region": "San Pedro",
-  "hazard": "tormenta",
-  "level": "naranja",
-  "desde": "2026-12-30T23:02:35-03:00",
+  "desde": "2026-12-31T02:02:51-03:00",
   "texto": "Lluvias intensas con tormentas eléctricas moderadas a fuertes, ráfagas de vientos moderadas a fuertes.",
   "fuente": "DMH"
  }
