@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "31 de Diciembre, 22:50 h.",
- "leido": "2026-12-31T23:49:31-03:00",
+ "leido": "2027-01-01T00:01:10-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -134,14 +134,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "22º",
-     "max": "29º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas, luego mejorando.",
-     "icono": "lluvia"
-    },
-    {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "22º",
@@ -181,14 +173,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "21º",
-     "max": "26º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Viernes",
      "fecha": "1",
@@ -230,14 +214,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "20º",
-     "max": "26º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "21º",
@@ -277,14 +253,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "20º",
-     "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Viernes",
      "fecha": "1",
@@ -326,14 +294,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "20º",
-     "max": "28º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "21º",
@@ -373,14 +333,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "19º",
-     "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Viernes",
      "fecha": "1",
@@ -422,14 +374,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "20º",
-     "max": "27º",
-     "texto": "Cálido, cielo parcialmente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "20º",
@@ -469,14 +413,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "20º",
-     "max": "26º",
-     "texto": "Cálido, cielo parcialmente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Viernes",
      "fecha": "1",
@@ -518,14 +454,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "19º",
-     "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "20º",
@@ -565,14 +493,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "21º",
-     "max": "26º",
-     "texto": "Cálido, cielo parcialmente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Viernes",
      "fecha": "1",
@@ -614,14 +534,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "19º",
-     "max": "26º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas, luego mejorando.",
-     "icono": "lluvia"
-    },
-    {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "21º",
@@ -661,14 +573,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "21º",
-     "max": "28º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas, luego mejorando.",
-     "icono": "lluvia"
-    },
     {
      "nombre": "Viernes",
      "fecha": "1",
@@ -710,14 +614,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "22º",
-     "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "21º",
@@ -758,14 +654,6 @@
    "periodos": [],
    "dias": [
     {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "23º",
-     "max": "32º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, lluvias dispersas, luego mejorando.",
-     "icono": "lluvia"
-    },
-    {
      "nombre": "Viernes",
      "fecha": "1",
      "min": "24º",
@@ -805,14 +693,6 @@
    },
    "periodos": [],
    "dias": [
-    {
-     "nombre": "Jueves",
-     "fecha": "31",
-     "min": "20º",
-     "max": "27º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste.",
-     "icono": "nublado"
-    },
     {
      "nombre": "Viernes",
      "fecha": "1",
