@@ -1,37 +1,37 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
- "actualizado": "01 de Enero, 09:56 h.",
- "leido": "2027-01-01T10:54:54-03:00",
+ "actualizado": "01 de Enero, 11:01 h.",
+ "leido": "2027-01-01T11:07:04-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
-   "temp": "27.0",
+   "temp": "28.4",
    "estado": "Parcialmente Nublado",
-   "presion": "1007.4 hPa",
-   "sensacion": "28.9°C",
-   "humedad": "71 %",
+   "presion": "1007 hPa",
+   "sensacion": "31.0°C",
+   "humedad": "67 %",
    "viento": {
-    "vel": "11",
+    "vel": "5",
     "unidad": "Km/h",
-    "dir": "Sur sureste"
+    "dir": "Sur"
    },
    "periodos": [
     {
-     "nombre": "MAÑANA",
-     "rango": "23 a 28 °C",
-     "texto": "Cálido, cielo parcialmente nublado, vientos del sureste.",
-     "icono": "parcial"
-    },
-    {
-     "nombre": "TARDE",
-     "rango": "29 a 31 °C",
+     "nombre": "Tarde",
+     "rango": "30 a 32 °C",
      "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos del sureste, luego variables.",
      "icono": "nublado"
     },
     {
      "nombre": "NOCHE",
-     "rango": "28 a 24 °C",
+     "rango": "28 a 25 °C",
+     "texto": "Cálido, cielo parcialmente nublado, vientos variables.",
+     "icono": "nublado"
+    },
+    {
+     "nombre": "Madrugada",
+     "rango": "25 a 23 °C",
      "texto": "Cálido, cielo parcialmente nublado, vientos variables.",
      "icono": "nublado"
     }
@@ -40,15 +40,15 @@
     {
      "nombre": "Viernes",
      "fecha": "01",
-     "max": "31º",
+     "max": "32º",
      "min": "22º",
-     "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos del sureste, luego variables.",
+     "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos del sureste, luego variables.",
      "icono": "nublado"
     },
     {
      "nombre": "Sábado",
      "fecha": "02",
-     "max": "32º",
+     "max": "33º",
      "min": "23º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables. Chaparrones.",
      "icono": "lluvia"
@@ -138,7 +138,7 @@
      "fecha": "1",
      "min": "22º",
      "max": "32º",
-     "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos variables, chaparrones.",
+     "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos variables, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -178,7 +178,7 @@
      "fecha": "1",
      "min": "22º",
      "max": "32º",
-     "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos variables, chaparrones.",
+     "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos variables, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -218,7 +218,7 @@
      "fecha": "1",
      "min": "21º",
      "max": "31º",
-     "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos del sureste, luego variables.",
+     "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos del sureste, luego variables.",
      "icono": "nublado"
     },
     {
@@ -298,7 +298,7 @@
      "fecha": "1",
      "min": "21º",
      "max": "31º",
-     "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos variables, chaparrones.",
+     "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos variables, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -618,7 +618,7 @@
      "fecha": "1",
      "min": "22º",
      "max": "31º",
-     "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos variables.",
+     "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos variables.",
      "icono": "nublado"
     },
     {
@@ -698,7 +698,7 @@
      "fecha": "1",
      "min": "22º",
      "max": "32º",
-     "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos variables.",
+     "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos variables.",
      "icono": "nublado"
     },
     {
