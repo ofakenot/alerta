@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "01 de Enero, 16:59 h.",
- "leido": "2027-01-01T16:59:56-03:00",
+ "leido": "2027-01-01T17:12:36-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -38,17 +38,9 @@
    ],
    "dias": [
     {
-     "nombre": "Viernes",
-     "fecha": "01",
-     "max": "32º",
-     "min": "22º",
-     "texto": "Caluroso, cielo parcialmente nublado a nublado, vientos del sureste, luego variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "Sábado",
      "fecha": "02",
-     "max": "33º",
+     "max": "32º",
      "min": "23º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables. Chaparrones.",
      "icono": "lluvia"
@@ -76,6 +68,14 @@
      "min": "24º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables. Lluvias dispersas.",
      "icono": "lluvia"
+    },
+    {
+     "nombre": "Miércoles",
+     "fecha": "06",
+     "max": "34º",
+     "min": "24º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables.",
+     "icono": "nublado"
     }
    ]
   },
@@ -99,7 +99,7 @@
      "max": "29º",
      "min": "22º",
      "texto": "",
-     "icono": "tormenta"
+     "icono": "lluvia"
     },
     {
      "nombre": "Sábado",
@@ -107,7 +107,7 @@
      "max": "30º",
      "min": "22º",
      "texto": "",
-     "icono": "lluvia"
+     "icono": "tormenta"
     },
     {
      "nombre": "Domingo",
