@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "02 de Enero, 02:02 h.",
- "leido": "2027-01-02T02:44:06-03:00",
+ "leido": "2027-01-02T02:56:15-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -81,15 +81,15 @@
   },
   {
    "ciudad": "Ciudad del Este",
-   "temp": "23.4",
+   "temp": "23.0",
    "estado": "Despejado",
-   "presion": "986.2 hPa",
-   "sensacion": "23.4°C",
+   "presion": "985.6 hPa",
+   "sensacion": "23.0°C",
    "humedad": "91 %",
    "viento": {
-    "vel": "4",
+    "vel": "12",
     "unidad": "Km/h",
-    "dir": "Nor noroeste"
+    "dir": "Nor Noreste"
    },
    "periodos": [],
    "dias": [
