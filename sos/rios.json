@@ -1,7 +1,7 @@
 {
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php",
- "leido": "2027-01-01T20:59:56-03:00",
+ "leido": "2027-01-01T21:10:07-03:00",
  "grupos": [
   {
    "tipo": "automatica",
@@ -9,10 +9,10 @@
    "estaciones": [
     {
      "nombre": "Río Jejuí - Liberación - Dpto. San Pedro",
-     "fecha": "31-12-2026",
-     "nivel": "0.97 m",
-     "var": "1 cm",
-     "dir": "sube"
+     "fecha": "01-01-2027",
+     "nivel": "0.96 m",
+     "var": "-1 cm",
+     "dir": "baja"
     },
     {
      "nombre": "Río Aguaray - Santa Rosa del Aguaray - Dpto. San Pedro",
@@ -23,23 +23,23 @@
     },
     {
      "nombre": "Puente RN 3 - Río Ypané - Azotey - Dpto. Concepción",
-     "fecha": "01-01-2027",
+     "fecha": "02-01-2027",
      "nivel": "1.35 m",
      "var": "0 cm",
      "dir": "igual"
     },
     {
      "nombre": "Alberdi",
-     "fecha": "01-01-2027",
-     "nivel": "11.06 m",
-     "var": "7 cm",
+     "fecha": "02-01-2027",
+     "nivel": "11.10 m",
+     "var": "4 cm",
      "dir": "sube"
     },
     {
      "nombre": "Pilar",
-     "fecha": "01-01-2027",
-     "nivel": "9.90 m",
-     "var": "3 cm",
+     "fecha": "02-01-2027",
+     "nivel": "9.91 m",
+     "var": "1 cm",
      "dir": "sube"
     }
    ]
@@ -50,9 +50,9 @@
    "estaciones": [
     {
      "nombre": "Yuty - Río Tebicuary",
-     "fecha": "01-01-2027",
-     "nivel": "4.08 m",
-     "var": "-9 cm",
+     "fecha": "02-01-2027",
+     "nivel": "4.02 m",
+     "var": "-6 cm",
      "dir": "baja"
     },
     {
