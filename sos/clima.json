@@ -2,7 +2,7 @@
  "fuente": "Dirección de Meteorología e Hidrología (DINAC)",
  "url": "https://www.meteorologia.gov.py/",
  "actualizado": "01 de Enero, 23:10 h.",
- "leido": "2027-01-01T23:28:42-03:00",
+ "leido": "2027-01-01T23:42:21-03:00",
  "ciudades": [
   {
    "ciudad": "Asunción",
@@ -18,31 +18,31 @@
    },
    "periodos": [
     {
-     "nombre": "NOCHE",
-     "rango": "28 a 25 °C",
-     "texto": "Cálido, cielo parcialmente nublado, vientos variables.",
-     "icono": "nublado"
-    },
-    {
      "nombre": "MADRUGADA",
-     "rango": "25 a 23 °C",
-     "texto": "Cálido, cielo parcialmente nublado, vientos variables.",
+     "rango": "26 a 23 °C",
+     "texto": "Cálido y húmedo, cielo parcialmente nublado, vientos variables. Neblinas al final del periodo.",
      "icono": "nublado"
     },
     {
      "nombre": "MAÑANA",
      "rango": "23 a 30 °C",
-     "texto": "Cálido a caluroso, cielo parcialmente nublado a nublado, vientos variables.",
+     "texto": "Cálido a caluroso y húmedo, cielo parcialmente nublado a nublado, vientos variables. Neblinas en las primeras horas.",
      "icono": "nublado"
+    },
+    {
+     "nombre": "TARDE",
+     "rango": "30 a 33 °C",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables. Chaparrones.",
+     "icono": "lluvia"
     }
    ],
    "dias": [
     {
      "nombre": "Sábado",
      "fecha": "02",
-     "max": "32º",
+     "max": "33º",
      "min": "23º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables. Chaparrones.",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables. Neblinas en las primeras horas. Chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -96,8 +96,8 @@
     {
      "nombre": "Sábado",
      "fecha": "02",
-     "max": "30º",
-     "min": "22º",
+     "max": "32º",
+     "min": "21º",
      "texto": "",
      "icono": "tormenta"
     },
@@ -106,6 +106,14 @@
      "fecha": "03",
      "max": "31º",
      "min": "23º",
+     "texto": "",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "04",
+     "max": "28º",
+     "min": "22º",
      "texto": "",
      "icono": "tormenta"
     }
@@ -137,7 +145,7 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "23º",
-     "max": "33º",
+     "max": "34º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, chaparrones con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -147,6 +155,14 @@
      "min": "25º",
      "max": "33º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "23º",
+     "max": "30º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -177,7 +193,7 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "23º",
-     "max": "33º",
+     "max": "34º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, chaparrones con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -187,6 +203,14 @@
      "min": "24º",
      "max": "33º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "23º",
+     "max": "30º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -217,8 +241,8 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "23º",
-     "max": "32º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, chaparrones.",
+     "max": "33º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, neblinas en las primeras horas, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -227,6 +251,14 @@
      "min": "23º",
      "max": "32º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "23º",
+     "max": "29º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -257,8 +289,8 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "22º",
-     "max": "31º",
-     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, luego variables, chaparrones.",
+     "max": "32º",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, luego variables, neblinas en las primeras horas, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -267,6 +299,14 @@
      "min": "23º",
      "max": "32º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "22º",
+     "max": "28º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -297,8 +337,8 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "23º",
-     "max": "31º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, chaparrones.",
+     "max": "33º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, neblinas en las primeras horas, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -307,6 +347,14 @@
      "min": "23º",
      "max": "32º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "23º",
+     "max": "29º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -337,8 +385,8 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "22º",
-     "max": "31º",
-     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, luego variables, chaparrones.",
+     "max": "33º",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, luego variables, neblinas en las primeras horas, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -347,6 +395,14 @@
      "min": "23º",
      "max": "31º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "22º",
+     "max": "28º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -377,8 +433,8 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "22º",
-     "max": "30º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, luego variables, chaparrones con ocasionales tormentas eléctricas.",
+     "max": "33º",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, luego variables, neblinas en las primeras horas, chaparrones con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -387,6 +443,14 @@
      "min": "22º",
      "max": "30º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "22º",
+     "max": "28º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -417,8 +481,8 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "22º",
-     "max": "30º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, luego variables, chaparrones.",
+     "max": "32º",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, luego variables, neblinas en las primeras horas, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -427,6 +491,14 @@
      "min": "23º",
      "max": "30º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "22º",
+     "max": "28º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -457,8 +529,8 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "23º",
-     "max": "31º",
-     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, chaparrones.",
+     "max": "33º",
+     "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del sureste, luego variables, neblinas en las primeras horas, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -467,6 +539,14 @@
      "min": "23º",
      "max": "32º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "23º",
+     "max": "29º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -497,8 +577,8 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "22º",
-     "max": "30º",
-     "texto": "Cálido, cielo mayormente nublado, vientos del sureste, luego variables, chaparrones.",
+     "max": "31º",
+     "texto": "Cálido a caluroso, cielo mayormente nublado, vientos del sureste, luego variables, neblinas en las primeras horas, chaparrones.",
      "icono": "lluvia"
     },
     {
@@ -507,6 +587,14 @@
      "min": "23º",
      "max": "30º",
      "texto": "Cálido y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "23º",
+     "max": "29º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -536,9 +624,9 @@
     {
      "nombre": "Sábado",
      "fecha": "2",
-     "min": "22º",
-     "max": "30º",
-     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, chaparrones con ocasionales tormentas eléctricas.",
+     "min": "21º",
+     "max": "33º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, neblinas en las primeras horas, chaparrones con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -547,6 +635,14 @@
      "min": "23º",
      "max": "31º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "21º",
+     "max": "27º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -577,8 +673,8 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "22º",
-     "max": "31º",
-     "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos variables, chaparrones con ocasionales tormentas eléctricas.",
+     "max": "33º",
+     "texto": "Cálido a caluroso y húmedo, cielo mayormente nublado, vientos variables, neblinas en las primeras horas, chaparrones con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
     {
@@ -587,6 +683,14 @@
      "min": "23º",
      "max": "31º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "22º",
+     "max": "29º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -617,7 +721,7 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "23º",
-     "max": "34º",
+     "max": "35º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, chaparrones.",
      "icono": "lluvia"
     },
@@ -627,6 +731,14 @@
      "min": "24º",
      "max": "33º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "22º",
+     "max": "29º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -657,7 +769,7 @@
      "nombre": "Sábado",
      "fecha": "2",
      "min": "24º",
-     "max": "35º",
+     "max": "38º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -667,6 +779,14 @@
      "min": "25º",
      "max": "36º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "24º",
+     "max": "30º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
@@ -696,8 +816,8 @@
     {
      "nombre": "Sábado",
      "fecha": "2",
-     "min": "24º",
-     "max": "34º",
+     "min": "23º",
+     "max": "36º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos variables, lluvias dispersas con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     },
@@ -707,6 +827,14 @@
      "min": "25º",
      "max": "34º",
      "texto": "Caluroso y húmedo, cielo mayormente nublado, vientos del noreste, luego variables, lluvias dispersas con ocasionales tormentas eléctricas.",
+     "icono": "tormenta"
+    },
+    {
+     "nombre": "Lunes",
+     "fecha": "4",
+     "min": "23º",
+     "max": "29º",
+     "texto": "Cálido y húmedo, cielo mayormente nublado, vientos variables, lluvias con ocasionales tormentas eléctricas.",
      "icono": "tormenta"
     }
    ]
